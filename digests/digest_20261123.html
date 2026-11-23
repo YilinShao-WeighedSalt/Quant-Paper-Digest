@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — November 23, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">November 23, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Reconstructing risk preferences from data</h2>
+  <p class="meta">Anastasis Kratsios, Silvana M. Pesenti, Philipp Zimmermann<br>
+    <span class="cat">q-fin.RM</span> &middot; 2026-11-20 &middot; <a href="http://arxiv.org/abs/2611.27692v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.27692v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>If you know how someone priced a handful of risky bets, you can reverse-engineer the exact "worry function" they were using — and this paper gives the formula.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Imagine a bank, an insurer, or a trading desk that looks at a bunch of uncertain future payoffs — this contract might pay a lot, this one might lose a lot — and assigns each one a single number saying "this is how much safety capital I'd want to hold against it." That number-assigning rule is called a <em>risk measure</em>. Normally you start from a formula and compute the numbers. This paper asks the reverse question, the kind a regulator or an auditor actually faces: I can <em>see</em> the numbers you produced for various bets, but I can't see inside your head. Can I recover the rule you were using? And can I even tell whether you were using a <em>consistent</em> rule at all, versus just making numbers up? That matters because if you can reconstruct the rule, you can predict what the institution would say about a brand-new bet it hasn't scored yet.</p>
+<p><strong>The idea.</strong> Think of it like tasting a few dishes a chef made and trying to reconstruct their recipe — their exact balance of salt, acid, heat. You only get to taste a finite number of dishes (the dataset), but you want a recipe that (a) could actually have produced every dish you tasted, and (b) is "reasonable" in specific ways: adding a fixed amount of guaranteed cash should lower the required capital by exactly that amount (cash-additivity), mixing two bets shouldn't be scored as riskier than scoring them separately and averaging (convexity — diversification never hurts), and small changes in the bet should produce only small changes in the score (Lipschitz continuity — no wild jumps). The authors first pin down precisely when such a recipe exists for your tasting notes, then hand you a single explicit "master recipe" — they call it the <em>universal risk measure</em> — that fits the data and is as smooth as possible.</p>
+<p><strong>What they found.</strong> They give an exact, checkable condition for whether a dataset is even <em>compatible</em> with any sensible risk measure, and when it is, a closed-form reconstruction. They also nail down the sharpest possible smoothness (Lipschitz) constant, extend everything to the case where "more loss is always at least as bad" (monotonicity), and show the machinery cleanly recovers familiar rules — ordinary linear expectation, and the regulator-favorite <em>Expected Shortfall</em> — as special cases. They finish by reconstructing preferences from European option data.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Fix a space $\mathcal{X}$ of contingent claims (random payoffs), typically a space of bounded measurable functions on a probability space $(\Omega,\mathcal{F},\mathbb{P})$. A <em>risk measure</em> is a functional $\rho:\mathcal{X}\to\mathbb{R}$. The target class is functionals that are:</p>
+<ul>
+<li><strong>finite-valued</strong> ($\rho(X)\in\mathbb{R}$ for all $X$),</li>
+<li><strong>cash-additive:</strong> $\rho(X+c)=\rho(X)-c$ for constant $c\in\mathbb{R}$,</li>
+<li><strong>convex:</strong> $\rho(\lambda X+(1-\lambda)Y)\le \lambda\rho(X)+(1-\lambda)\rho(Y)$ for $\lambda\in[0,1]$,</li>
+<li><strong>Lipschitz:</strong> $|\rho(X)-\rho(Y)|\le L\,\|X-Y\|$ for some constant $L$.</li>
+</ul>
+<p>The data is a finite set $\{(X_i,y_i)\}_{i=1}^{n}$ of claims $X_i$ and their observed evaluations $y_i$. "Compatible" means there exists a $\rho$ in the class with $\rho(X_i)=y_i$ for every $i$.</p>
+<p><strong>The key equations.</strong> A convex, cash-additive, Lipschitz risk measure admits a dual representation
+$$\rho(X)=\sup_{Q\in\mathcal{Q}}\Big(\mathbb{E}_{Q}[-X]-\alpha(Q)\Big),$$
+where $Q$ ranges over probability measures in a set $\mathcal{Q}$, $\mathbb{E}_Q[-X]$ is the expected loss under scenario $Q$, and $\alpha(Q)\ge 0$ is a penalty ("how implausible is scenario $Q$"). Compatibility with the data turns into the requirement that the $y_i$ lie consistently above a family of such affine (linear-plus-constant) functionals. The <em>universal</em> reconstruction is the largest Lipschitz, cash-additive, convex functional pinned to the data, built as a pointwise supremum of affine minorants:
+$$\rho^{\star}(X)=\sup_{i}\Big(y_i - L\,\|X-X_i\|\Big)\ \text{(schematically)},$$
+i.e. the tightest "cone" of slope $L$ you can hang under every data point. Here $L$ is the sharp Lipschitz constant, $\|\cdot\|$ the norm on claims, and the supremum enforces convexity automatically.</p>
+<p><strong>The method.</strong> This is convex analysis / duality: existence is characterized via supporting hyperplanes and the Fenchel–Legendre conjugate, and the reconstruction is an <em>inf/sup-convolution</em> that produces the extremal compatible functional. For the Expected Shortfall case, the scenario set $\mathcal{Q}$ is the standard $\{Q:\,dQ/d\mathbb{P}\le 1/\beta\}$ at level $\beta$, so linear preferences and Expected Shortfall drop out as exact special cases.</p>
+<p><strong>Results with numbers.</strong> The contributions are structural rather than benchmark-beating: necessary-and-sufficient compatibility conditions, a closed-form reconstruction formula, and <em>sharp</em> Lipschitz constants for both general and monotone cases (sharp meaning no smaller constant works). The numerical section reconstructs risk preferences from European-option evaluations, confirming the formula on real payoff structures.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Contingent claim</strong> — a payoff that depends on an uncertain future state, e.g. the payout of an option.</li>
+<li><strong>Risk measure</strong> — a rule assigning each risky payoff one number, read as the capital needed to make it acceptable.</li>
+<li><strong>Cash-additivity</strong> — adding guaranteed cash reduces the risk number by exactly that amount of cash.</li>
+<li><strong>Convexity (of a risk measure)</strong> — diversifying between two positions is never scored as riskier than the weighted average of scoring them alone.</li>
+<li><strong>Expected Shortfall</strong> — the average loss in the worst $\beta$-fraction of scenarios; a standard regulatory risk measure.</li>
+<li><strong>Dual / conjugate representation</strong> — rewriting a convex functional as a worst case over penalized probability scenarios.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The reconstruction is the <em>extremal</em> (maximally smooth) measure consistent with the data, not necessarily the one the institution truly used — many rules can fit the same finite sample, so this identifies a canonical representative, not a unique truth. Real evaluations contain noise and may violate convexity outright, in which case "compatible" fails and you need an approximate/robust version. Still, for auditing internal models or stress-testing whether a desk's numbers are even self-consistent, the compatibility test alone is genuinely useful.</p>
+<h3>Bottom Line</h3>
+<p>Given the answers, you can recover the question — this paper turns a pile of risk numbers back into the risk rule that produced them.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Optimal Control in Pairs Trading with Negative-Power Utility</h2>
+  <p class="meta">Aleksei Kozhevnikov<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-11-19 &middot; <a href="http://arxiv.org/abs/2611.26568v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.26568v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>If you trade two assets that tend to drift back together, there's an exact formula for how much to bet and how much to spend — and this paper also finds the hidden tipping point where the strategy blows up.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> <em>Pairs trading</em> is one of the oldest ideas in quantitative investing. You find two things that historically move together — say Coke and Pepsi, or two oil companies — and watch the <em>spread</em> between them. When the spread stretches unusually wide, you bet it will snap back: short the expensive one, long the cheap one, and collect when they reconverge. The hard question isn't the idea, it's the <em>dosage</em>: at each moment, how large should your bet be, and if you're also living off this money, how much should you consume today versus leave invested? Bet too big near a wide spread and a further stretch wipes you out; bet too timidly and you leave money on the table. This is a dynamic decision — you re-choose every instant as the spread wanders.</p>
+<p><strong>The idea.</strong> The authors treat the spread as a spring: pull it away from its resting point and it gets tugged back, with random jostling along the way (an <em>Ornstein–Uhlenbeck</em> process — a mean-reverting random walk). Then they pick a specific attitude toward risk, <em>negative-power utility</em> $U(x)=-x^{-\gamma}$, which is a mathematically clean way of saying "I am very afraid of ending up poor" — the pain of low wealth shoots toward infinity as wealth approaches zero, so the strategy is automatically pushed to keep wealth strictly positive. With these two choices, the "best possible plan" problem becomes solvable <em>on paper</em>, not just by computer. The punchline is a clean trade-off: how aggressively you should trade and spend depends on how the interest rate $r$ you earn on cash compares to $\kappa$, the speed at which the spread springs back.</p>
+<p><strong>What they found.</strong> They derive explicit formulas for both the best achievable happiness (the <em>value function</em>) and the exact trading-and-consumption rule. More strikingly, they map out a phase diagram of behavior. If the interest rate is gentle ($r\le\kappa$), wealth and consumption stay bounded and well-behaved. But if the interest rate is high relative to the spring's pull ($r>\kappa$), wealth can balloon past any level with positive probability; and past an even sharper threshold ($r>\sqrt{2+\gamma}\,\kappa$) there's a precise <em>critical time</em> after which your <em>expected</em> terminal wealth is literally infinite — even though your expected <em>utility</em> stays finite and sensible. That gap between "infinite expected money" and "finite expected satisfaction" is the mathematically interesting heart of the paper.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Wealth $W_t$ evolves on a finite horizon $[0,T]$. The tradable spread $X_t$ is Ornstein–Uhlenbeck:
+$$dX_t=\kappa(\theta-X_t)\,dt+\sigma\,dW^{OU}_t,$$
+where $\kappa>0$ is the mean-reversion rate, $\theta$ the long-run mean, $\sigma$ the volatility, and $W^{OU}$ a Brownian motion. The investor chooses a position (control) in the spread and a consumption rate $c_t\ge 0$, earning interest rate $r$ on cash, to maximize
+$$\mathbb{E}\!\left[\int_0^T U(c_t)\,dt + U(W_T)\right],\qquad U(x)=-x^{-\gamma},\ \gamma>0,$$
+over admissible strategies keeping wealth nonnegative at all times.</p>
+<p><strong>The key equation.</strong> The value function $V(t,w,x)$ (best achievable expected utility from state $(t,w,x)$) satisfies the Hamilton–Jacobi–Bellman (HJB) equation
+$$\partial_t V+\sup_{\pi,c}\Big\{\mathcal{L}^{\pi,c}V+U(c)\Big\}=0,\qquad V(T,w,x)=U(w),$$
+where $\pi$ is the position, $c$ the consumption, and $\mathcal{L}^{\pi,c}$ the generator (the differential operator encoding how $V$ drifts and diffuses under a chosen policy). The $-x^{-\gamma}$ utility makes the value function <em>multiplicatively separable</em>, $V(t,w,x)=-w^{-\gamma}\,g(t,x)$ for some function $g$, which collapses the nonlinear HJB into a <em>linear</em> PDE for $g$ — the key simplification.</p>
+<p><strong>The method.</strong> (1) <em>Linearization</em>: the power-utility ansatz turns the HJB into a solvable linear equation, giving closed-form $V$ and an explicit feedback control $\pi^\star(t,x),\,c^\star(t,w,x)$. (2) <em>Verification</em>: rather than invoke Novikov's condition (a standard but restrictive integrability check), they use a budget inequality plus concavity to prove the candidate is genuinely optimal among <em>all</em> admissible nonnegative-wealth strategies on every finite horizon. (3) <em>Asymptotics</em>: analyzing the explicit solution yields the regime thresholds.</p>
+<p><strong>Results with numbers.</strong> The results are sharp analytic thresholds rather than Sharpe ratios. If $r\le\kappa$: wealth and consumption have deterministic upper bounds. If $r>\kappa$: each exceeds any prescribed level with positive probability at every time after the start. If $r>\sqrt{2+\gamma}\,\kappa$: there is an explicit critical horizon $t^\star$ at and beyond which expected terminal wealth is $+\infty$ while expected utility stays finite; when $t^\star<T$, expected wealth at $t^\star$ is finite <em>exactly when the initial spread is zero</em>. Finally, the suprema of the negative powers of optimal wealth and consumption are integrable on every finite horizon <em>exactly</em> for orders $0<m\le 1+\gamma$ — a razor-sharp integrability boundary.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Spread</strong> — the price difference between two co-moving assets, the thing a pairs trader actually bets on.</li>
+<li><strong>Ornstein–Uhlenbeck process</strong> — a random walk pulled back toward a long-run average, like a spring with noise.</li>
+<li><strong>Utility function</strong> — a dial encoding how much you dislike risk; $U(x)=-x^{-\gamma}$ punishes near-zero wealth severely.</li>
+<li><strong>Value function</strong> — the best expected utility you can still achieve from your current situation.</li>
+<li><strong>HJB equation</strong> — the master PDE whose solution is the value function and whose maximizer is the optimal strategy.</li>
+<li><strong>Verification theorem</strong> — the proof that a guessed solution to the HJB really is optimal, not just a candidate.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The model is deliberately stylized: one mean-reverting spread, constant parameters, frictionless trading, no transaction costs or borrowing limits — real pairs decohere, and the OU assumption is exactly what breaks when a "pair" stops being a pair. The explosive-wealth regimes are mathematically delightful but are really warnings that the idealized market (high risk-free rate relative to mean reversion) is economically pathological. As a building block and a cautionary tale about objective functions, though, it's clean and rigorous.</p>
+<h3>Bottom Line</h3>
+<p>Mean-reversion trading has an exact optimal recipe — plus a precise red line past which "maximize expected wealth" quietly promises you infinity.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> A joint framework for SPX, VIX and VXX</h2>
+  <p class="meta">Martino Grasselli, Andrea Stanghellini, Sara Svaluto-Ferro<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-11-18 &middot; <a href="http://arxiv.org/abs/2611.25047v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.25047v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>This paper builds one single model that can price options on the stock market, on its "fear gauge," and on a fear-gauge ETF all at once — and makes the hard calibration collapse into ordinary linear algebra.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Three financial instruments are deeply intertwined but usually modeled separately. There's the stock index itself (think the S&amp;P 500, quoted as <em>SPX</em>). There's the <em>VIX</em>, the market's famous "fear gauge," which measures how much volatility traders expect in the SPX over the next 30 days. And there's <em>VXX</em>, a tradable exchange-traded product that rolls VIX <em>futures</em> — bets on where the VIX itself will be. Banks sell options on all three, and those prices must be mutually consistent: if your model nails SPX option prices but implies crazy VIX option prices, you have an arbitrage waiting to happen. Historically, getting one model to simultaneously fit SPX, VIX, <em>and</em> VXX option prices (the "joint calibration problem") has been notoriously hard, because VXX drags in the whole shape of the VIX futures curve, not just today's VIX.</p>
+<p><strong>The idea.</strong> Instead of modeling the stock first and hoping the volatility comes out right, the authors flip the order: they <em>specify the VIX directly</em>, then force the stock's instantaneous volatility to be whatever it must be so that the model's own definition of the VIX holds — namely that the expected average variance over the next 30 days equals the VIX squared. It's like deciding how loud the room's average noise should be over the next half hour and then back-solving what each instrument must be playing. To make this back-solving tractable, they use <em>signatures</em> — a tool from rough-path theory that turns a wiggly random path into an organized infinite list of summary numbers — and <em>truncate</em> them (keep finitely many). With that choice, recovering the stock variance from the VIX specification becomes a finite-dimensional linear-algebra problem, and the VIX futures underlying VXX become explicitly computable.</p>
+<p><strong>What they found.</strong> One unified specification governs equity variance, the VIX, and the rolling VXX exposure simultaneously. Because strict volatility models can accidentally let variance go negative, they add a regularization that enforces nonnegativity and then <em>bound the error</em> their tractable VIX and VXX proxies introduce. In practice, calibrating jointly across all three markets on short-dated option smiles, their Monte Carlo estimates of the proxy error are <em>well below the bid–ask spreads</em> actually quoted — meaning the model's approximation error is smaller than the market's own pricing noise, which is the practical bar for "good enough."</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Work on a risk-neutral probability space. Let $V_t$ be instantaneous SPX variance. The VIX at time $t$ is defined by the risk-neutral conditional expectation of average variance over the next $\tau=30$ days:
+$$\text{VIX}_t^2=\frac{1}{\tau}\,\mathbb{E}\!\left[\int_t^{t+\tau} V_u\,du \,\Big|\,\mathcal{F}_t\right].$$
+The modeling move is to <em>specify</em> $\text{VIX}_t$ (or its driver) first and then <em>recover</em> $V_t$ consistent with this identity.</p>
+<p><strong>The key construction.</strong> Let $Z$ be a time-extended underlying path and let $\mathbb{S}(Z)$ denote its (truncated) <em>signature</em> — the collection of iterated integrals up to some order $N$. The model posits that quantities of interest are linear functions of the signature:
+$$V_t=\langle \ell,\, \mathbb{S}(Z)_t\rangle,\qquad \text{VIX futures}_t=\langle m,\, \mathbb{S}(Z)_t\rangle,$$
+where $\ell,m$ are finite coefficient vectors and $\langle\cdot,\cdot\rangle$ is the inner product. Because signatures of polynomial diffusions have <em>closed-form conditional expectations</em> evolving linearly, the 30-day-average constraint above becomes a linear map on the coefficient vector — so "recover $V$ from VIX" is solving a finite linear system, and the futures underlying VXX read off directly from $m$. To keep $V_t\ge 0$ under flexible coefficients, a regularized variant replaces exact proxies with nonnegativity-respecting ones, at the cost of a quantified pricing error.</p>
+<p><strong>The method.</strong> <em>Truncated signatures of time-extended polynomial diffusions</em> reduce an infinite-dimensional path-dependent calibration to finite-dimensional linear algebra; <em>Monte Carlo</em> is then used to simulate option prices and to estimate the bounds on the proxy (approximation) error.</p>
+<p><strong>Results with numbers.</strong> Applied to short-dated SPX, VIX, and VXX option smiles, the joint calibration is achieved within one consistent model, and the Monte Carlo estimates of the proxy error bounds come out <em>well below quoted bid–ask spreads</em> — i.e. the model's self-inflicted approximation error is economically negligible relative to real trading frictions. The headline advance over prior work is including VXX (hence the full VIX futures curve) in the joint problem while keeping everything computationally tractable.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>SPX / VIX / VXX</strong> — the stock index, the 30-day expected-volatility "fear gauge," and a tradable product rolling VIX futures.</li>
+<li><strong>Risk-neutral measure</strong> — the pricing probability under which discounted tradable assets are martingales (fair-game prices).</li>
+<li><strong>Instantaneous variance</strong> — the stock's volatility squared at an instant; its 30-day expected average defines the VIX squared.</li>
+<li><strong>Signature (of a path)</strong> — the organized list of a path's iterated integrals, a universal feature set from rough-path theory.</li>
+<li><strong>Polynomial diffusion</strong> — a random process whose moments (and signature expectations) follow closed-form linear dynamics.</li>
+<li><strong>Joint calibration</strong> — fitting one model to several related option markets at once so their prices are mutually arbitrage-free.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The tractability rides on truncating signatures and on the polynomial-diffusion structure; push to longer maturities or richer dynamics and the truncation error and the nonnegativity regularization may bite harder than on the short-dated smiles tested here. The nonnegativity fix is a patch, not a first-principles guarantee. That said, the "error below bid–ask" result is exactly the standard practitioners care about, so a desk could plausibly use this for consistent SPX/VIX/VXX books.</p>
+<h3>Bottom Line</h3>
+<p>Specify the fear gauge first and let the stock follow — and a once-intractable three-market calibration becomes linear algebra you can trust to within the bid–ask spread.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Distributional Deep Hedging</h2>
+  <p class="meta">El-Amine Cherrat, Skander Kazdaghli, Iordanis Kerenidis<br>
+    <span class="cat">q-fin.CP</span> &middot; 2026-11-17 &middot; <a href="http://arxiv.org/abs/2611.26652v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.26652v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Instead of training a fresh neural-network hedger for every attitude toward risk, learn the whole distribution of possible profits once — then just re-weight it for whatever risk attitude you want afterward.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A bank sells you an option and now sits on a risk it must <em>hedge</em> — continuously buying and selling the underlying stock to cancel out its exposure. In the real world, with trading costs and jumpy prices, there's no perfect hedge, so you settle for one that keeps your profit-and-loss (P&amp;L) "acceptably risky." <em>Deep hedging</em> is the modern approach: let a neural network learn the trading strategy directly by optimizing some risk preference. The snag is that the risk preference has to be chosen <em>before</em> training. Want to be a bit more cautious? Or measure risk by a different yardstick (say, worst-5%-case loss instead of average-case)? You have to retrain the whole network — and in actor–critic setups, retrain a second "critic" network too. That's expensive and inflexible, because in practice risk appetite changes with the desk, the day, the regulator.</p>
+<p><strong>The idea.</strong> The authors separate <em>learning the outcomes</em> from <em>judging the outcomes</em>. Rather than bake a risk preference into training, they train the network to learn the <em>entire distribution</em> of hedging P&amp;L — represented by its <em>quantiles</em> (the full ladder of "there's an x% chance of losing at least this much"). Once you have that ladder, applying a risk preference is just choosing <em>weights</em> on the rungs: a cautious investor puts more weight on the bad rungs, a neutral one weights them evenly. It's like a restaurant that cooks one giant spread of every dish (the distribution) and then lets each guest build their own plate (the preference) — nobody re-cooks. They prove exactly which risk preferences can be expressed this way (a broad family including <em>Expected Shortfall</em> and its mixtures, and even the <em>entropic</em> utility comes from the same quantiles).</p>
+<p><strong>What they found.</strong> A single "distributional critic," trained with <em>no</em> preference specified, can serve many preferences chosen <em>after</em> training. The mathematical engine is a neat bound: at the current strategy, each of these risk preferences is squeezed from below by an ordinary expected-utility objective with the <em>same gradient</em> — so improving the hard risk-sensitive objective reduces to a sequence of easy risk-neutral problems you already know how to solve. In experiments, the learned hedges come close to gold-standard references computed by exact dynamic programming, and the train-once-serve-many promise holds up.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> A hedging strategy is a policy $\pi_\phi$ (neural network with parameters $\phi$) producing a terminal P&amp;L random variable $Y^\phi$. A <em>law-invariant</em> risk preference $\rho$ scores the distribution of $Y^\phi$. Classic deep hedging solves $\min_\phi \rho(Y^\phi)$ for one fixed $\rho$.</p>
+<p><strong>The key representation.</strong> Many relevant preferences are <em>spectral / rank-dependent</em>, expressible as a weighted integral of the quantile function $q_{Y}(u)$ (the inverse CDF):
+$$\rho(Y)=\int_0^1 q_{Y}(u)\,w(u)\,du,$$
+where $q_Y(u)$ is the $u$-quantile of P&amp;L and $w(u)\ge 0$ is a preference weight (a <em>spectrum</em>) on probability levels $u\in[0,1]$. Expected Shortfall at level $\alpha$ is the special case $w(u)=\tfrac1\alpha\mathbf{1}\{u\le\alpha\}$ (flat weight on the worst $\alpha$ tail); the paper characterizes precisely which $\rho$ admit this form, and shows the entropic utility is recoverable from the same $q_Y$. The learning target is therefore the <em>quantiles themselves</em>, learned via a quantile (pinball) regression loss, independent of $w$.</p>
+<p><strong>The key inequality.</strong> At the current policy, each admissible preference is bounded below by an expected utility sharing its gradient:
+$$\rho(Y^\phi)\ \ge\ \mathbb{E}\!\left[u_\phi(Y^\phi)\right],\qquad \nabla_\phi\,\rho(Y^\phi)=\nabla_\phi\,\mathbb{E}\!\left[u_\phi(Y^\phi)\right],$$
+where $u_\phi$ is a (locally constructed) concave utility tangent to $\rho$ at the current policy. Because the <em>gradients match</em>, a gradient step on the easy right-hand side is a valid step on the hard left-hand side. This "majorize-by-expected-utility, share the gradient" trick is what reduces risk-sensitive hedging to a <em>sequence of risk-neutral problems</em>.</p>
+<p><strong>The method.</strong> <em>Distributional reinforcement learning</em>: a critic learns the quantiles of P&amp;L (distributional value function); policy-search and actor–critic algorithms then update $\pi_\phi$ using the gradient-matching bound. The preference weight $w$ is applied only at decision time, to the learned quantiles.</p>
+<p><strong>Results with numbers.</strong> In numerical experiments the learned hedges <em>approach references computed by dynamic programming</em> (the exact optimum in tractable settings), and — the headline — a single distributional critic trained <em>without</em> a preference serves preferences selected after training, replicating what previously required a separately trained policy and critic per preference.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Hedging / P&amp;L</strong> — offsetting trades that cancel an option's risk; P&amp;L is the residual profit or loss left over.</li>
+<li><strong>Deep hedging</strong> — learning the hedging strategy directly as a neural-network policy by optimizing a risk objective.</li>
+<li><strong>Quantile / quantile function</strong> — the value below which a given fraction of outcomes fall; the inverse of the cumulative distribution.</li>
+<li><strong>Expected Shortfall</strong> — the average loss in the worst $\alpha$-fraction of scenarios; a coherent tail-risk measure.</li>
+<li><strong>Distributional RL</strong> — reinforcement learning that models the whole distribution of returns, not just its mean.</li>
+<li><strong>Actor–critic</strong> — an RL scheme pairing a policy ("actor") with a value estimator ("critic") that guides its updates.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The clean "train once, re-weight later" story holds for the characterized family of law-invariant, quantile-representable preferences — step outside it (e.g. genuinely path-dependent or non-spectral objectives) and the trick doesn't directly apply. Quantile estimation in the far tail is data-hungry and noisy, exactly where risk-sensitive hedging cares most, and the dynamic-programming references exist only in low-dimensional test settings, so "approaches the optimum" is demonstrated on tractable cases. Still, for desks juggling multiple risk mandates it's a real efficiency win.</p>
+<h3>Bottom Line</h3>
+<p>Learn the full shape of your losses once, and you can answer any risk-appetite question later just by re-weighting the tail.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Neckpinches in a Positively Curved Market: Ricci Flow with Surgery on the Nikkei-225</h2>
+  <p class="meta">Siddharta Laloux, Bhargavi Srinivasan<br>
+    <span class="cat">q-fin.ST</span> &middot; 2026-11-19 &middot; <a href="http://arxiv.org/abs/2611.25860v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.25860v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Treat the stock market as a curved geometric surface, then run the same mathematical "flow" that smooths out shapes until it pinches and tears — and the tears neatly carve the market into its real industry clusters.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Markets have structure: some stocks move together (banks with banks, shippers with shippers), and knowing that structure matters for diversification, risk, and spotting when a whole sector is about to wobble. The usual tools build a <em>correlation network</em> — draw a node for each stock, connect stocks that move together — and then try to find the communities inside it. But most clustering methods need you to guess the number of groups in advance, or impose a shape on the data. This paper borrows a strikingly different lens: the same mathematics that Grigori Perelman famously used to prove the Poincaré conjecture about the shapes of 3D spaces.</p>
+<p><strong>The idea.</strong> Give the correlation network a notion of <em>curvature</em>. In geometry, a sphere is positively curved and a saddle is negatively curved; here each <em>connection</em> between two stocks gets a curvature number measuring whether their neighborhoods are tightly knit (positive) or stretched and bridge-like (negative). Then run <em>Ricci flow</em> — a process that deforms a shape by letting highly curved regions evolve, like heat spreading until a surface smooths out. On certain shapes, Ricci flow develops <em>neckpinches</em>: thin necks where the shape narrows to nothing and splits apart. The authors deliberately let the market "surface" flow until these necks pinch, then perform <em>surgery</em> — snip the pinched (low-curvature) connections — and watch the market fall apart into pieces. Repeat recursively and you get a hierarchy of clusters, with <em>no</em> preset number of groups: the geometry decides when to cut.</p>
+<p><strong>What they found.</strong> On the Nikkei-225 (Japan's 225-stock index), built from daily returns Jan 2020–Jun 2026, the raw correlation network is "spherical" — <em>every</em> connection starts with positive curvature, near the uniform value $\kappa\approx 0.502$. Under the flow, curvatures polarize into a dense high-curvature core and a thin low-curvature fringe; cutting the fringe splits the market into components of 184 and 42 stocks. Their automated procedure (ARCUS) performs 28 surgeries across 13 levels, ending in 29 terminal clusters of 2–14 stocks. The satisfying part: many clusters are <em>single industries by inspection</em> — nine banks together, five insurers, five trading companies, three steelmakers, three shipping lines — and every terminal cluster is more tightly correlated inside than with the rest of the index. The geometry rediscovered the sectors on its own.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> From daily returns of $n=226$ assets (225 stocks plus a placeholder), form the empirical correlation matrix and a graph $G=(V,E)$ whose edges connect correlated stocks. Each edge $(x,y)$ is assigned the <em>Ollivier–Ricci curvature</em> (ORC):
+$$\kappa(x,y)=1-\frac{W_1\!\left(\mu_x,\mu_y\right)}{d(x,y)},$$
+where $d(x,y)$ is the graph distance, $\mu_x$ is a probability measure spread over $x$'s neighbors (a lazy random-walk step from $x$), and $W_1(\mu_x,\mu_y)$ is the <em>Wasserstein-1 (optimal-transport) distance</em> between the two neighbor-distributions. Intuitively $\kappa>0$ means it's cheap to transport one node's neighborhood onto the other's — they sit in a tightly knit region.</p>
+<p><strong>The key dynamics.</strong> Edge weights/distances evolve under a discrete <em>graph Ricci flow</em>,
+$$\frac{d}{dt}\,d(x,y)\;=\;-\,\kappa(x,y)\,d(x,y),$$
+so positively curved edges contract and negatively curved edges stretch, amplifying the contrast between core and bridges. <em>Surgery</em> removes edges whose curvature falls below a cutoff, splitting the graph into connected components.</p>
+<p><strong>The method.</strong> The recursive <strong>ARCUS</strong> procedure (Adaptive Ricci Curvature Unsupervised Surgery) runs the flow and, at each node of the recursion, stops once a <em>curvature gap ratio</em> $G$ exceeds a threshold $G_{\min}$ and the surgery set stabilizes; it then cuts and recurses on the pieces. This is unsupervised hierarchical clustering with the stopping rule driven by the geometry, not by a preset cluster count.</p>
+<p><strong>Results with numbers.</strong> The 226-node graph is ORC-spherical: all edges start with $\kappa>0$, near $\kappa\approx 0.502$ (the equal-weight value). A fixed 20-iteration flow polarizes curvature; cutting low-curvature edges yields a 184/42 split. With $G_{\min}=10$ and minimum cluster size 15, ARCUS performs 28 surgeries over 13 levels, ending in 29 terminal clusters of 2–14 nodes; the firing gap ratio $G$ ranges 10.0–92.4, and the top-level split reproduces the fixed-schedule 184/42 partition <em>exactly</em>. Eight small subgraphs stop with $G<15$, so the deepest levels depend on the $G_{\min}$ choice. Excluding two delisted zero-correlation placeholders, every terminal cluster is more strongly correlated internally than externally — and clusters line up with real industries (9 banks, 5 insurers, 5 trading houses, 3 steelmakers, 3 shippers).</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Correlation network</strong> — a graph where stocks are nodes and edges join stocks whose returns move together.</li>
+<li><strong>Ollivier–Ricci curvature</strong> — a graph version of curvature measuring how tightly knit vs. bridge-like a connection is, via optimal transport between neighbor sets.</li>
+<li><strong>Wasserstein-1 distance</strong> — the cheapest total cost of moving one probability distribution onto another ("earth-mover's distance").</li>
+<li><strong>Ricci flow</strong> — a process that deforms a geometry over time, shrinking high-curvature regions and stretching low-curvature ones.</li>
+<li><strong>Neckpinch / surgery</strong> — a point where the flow pinches a shape to a thin neck, which is then cut to split the object.</li>
+<li><strong>Unsupervised clustering</strong> — grouping data into communities without being told how many groups exist.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is an elegant descriptive diagnostic, not a pricing or trading model — it tells you the market's current cluster geometry, not what happens next or how to profit. Results depend on the estimation window (a 2020–2026 sample straddling COVID shocks) and on hyperparameters like $G_{\min}$, which the paper itself flags as governing the deepest cluster levels. Correlation networks are also notoriously unstable out of sample, so "the geometry found the sectors" is reassuring more as validation than as a forecast. Whether neckpinch timing anticipates sector stress is the obvious, untested next question.</p>
+<h3>Bottom Line</h3>
+<p>Let the market's own correlation-geometry pinch and tear under Ricci flow, and it slices itself cleanly into the sectors a human analyst would have drawn by hand.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
