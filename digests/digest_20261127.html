@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — November 27, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">November 27, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Modelling and Calibration of Climate-Related Credit Risk Under the Emissions Trading System</h2>
+  <p class="meta">Ying Liao, Ankush Agarwal<br>
+    <span class="cat">q-fin.RM</span> &middot; 2026-11-25 &middot; <a href="http://arxiv.org/abs/2611.34771v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.34771v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>If a government promises to shrink the pollution budget to zero before a company's bonds come due, you can turn that promise into a number for how likely the company is to go bankrupt.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Imagine a power company that today earns money by burning coal and gas. Under a "cap-and-trade" system (the EU's is the big one), the company is only allowed to emit as much CO₂ as it holds permits for, and those permits are bought and sold on a market like any commodity. Each year the government hands out fewer permits — the "cap" shrinks — and some caps are legally scheduled to hit zero within the next decade or two. Here's the catch: that same company has borrowed money by issuing bonds that mature in, say, fifteen years. A bank holding those bonds wants to know, today, how a tightening carbon cap changes the chance it never gets paid back. That is a genuinely hard question, because the price of a permit tomorrow depends on how every firm behaves, and how every firm behaves depends on the price of a permit — it is a chicken-and-egg loop.</p>
+<p><strong>The idea.</strong> The authors build a little artificial economy and let it reach a truce with itself. Every firm looks at the carbon price it <em>expects</em>, decides how much to pollute from each energy source (coal is dirtier but maybe cheaper, etc.), and the market price then adjusts until the total pollution everyone chooses exactly matches the number of permits available. That self-consistent price is called an <em>equilibrium</em> — the point where everyone's best guess turns out to be right. The clever twist is what the cap does to behaviour: while permits are plentiful (the cap is "slack"), carbon is essentially free and firms ignore it; the instant the cap starts to bite, it acts like a hard wall that forces total emissions to land exactly on the cap. They then ask: given this carbon price dancing around, and given the firm's debt, what's the probability its asset value sinks below what it owes — i.e. it defaults?</p>
+<p><strong>What they found.</strong> They prove such an equilibrium price actually exists (not obvious for a feedback loop), and work out each firm's best pollution choice as a formula. In a simplified "linearized" version, the carbon price becomes predictable enough that the default probability has a clean closed-form expression. When they fed real numbers in — 35 European power producers, 2018–2024 — the model's carbon price matched the actual average price of EU allowances over those years, which is a real validation rather than a toy demonstration.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> This is a <em>structural</em> credit model in the Merton tradition: a firm defaults when the value of its assets falls below its debt. Firms are indexed within sector–region cells. Each firm $i$ chooses an emissions vector across energy sources to maximize profit, facing a carbon price process $(C_t)_{t\ge 0}$. The realized carbon price is determined endogenously by a market-clearing condition in each cell: the sum of chosen emissions must equal the available supply of allowances (the cap), subject to a scenario-dependent demand shock and physical climate losses partly offset by adaptation.</p>
+<p><strong>The key equations.</strong> A firm's asset value $V_t$ follows a diffusion of the form
+$$dV_t = \mu(V_t, C_t)\,dt + \sigma\,dW_t,$$
+where $V_t$ is the firm's asset value, $\mu$ its drift (now carbon-price dependent, since emitting costs money), $\sigma$ the volatility, and $W_t$ a Brownian motion. Market clearing sets the equilibrium carbon price $C_t^\*$ via
+$$\sum_{i \in \text{cell}} e_i^\*(C_t^\*) = \bar{E}_t,$$
+where $e_i^\*$ is firm $i$'s optimal emission (in <em>feedback form</em> — a function of the current price, not a pre-committed schedule) and $\bar{E}_t$ is the cap. The cap "binds" when the unconstrained optimum would exceed $\bar E_t$; below that, $C_t^\* = 0$. Default is the event $\{V_T < D\}$ for debt face value $D$ at maturity $T$, and the quantity of interest is the default probability $\mathbb{P}(V_T < D)$.</p>
+<p><strong>The method.</strong> Two moves. (1) <em>Equilibrium existence:</em> they show the market-clearing map has a fixed point, so a consistent price exists, and characterize the threshold where the cap switches from slack to binding. (2) <em>Linearization:</em> approximating the dynamics around a reference path makes the carbon price deterministic, which collapses $V_T$ to a Gaussian-type variable, giving the default probability explicitly (essentially a Merton-style $\Phi(-d)$ formula) rather than by simulation. Calibration is by matching the model-implied allowance price to historical EUA prices.</p>
+<p><strong>Results with numbers.</strong> Calibrated to 35 EU power producers, the model reproduces the <em>average level</em> of the European Union Allowance (EUA) price over 2018–2024 — the headline empirical check. The qualitative result is sharp: unlike a reward–penalty (carbon-tax-like) scheme that charges continuously, the ETS imposes zero marginal cost while slack and then pins emissions exactly to the cap once binding, a regime change the default formula inherits.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Cap-and-trade / Emissions Trading System (ETS)</strong> — a market where firms must hold a tradable permit for each tonne of CO₂ emitted, and the total number of permits (the cap) shrinks over time.</li>
+<li><strong>Structural credit model</strong> — a way of estimating default by modelling a firm's asset value and declaring default when assets fall below debt.</li>
+<li><strong>Equilibrium (market clearing)</strong> — the price at which the total amount everyone chooses to emit exactly equals the permits available, so no one's expectation is contradicted.</li>
+<li><strong>Feedback form</strong> — a decision written as a rule that responds to the current state (today's price) rather than fixed in advance.</li>
+<li><strong>Linearization</strong> — replacing a messy nonlinear model with a straight-line approximation near a reference point so the answer becomes explicit.</li>
+<li><strong>Default probability</strong> — the chance, computed today, that the firm cannot repay its debt at maturity.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The headline validation is that it matches the <em>average</em> allowance price, which is reassuring but a low bar — matching the level is easier than matching volatility, spikes, or the term structure. The equilibrium and explicit default formula lean on a linearized case; real markets have political interventions (price floors, reserve mechanisms) and fat-tailed carbon-price jumps the diffusion won't capture. Still, for a risk desk pricing climate-transition risk into bond spreads, this is a usable, economically-grounded first-pass framework rather than a black box.</p>
+<h3>Bottom Line</h3>
+<p>It turns a shrinking pollution budget into a defensible default-probability formula — the first honest bridge between climate policy and credit risk.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Graph-Informed Deep Factor Model for Statistical Arbitrage</h2>
+  <p class="meta">Evelyn Zhu, Mucheng Zhu, Brendan Martin, Mihai Cucuringu<br>
+    <span class="cat">q-fin.ST</span> &middot; 2026-11-25 &middot; <a href="http://arxiv.org/abs/2611.34209v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.34209v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>After stripping out the obvious ways stocks move together, the <em>leftover</em> connections between companies — learned as a hidden network — still carry enough signal to trade profitably.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> "Statistical arbitrage" is a bread-and-butter quant strategy: find two or more stocks that normally move together, wait for one to drift out of line, bet it snaps back, and pocket the small correction. The everyday picture: Coke and Pepsi usually rise and fall together; if Coke jumps on no real news while Pepsi doesn't, you short Coke and buy Pepsi expecting the gap to close. The hard part is deciding what "normally move together" means. Classic tools say two stocks are related mostly because they share big common forces — the whole market goes up, tech goes up, etc. But once you subtract those big shared forces, is there any <em>residual</em> relatedness worth trading? And is it linear, or something messier a straight-line model can't see?</p>
+<p><strong>The idea.</strong> The authors build a model that does two things at once. First, it learns a hidden <em>network</em> among stocks — think of a map where an edge connects two companies that still wiggle together <em>after</em> you remove the dominant market-wide and sector-wide moves. Crucially those edges can be <em>signed</em>: some pairs move with each other, some against. Second, it uses a neural network that pays "attention" along that map — letting each stock borrow information from its network neighbors — and mixes in firm facts (size, value, etc.) and economy-wide variables. The goal is to produce a cleaner <em>residual</em> for each stock: the part of its return that is genuinely its own idiosyncratic wiggle, which is exactly the part that mean-reverts and is tradeable. The network itself is rebuilt continuously from data with a method they call FADE (Factor-Adjusted Dynamic EWMA) — basically a rolling, factor-cleaned estimate of who's connected to whom.</p>
+<p><strong>What they found.</strong> Their Graph-Informed Deep Factor (GIDF) model beat both classical factor models and other state-of-the-art deep-learning methods on U.S. stocks from 2015 to 2024, reaching an out-of-sample Sharpe ratio of 1.78 using the standard Avellaneda–Lee trading rule. A Sharpe of 1.78 means the strategy's return is comfortably large relative to how much it bounces around — a strong number for a daily equity strategy after the easy common factors are gone.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let $r_{i,t}$ be the return of stock $i$ on day $t$, for $i = 1,\dots,n$. A linear factor model writes
+$$r_{i,t} = \sum_{k} \beta_{i,k} f_{k,t} + \varepsilon_{i,t},$$
+where $f_{k,t}$ are common factors, $\beta_{i,k}$ are loadings, and $\varepsilon_{i,t}$ is the residual. Statistical arbitrage trades the residual $\varepsilon_{i,t}$, assuming it mean-reverts. GIDF replaces the fixed linear loadings with <em>nonlinear, cross-sectionally dependent</em> loadings conditional on a latent graph $G_t = (V, E_t)$ on the $n$ stocks, with signed edge weights.</p>
+<p><strong>The key equations.</strong> The network is reconstructed by FADE, which takes an exponentially-weighted moving-average (EWMA) covariance and removes the leading eigenmodes of the return correlation matrix. If $\hat\Sigma_t$ is the EWMA correlation with spectral decomposition $\hat\Sigma_t = \sum_j \lambda_j u_j u_j^\top$, FADE forms a factor-adjusted object
+$$\tilde\Sigma_t = \hat\Sigma_t - \sum_{j \le m} \lambda_j u_j u_j^\top,$$
+i.e. it subtracts the top $m$ eigencomponents ($\lambda_j$ the eigenvalues, $u_j$ the eigenvectors, $m$ the number of dominant modes) and reads the remaining entries as candidate edges. A <em>signed-edge graph attention</em> layer then updates each stock's hidden representation $h_i$ as
+$$h_i' = \sigma\!\Big(\sum_{j \in \mathcal N(i)} \alpha_{ij}\, W h_j\Big),$$
+where $\mathcal N(i)$ are $i$'s graph neighbors, $W$ is a learned weight matrix, $\alpha_{ij}$ are attention weights (how much $i$ listens to $j$, sign-aware), and $\sigma$ a nonlinearity. The output feeds a single nonlinear factor whose residual is the trading signal.</p>
+<p><strong>The method.</strong> End-to-end deep learning: the whole pipeline (FADE graph → graph-attention network → single-factor residual) is trained on historical daily returns, producing residuals that are then traded with the canonical Avellaneda–Lee mean-reversion rule (normalize the residual into an <em>s-score</em> and go long/short when it is extreme). Evaluation is strictly out-of-sample.</p>
+<p><strong>Results with numbers.</strong> On daily U.S. equities 2015–2024, GIDF achieves an out-of-sample Sharpe ratio of <strong>1.78</strong>, outperforming classical factor models and state-of-the-art deep-learning baselines under the same Avellaneda–Lee rule.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Statistical arbitrage</strong> — a market-neutral strategy that bets temporarily mispriced related stocks will converge back.</li>
+<li><strong>Factor model</strong> — a decomposition of each stock's return into shared factors plus a stock-specific residual.</li>
+<li><strong>Residual / idiosyncratic return</strong> — the part of a stock's move not explained by common factors; the part expected to mean-revert.</li>
+<li><strong>Eigenmode</strong> — a dominant shared pattern of co-movement extracted from the correlation matrix (the biggest eigenvalues/eigenvectors).</li>
+<li><strong>Graph attention</strong> — a neural layer where each node's new value is a learned weighted average of its graph neighbors' values.</li>
+<li><strong>Sharpe ratio</strong> — average excess return divided by its volatility; higher means more reward per unit of risk.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>A Sharpe of 1.78 is before transaction costs and shorting constraints are stressed, and daily U.S. stat-arb is notoriously crowded — the edge can decay fast once others deploy similar graph methods. The latent network is learned, so it's hard to interpret <em>why</em> two stocks are linked, which makes risk-managing the book harder. Still, the core claim — that factor-adjusted residual networks add real information beyond leading eigenmodes — is credible and testable, and a desk could plausibly layer this on top of an existing stat-arb stack.</p>
+<h3>Bottom Line</h3>
+<p>The money isn't in the obvious market-wide moves everyone already hedges — it's in the faint, signed web of connections left over once you subtract them.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Marked INAR model and the rough Hawkes--Heston limit</h2>
+  <p class="meta">Xiaoyu Wang, Yingli Wang, Lingjiong Zhu<br>
+    <span class="cat">q-fin.CP</span> &middot; 2026-11-22 &middot; <a href="http://arxiv.org/abs/2611.29565v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.29565v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>You can simulate one of the most realistic (and mathematically nasty) models of how market volatility jumps and clusters by counting integer "arrivals" on a grid — fast, and provably correct in the limit.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Markets don't have steady, calm volatility — they have bursts. A shock hits, prices thrash, and that thrashing makes more thrashing likely for a while, then it dies down. This "volatility clusters and is self-exciting, and the paths look jagged even up close" behaviour is captured by what quants call <em>rough</em> volatility models — specifically the rough Hawkes–Heston model, which is excellent at matching the shapes of real option prices but is a beast to actually compute with. If you want to price an option under it, there's usually no neat formula; you have to simulate, and naive simulation of a rough, self-exciting process is painfully slow. That slowness is the practical wall between a beautiful model and a trading desk that needs a price before lunch.</p>
+<p><strong>The idea.</strong> The authors found a discrete, countable object that <em>becomes</em> the rough Hawkes–Heston model as you make the grid finer — like how a staircase with ever-smaller steps becomes a ramp. Their staircase is a "marked INAR" process: at each small time step you count how many events arrive (an integer), each event carries a random "mark" (a size), and the arrival rate is pumped up by recent arrivals — that's the self-exciting Hawkes flavour. Run this on a fine grid and it stands in for the continuous rough model. The second trick is speed: the expensive part is a convolution (every past event influences the present rate), and they evaluate it with a block Fast Fourier Transform — the same mathematical shortcut that makes digital audio and image processing fast — so the cost grows roughly like $N\log^2 N$ instead of $N^2$ as the grid grows.</p>
+<p><strong>What they found.</strong> They <em>prove</em> (not just observe) that as the grid refines, their discrete process converges to the true rough Hawkes–Heston model — variance, log-price, and the whole stream of marked events together — and that the prices of European calls/puts, Asian options, and down-and-out barrier options converge to the right continuous values. Numerically, the implied-volatility smiles from their grid match the exact affine reference across four different "roughness" settings, and the method is efficient enough to be practical.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The target is the rough Hawkes–Heston model, where the spot variance $V_t$ is driven by a self-exciting (Hawkes) jump mechanism with a <em>rough</em> (fractional, Hurst $H<1/2$) kernel, and the log-price $X_t = \log S_t$ is driven correlatedly. The approximating object is a nearly-unstable <em>marked</em> integer-valued autoregressive (INAR) process: a sequence of nonnegative integer counts $(Z_n)$ with associated marks, whose conditional intensity is a weighted sum of past counts.</p>
+<p><strong>The key equations.</strong> The marked INAR intensity on an $N$-bin grid takes the form
+$$\lambda_n = \mu + \sum_{k=1}^{n-1} \phi_{n-k}\, Z_k,$$
+where $\lambda_n$ is the arrival intensity in bin $n$, $\mu$ a baseline rate, $Z_k$ the (marked) count in bin $k$, and $\phi_j$ the excitation kernel encoding memory — chosen "nearly unstable" (kernel mass approaching 1) and heavy-tailed to generate roughness. In the continuous limit this becomes a rough Hawkes variance of the schematic form
+$$V_t = V_0 + \int_0^t K(t-s)\,\big(\text{mean reversion} + \text{jumps}\big)\,ds,$$
+with $K(t-s) \sim (t-s)^{H-1/2}$ the fractional kernel, $H$ the Hurst exponent controlling roughness (smaller $H$ = rougher), and $V_0$ the initial variance. The convolution $\sum_k \phi_{n-k} Z_k$ is the computational bottleneck.</p>
+<p><strong>The method.</strong> Discrete-time Monte Carlo: simulate many paths of the marked INAR process, each giving a path of variance and log-price, then average discounted payoffs to price options. The excitation convolution is computed with a <em>block FFT</em> scheme, bringing the per-path cost to $O(N\log^2 N)$ on an $N$-bin grid. The theoretical contribution is a <em>joint functional convergence in law</em> of (variance, log-price, marked point measure) to the rough Hawkes–Heston limit, plus convergence of specific option prices (European, arithmetic Asian, down-and-out put) to their continuously-monitored values.</p>
+<p><strong>Results with numbers.</strong> For European options, one-year implied-volatility smiles from the grid-transform approach match the continuous affine reference across <strong>four roughness levels</strong>. Monte Carlo experiments on three grids price arithmetic Asian and down-and-out puts against a finer-grid reference, demonstrating the $O(N\log^2 N)$ scheme's efficiency.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Rough volatility</strong> — a model where volatility's path is jagged (fractional, Hurst $H<1/2$), matching the steep short-maturity smiles seen in markets.</li>
+<li><strong>Hawkes process</strong> — a self-exciting point process where each event temporarily raises the rate of future events (clustering).</li>
+<li><strong>INAR (integer-valued autoregressive)</strong> — a time-series of nonnegative integer counts where today's count depends on past counts; here used as a discrete stand-in for a jump process.</li>
+<li><strong>Mark</strong> — a random size or label attached to each arrival, letting events have varying impact.</li>
+<li><strong>Convolution / FFT</strong> — summing each past event's weighted influence; the Fast Fourier Transform computes such sums in near-linear time.</li>
+<li><strong>Convergence in law</strong> — the discrete process's whole probability distribution approaches the continuous model's as the grid refines.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is primarily a <em>numerical-method and limit-theorem</em> contribution, not a new economic insight — it makes an existing hard model tractable, which is genuinely valuable but narrow. The guarantees are asymptotic (fine-grid), so a practitioner still has to check the grid is fine enough for their payoff without blowing the compute budget, especially for path-dependent barriers. For a vol desk already committed to rough Hawkes–Heston, this is a plausible production engine; for everyone else it's a reason the model is now less scary to adopt.</p>
+<h3>Bottom Line</h3>
+<p>A jagged, self-exciting volatility model that used to be too slow to use now prices options at near-linear speed — with a proof that the shortcut is exact in the limit.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Retirement Planning with Borrowing Constraints and Income Support</h2>
+  <p class="meta">Tae Ung Gang, Seyoung Park, Yong Hyun Shin<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-11-25 &middot; <a href="http://arxiv.org/abs/2611.33603v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.33603v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>When your pension is only partly spendable and the state tops up your income, the "right" moment to retire can be a <em>trapdoor</em> — you leave work either when your savings climb to a ceiling or when they sink to a floor, but not in between.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Deciding when to retire isn't just "do I have enough money?" It's tangled up with three things: how much of your pension you're actually allowed to spend or borrow against (its "pledgeability"), whether the government tops up your living standard, and the fact that retirement is basically irreversible — once you stop working, your income options narrow and you usually can't borrow as freely. A worker has to juggle how much to spend, how much to invest in risky assets (stocks), and <em>when</em> to pull the retirement trigger, all under uncertainty. The everyday version: a 60-year-old with a stock portfolio and a pension wonders whether to keep working one more year. The surprising part this paper nails down is that the answer isn't a simple "retire once wealth crosses level X."</p>
+<p><strong>The idea.</strong> Picture retirement as a door you can walk through once. Working gives you a paycheck but costs you leisure; retiring gives you freedom but caps how much you can spend (tighter borrowing, and a given amount of money may simply buy "less life satisfaction" once you're retired). The authors show that when retirement makes a given amount of effective spending feel <em>less</em> valuable, there's a <em>band</em> of wealth where retiring immediately is optimal. If you're poorer than the band, you keep working and retire the moment wealth <em>rises</em> to the band's floor. If you're richer than the band, you keep working and retire the moment wealth <em>falls</em> to the band's ceiling. So two very different people — one climbing up, one sliding down — both retire, but they hit the exit from opposite directions. They also find that the instant you retire, you abruptly dial <em>down</em> your stock exposure — a discrete jump, not a smooth glide.</p>
+<p><strong>What they found.</strong> More generous government income support <em>lowers the floor</em> (poorer workers retire sooner) but <em>raises the ceiling</em> (richer workers wait longer) — it widens the band. More pledgeable pensions (you can spend/borrow against more of it) shift <em>both</em> thresholds down, so everyone retires at lower wealth. And they fully characterize the retirement region for <em>every</em> level of post-retirement quality of life, not just a couple of cases.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> A continuous-time life-cycle problem. A worker chooses consumption $c_t$, risky-asset allocation $\pi_t$, and an irreversible retirement time $\tau$ to maximize expected lifetime utility. Wealth $X_t$ evolves as a controlled diffusion; after retirement a <em>tighter borrowing constraint</em> applies, and government support supplements "effective consumption."</p>
+<p><strong>The key equations.</strong> Wealth dynamics are
+$$dX_t = \big(rX_t + \pi_t(\mu - r) + y_t - c_t\big)\,dt + \pi_t \sigma\, dW_t,$$
+where $X_t$ is wealth, $r$ the risk-free rate, $\pi_t$ the dollar amount in the risky asset, $\mu$ and $\sigma$ the risky asset's drift and volatility, $y_t$ labor/pension income, $c_t$ consumption, and $W_t$ a Brownian motion. The worker solves
+$$\sup_{c,\pi,\tau}\ \mathbb{E}\!\left[\int_0^{\tau} e^{-\rho t} U_W(c_t)\,dt + e^{-\rho \tau} J_R(X_\tau)\right],$$
+where $\rho$ is the discount rate, $U_W$ the working-period utility, and $J_R$ the value of being retired with wealth $X_\tau$ (itself a post-retirement optimal control problem under the tighter borrowing limit). The free-boundary (optimal-stopping) structure yields <strong>two scalar boundary equations</strong> pinning the lower threshold $\underline{x}$ and upper threshold $\overline{x}$ of the immediate-retirement band.</p>
+<p><strong>The method.</strong> Dynamic programming / optimal stopping. Retirement is a free-boundary problem: the state space splits into a "continue working" region and a "retire now" region separated by thresholds, found via smooth-pasting conditions. The authors reduce the geometry to two scalar equations whose <strong>residuals equal weighted tail integrals of the instantaneous gain from postponing retirement</strong> — so the sign of that gain's accumulated tail determines which side of the band you exit from, and this characterizes the optimal region across <em>all</em> post-retirement quality-of-life levels.</p>
+<p><strong>Results with numbers.</strong> The results are structural (comparative statics) rather than a single headline figure: with two interior boundaries, greater income support <em>lowers</em> $\underline{x}$ and <em>raises</em> $\overline{x}$ (widening the immediate-retirement band), while greater pension pledgeability shifts <em>both</em> $\underline{x}$ and $\overline{x}$ <em>downward</em>. Risky investment $\pi_t$ drops <em>discretely</em> at retirement at either boundary — even when, along the low-wealth working branch, $\pi_t$ was <em>increasing</em> in wealth.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Continuous-time life-cycle model</strong> — a framework where a person continuously chooses spending and investment over their lifetime under uncertainty.</li>
+<li><strong>Irreversible retirement (optimal stopping)</strong> — a once-only decision; the math of choosing the best moment to take an action you can't undo.</li>
+<li><strong>Free boundary / smooth pasting</strong> — the unknown wealth threshold separating "keep working" from "retire," found by requiring the value function and its slope to match across it.</li>
+<li><strong>Pledgeability</strong> — the fraction of future pension income you can borrow against or spend today.</li>
+<li><strong>Comparative statics</strong> — how the optimal thresholds shift when you nudge a parameter (e.g. more government support).</li>
+<li><strong>Effective consumption</strong> — actual spending adjusted for how much well-being it delivers, which can differ before vs. after retirement.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The two-boundary "retire from above or below" result is elegant but depends on the specific assumption that retirement <em>lowers</em> the utility value of effective consumption; flip that and the geometry changes. It's a stylized single-agent model — no health shocks, no stochastic mortality detail, no taxes or means-testing cliffs that dominate real retirement decisions. As a framework for a pension advisor or a policymaker reasoning about how income-support design nudges retirement timing, it's illuminating; as a personal calculator, it needs a lot more real-world plumbing.</p>
+<h3>Bottom Line</h3>
+<p>Retirement isn't one threshold but a band — and whether you walk through its floor or its ceiling depends entirely on whether your savings are rising or falling.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Design an Algorithmic Stablecoin based on a Predictive PID Controller</h2>
+  <p class="meta">Yuqiao Zhao, Wai-Ki Ching, Chi-Wing Wong<br>
+    <span class="cat">q-fin.CP</span> &middot; 2026-11-23 &middot; <a href="http://arxiv.org/abs/2611.30982v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.30982v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Borrow the thermostat math that keeps a room at 70°F — but let it <em>forecast</em> the next few minutes — and you can try to hold a cryptocurrency's price steady without locking up a pile of collateral.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Regular cryptocurrencies like Bitcoin swing wildly, which makes them lousy for actually buying groceries — no shop wants a currency that might lose 10% by dinner. <em>Stablecoins</em> try to fix this by staying pegged to something steady, usually 1 US dollar. There are three main recipes: back every coin with real dollars in a bank (needs trust and audits), back it with other crypto you lock up as collateral (capital-inefficient — you might lock USD 150 of crypto to mint USD 100 of stablecoin), or use pure <em>algorithms</em> that expand and contract the coin supply to steer the price. The algorithmic kind is the holy grail because it needs no reserves — but it's also the kind that has spectacularly collapsed (the 2022 TerraUSD implosion). Can a smarter control algorithm do better?</p>
+<p><strong>The idea.</strong> The authors reach for a tool engineers have trusted for a century: the <em>PID controller</em>. It's the logic inside cruise control, thermostats, and autopilots. "PID" = Proportional, Integral, Derivative — three ways of reacting to error. Imagine the price is off its USD 1 peg: the <strong>P</strong> part pushes back in proportion to how far off you are right now; the <strong>I</strong> part remembers that you've been slightly off for a while and leans harder to erase the lingering drift; the <strong>D</strong> part watches how <em>fast</em> the error is changing and pre-empts overshoot, like easing off the gas before you hit the speed limit. Their twist is to make it <em>predictive</em>: they feed the controller not just today's price but a short-term forecast from an ARIMA time-series model (a standard statistical "what happens next" predictor), so the controller reacts to where the price is <em>heading</em>, not only where it is. The controller then adjusts supply/incentives to nudge the price back.</p>
+<p><strong>What they found.</strong> In simulations under idealized market conditions, the stablecoin keeps its price fluctuating within a pre-defined target band over the long run, and — importantly — when they hit it with sudden external shocks (a simulated panic or demand jolt), it reliably pulls the price back into the anchor interval rather than spiraling. So the mechanism self-corrects instead of running away, which is the exact failure mode that killed earlier algorithmic stablecoins.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let $p_t$ be the stablecoin's price at time $t$ and $p^\*$ the target peg (e.g. 1 USD). The control error is $e_t = p^\* - p_t$. A controller outputs an action $u_t$ (e.g. a supply adjustment or incentive) to drive $e_t \to 0$. The novelty is replacing the current error with a <em>predicted</em> trajectory from an ARIMA$(p,d,q)$ model.</p>
+<p><strong>The key equations.</strong> A discrete PID control law is
+$$u_t = K_p\, e_t + K_i \sum_{k=0}^{t} e_k + K_d\, (e_t - e_{t-1}),$$
+where $u_t$ is the control action, $e_t$ the price error, and $K_p, K_i, K_d$ are the proportional, integral, and derivative gains (tuning knobs setting how hard each term pushes). The <em>predictive</em> version swaps in forecasted errors $\hat e_{t+h}$ from an ARIMA model, whose price forecast obeys
+$$\Big(1 - \sum_{i=1}^{p}\phi_i L^i\Big)(1-L)^d\, p_t = \Big(1 + \sum_{j=1}^{q}\theta_j L^j\Big)\varepsilon_t,$$
+where $L$ is the lag operator ($L\,p_t = p_{t-1}$), $d$ the order of differencing (to remove trends), $\phi_i$ the autoregressive coefficients, $\theta_j$ the moving-average coefficients, and $\varepsilon_t$ white-noise shocks. The controller uses $\hat e_{t+h} = p^\* - \hat p_{t+h}$ in place of (or alongside) $e_t$.</p>
+<p><strong>The method.</strong> Control engineering + classical time-series forecasting, evaluated by simulation. ARIMA produces a short-horizon price forecast; the predictive PID maps the forecasted error into a stabilizing supply/incentive action; the loop is run forward and stress-tested with exogenous disturbances to check for convergence back to the peg band.</p>
+<p><strong>Results with numbers.</strong> The reported results are qualitative/simulation-based rather than headline statistics: under <em>ideal market conditions</em> the price stays within a <em>pre-defined fluctuation range</em> long-term, and after injected exogenous disturbances the mechanism <em>consistently restores</em> the price to the anchor interval. No Sharpe ratios or basis-point errors are claimed — the contribution is demonstrating stable, self-correcting peg behavior from a forecast-augmented controller.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Stablecoin</strong> — a cryptocurrency designed to hold a fixed value, usually 1 US dollar.</li>
+<li><strong>Algorithmic stablecoin</strong> — one that maintains its peg by rules that expand/contract supply, without holding reserves.</li>
+<li><strong>PID controller</strong> — a feedback rule combining present error (P), accumulated past error (I), and the error's rate of change (D) to steer a system to target.</li>
+<li><strong>Gains ($K_p,K_i,K_d$)</strong> — the three tuning constants that decide how aggressively each PID term reacts.</li>
+<li><strong>ARIMA</strong> — a standard statistical model that forecasts a time series from its own past values and past shocks.</li>
+<li><strong>Lag operator ($L$)</strong> — notation meaning "the value one step ago," used to write time-series models compactly.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The glaring caveat is "under ideal market conditions" — the historical graveyard of algorithmic stablecoins is full of designs that worked in simulation and died in a real bank-run reflexive spiral, where the stabilizing action itself triggers more selling. ARIMA forecasts are also weak exactly when it matters most: during regime-breaking shocks, linear time-series models badly misforecast. So this is a promising <em>controls</em> proof-of-concept, not something to trust with real money yet — the missing piece is adversarial, incentive-aware stress testing against reflexive runs.</p>
+<h3>Bottom Line</h3>
+<p>A century-old thermostat algorithm, taught to see a few steps ahead, is a genuinely new angle on the stablecoin problem — persuasive in simulation, unproven against a real panic.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
