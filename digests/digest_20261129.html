@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — November 29, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">November 29, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Large deviations for integrated exponentials of Gaussian Volterra processes - application to variance options</h2>
+  <p class="meta">Antoine Jacquier, Mugad Oumgari, Dan Pirjol, Lingjiong Zhu<br>
+    <span class="cat">math.PR</span> &middot; 2026-11-25 &middot; <a href="http://arxiv.org/abs/2611.34567v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.34567v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>If you want to price bets on how wildly a stock will swing, you can get astonishingly accurate shortcut formulas by studying the "rare-event" mathematics of extreme payoffs.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Some financial contracts don't bet on whether a price goes up or down — they bet on <em>how much it jiggles</em>. A "variance option" pays off based on how volatile a stock was over a month. Think of it like an insurance policy that pays more the bumpier the ride. Banks need to price these, and that means they need a model of how volatility itself behaves over time. Volatility is not constant; it's random, and in recent years researchers discovered it is also <em>rough</em> — it wiggles far more erratically from instant to instant than older models assumed, almost like a jagged mountain range rather than a smooth hill.</p>
+<p><strong>The idea.</strong> The honest way to price one of these options is to simulate thousands of possible futures on a computer and average the payoffs. That is slow, and it is especially unreliable for "out-of-the-money" options — the ones that only pay off in unusual, extreme scenarios, which almost never show up in a random simulation. The authors sidestep this by asking a different question: <em>when the maturity is very short, what does the probability of an extreme outcome look like?</em> It turns out that rare events don't just fade away randomly — they fade away in a very precise, predictable mathematical pattern. The tool for capturing that pattern is called <strong>large deviations theory</strong>: the study of exactly how unlikely a rare event is and the single most-likely way it happens. Once you know that pattern, you can write down a clean approximate formula instead of simulating.</p>
+<p><strong>What they found.</strong> They derived short-maturity approximation formulas for variance options in rough-volatility models, covering both the extreme (out-of-the-money) and the typical (at-the-money) cases, plus a correction term (a central limit theorem) for the ordinary-sized fluctuations around the rare event. They also produced expansions for <em>implied volatility</em> — the market's standard language for quoting option prices — and checked them against slow, brute-force numerics. The payoff is a formula that is both fast and faithful precisely in the regime where simulation struggles most.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let the log-volatility be driven by a <strong>Gaussian Volterra process</strong>, a Gaussian process with a memory kernel:
+$$X_t = \int_0^t K(t,s)\,dW_s$$
+where $W_s$ is a standard Brownian motion, $K(t,s)$ is a (possibly singular) kernel encoding how strongly the past influences the present, and $X_t$ is Gaussian with mean zero. For the rough Bergomi–type models, $K(t,s)\propto (t-s)^{H-1/2}$ with <strong>Hurst parameter</strong> $H\in(0,1/2)$; the smaller $H$, the rougher the path. The object of interest is the normalised time integral of the exponential:
+$$I_\varepsilon = \frac{1}{\varepsilon}\int_0^{\varepsilon} e^{X_s}\,ds$$
+which represents the realised variance accumulated up to a short maturity $\varepsilon\to 0$.</p>
+<p><strong>The key result.</strong> They prove a <strong>large deviation principle (LDP)</strong>: as $\varepsilon\to 0$,
+$$\mathbb{P}\big(I_\varepsilon \in A\big) \approx \exp\!\Big(-\frac{\Lambda(A)}{\varepsilon^{2H}}\Big)$$
+more precisely, the rescaled quantity satisfies an LDP with speed $\varepsilon^{-2H}$ and a <strong>rate function</strong> $\Lambda$. The rate function is obtained from a variational (energy-minimisation) problem over the Cameron–Martin space of the Gaussian process:
+$$\Lambda(x) = \inf\Big\{\tfrac12 \|h\|_{\mathcal{H}}^2 \;:\; \Phi(h) = x\Big\}$$
+where $h$ ranges over control paths in the reproducing-kernel Hilbert space $\mathcal{H}$ of the Volterra process, $\|h\|_{\mathcal{H}}$ is its energy norm, and $\Phi$ maps a control path to the resulting integrated-exponential value $x$. In words: the probability of a rare value is governed by the <em>cheapest</em> path (least energy) that produces it. They complement this with a <strong>central limit theorem</strong> (Gaussian fluctuations around the typical value) and <strong>moderate deviations</strong> (the regime between the two).</p>
+<p><strong>The method.</strong> The engine is the contraction principle plus Laplace/Varadhan-type asymptotics for Gaussian measures: push the known LDP for $X$ forward through the nonlinear map $\Phi$, then evaluate the option price $\mathbb{E}[(I_\varepsilon-k)^+]$ by Laplace's method, where the dominant contribution comes from the minimiser of $\Lambda$. This converts an expectation into an optimisation.</p>
+<p><strong>Results with numbers.</strong> The deliverable is asymptotic pricing formulas for out-of-the-money and at-the-money variance options and the associated implied-volatility expansions in powers of maturity, whose leading coefficients are fixed by $\Lambda$ and $H$. The authors validate these against numerical computation and report that the expansions track the true prices closely in the short-maturity regime — exactly the regime where Monte Carlo is least reliable for deep out-of-the-money strikes.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Large deviation principle</strong> — a precise statement of how fast the probability of a rare event shrinks, and what single scenario dominates it.</li>
+<li><strong>Gaussian Volterra process</strong> — a random, Gaussian process built by integrating Brownian motion against a memory kernel, so the past keeps influencing the present.</li>
+<li><strong>Hurst parameter $H$</strong> — a number measuring path roughness; below $1/2$ means rougher-than-Brownian, as seen in real volatility.</li>
+<li><strong>Rate function</strong> — the energy cost assigned to each outcome; rare outcomes cost more, and the probability decays like $e^{-\text{cost}/\text{speed}}$.</li>
+<li><strong>Implied volatility</strong> — the single volatility number that, plugged into a pricing formula, reproduces the market price of an option.</li>
+<li><strong>At-/out-of-the-money</strong> — whether an option's strike sits near the expected outcome (ATM) or far out in the unlikely tail (OTM).</li>
+</ul>
+<h3>Honest Take</h3>
+<p>These are <em>small-time</em> asymptotics: they are sharpest as maturity shrinks and can drift for longer-dated contracts, so a desk would use them for short expiries and fall back to numerics otherwise. The results also assume a specific Gaussian-Volterra structure for log-volatility — real volatility has jumps and regime shifts the model doesn't capture. Still, fast and accurate OTM formulas are genuinely useful where Monte Carlo is weakest.</p>
+<h3>Bottom Line</h3>
+<p>By pricing the rare scenario instead of simulating it, rough-volatility variance options get a fast, accurate shortcut exactly where brute force fails.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Time-consistency of cash-subadditive risk measures: The infimal cocycle property</h2>
+  <p class="meta">Matteo Ferrari, Roger J. A. Laeven, Emanuela Rosazza Gianin, Marco Zullino<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-11-25 &middot; <a href="http://arxiv.org/abs/2611.34192v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.34192v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>If a bank measures its risk today and again next week, this paper pins down the exact mathematical condition that stops those two measurements from contradicting each other.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A risk measure is a number that answers "how much safe cash should we hold against this risky position?" Regulators and banks compute such numbers constantly. But risk is measured repeatedly over time — today, tomorrow, next month — and a subtle trap lurks: your assessment today should agree with what you'd conclude by first waiting until next week and then re-assessing. If a position that looks equally risky in <em>every possible</em> next-week scenario somehow looks <em>more or less</em> risky today, your risk system is incoherent — it can be gamed, and it gives contradictory advice. This consistency-over-time property is called <strong>time-consistency</strong>, and it's the backbone of sensible dynamic risk management.</p>
+<p><strong>The idea.</strong> There's a wrinkle this paper focuses on: <strong>cash-subadditivity</strong>. Classical theory assumes adding one dollar of safe cash to a position reduces its required reserve by exactly one dollar. But in a world with interest rates, a dollar next year isn't a dollar today — discounting breaks that clean one-to-one trade. Cash-subadditive measures allow for this. The authors ask: what does time-consistency look like once you allow discounting to behave realistically? Their answer uses the "dual" view of a risk measure — instead of looking at the positions, you look at the <em>worst-case scenarios</em> (probability-like weightings) the measure stress-tests against, each carrying a <strong>penalty</strong> for how implausible it is. Their insight is that when you break a long horizon into two pieces, there are many ways to split the discount across the two periods, and time-consistency is exactly the statement that you should take the <em>cheapest</em> such split.</p>
+<p><strong>What they found.</strong> They introduce an <strong>infimal cocycle property</strong> — "take the infimum (the best/cheapest) over all the ways of gluing two periods together" — and prove it is equivalent to time-consistency for convex cash-subadditive dynamic risk measures. In the special case without discounting, it collapses to the classical "cocycle" condition already known in the literature, so this is a genuine generalisation. They also connect it to control theory: for risk measures built from backward stochastic differential equations, the property <em>is</em> the dynamic programming principle of an underlying optimisation.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Fix a filtered probability space $(\Omega,\mathcal{F},(\mathcal{F}_t),\mathbb{P})$ with dates $0\le s\le t\le T$. A <strong>dynamic risk measure</strong> is a family $(\rho_t)$ of maps assigning to a future payoff $X$ an $\mathcal{F}_t$-measurable risk $\rho_t(X)$. Convex measures admit a dual (robust) representation in terms of a <strong>minimal penalty</strong> $\alpha_t$:
+$$\rho_t(X) = \operatorname*{ess\,sup}_{Q\in\mathcal{Q}} \big( \mathbb{E}_Q[-X \mid \mathcal{F}_t] - \alpha_t(Q)\big)$$
+where $X$ is the terminal payoff, $Q$ ranges over a set $\mathcal{Q}$ of candidate scenarios, $\mathbb{E}_Q[\cdot\mid\mathcal{F}_t]$ is conditional expectation under $Q$, and $\alpha_t(Q)\ge 0$ penalises implausible scenarios. In the <strong>cash-subadditive</strong> case the dual variables are not full probability densities but <strong>conditional sub-probability densities</strong> $D$ with $\mathbb{E}[D\mid\mathcal{F}_t]\le 1$ — the "mass deficit" encodes discounting.</p>
+<p><strong>The key equation.</strong> Time-consistency is the recursive (tower) property
+$$\rho_s = \rho_s\big(-\rho_t(X)\big),\qquad s\le t,$$
+meaning assessing $X$ directly at $s$ equals assessing at $s$ the risk you'll compute at $t$. The paper's theorem recasts this at the penalty level. Writing $\alpha_{s,t}$ for the one-period penalties, the <strong>infimal cocycle property</strong> states
+$$\alpha_{s,T}(D) = \inf_{D = D_{s,t}\,\odot\,D_{t,T}} \Big( \alpha_{s,t}(D_{s,t}) + \mathbb{E}\big[\,\alpha_{t,T}(D_{t,T})\,\big|\mathcal{F}_s\big]\Big)$$
+where the infimum is over all <strong>factorizations</strong> of the sub-density $D$ into an $[s,t]$ piece and a $[t,T]$ piece ($\odot$ denotes the chaining of the two conditional sub-densities, i.e. how the discount is allocated across the two periods). The theorem: this holds (with the infimum <em>attained</em>) <strong>if and only if</strong> the measure is time-consistent. It is proved on $L^\infty$ under continuity from below, and on $L^p$ for $p<\infty$ with no continuity assumption.</p>
+<p><strong>The method.</strong> The proof is dual/variational: translate the recursive risk identity into an identity on penalties, then show the "glue two periods" operation on penalties is an infimal-convolution whose optimiser exists. For <strong>BSDE-induced</strong> risk measures (where $\rho_t(X)=Y_t$ with $(Y,Z)$ solving a backward SDE with driver $g$), the infimal cocycle <em>is</em> the Bellman/dynamic programming principle: the penalty equals the value function of a stochastic control problem, and the attained factorization is its optimal control.</p>
+<p><strong>Results with numbers.</strong> This is a theoretical characterization paper, so the "result" is the equivalence theorem and its reductions, not numerical metrics: cash-additive $\Rightarrow$ the infimum is trivial and the classical cocycle property is recovered; BSDE case $\Rightarrow$ exact identification of the penalty as a control value.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Risk measure</strong> — a rule turning a risky payoff into the amount of safe capital needed to make it acceptable.</li>
+<li><strong>Time-consistency</strong> — assessing risk now agrees with assessing it later, so no horizon-splitting contradictions arise.</li>
+<li><strong>Cash-subadditive</strong> — adding safe cash reduces required risk by <em>at most</em> its face value, allowing for discounting.</li>
+<li><strong>Minimal penalty / dual representation</strong> — writing a convex risk measure as a worst case over scenarios, each docked a penalty for implausibility.</li>
+<li><strong>Sub-probability density</strong> — a nonnegative weighting whose total mass can be below one, encoding lost value from discounting.</li>
+<li><strong>BSDE</strong> — a backward stochastic differential equation; solving one backward from a terminal condition generates a dynamic risk measure.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is foundational theory, not a trading tool: it clarifies <em>when</em> a dynamic risk system is internally coherent, which matters for anyone building multi-period capital or hedging engines, but it doesn't hand you a calibrated model. The results rest on convexity and specific function-space (continuity-from-below) assumptions that real, discontinuous risk functionals may violate. Its practical value is as a correctness check on the architecture of a risk system rather than a plug-in formula.</p>
+<h3>Bottom Line</h3>
+<p>Time-consistent risk under discounting means always pricing a two-period risk by its cheapest possible split — no more, no less.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> The Information Content of News Embeddings</h2>
+  <p class="meta">Chun He<br>
+    <span class="cat">q-fin.PR</span> &middot; 2026-11-24 &middot; <a href="http://arxiv.org/abs/2611.33458v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.33458v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>When an AI reads financial news and seems to predict stock returns, most of its "insight" is just recognising the <em>type</em> of event — and some of the rest is the AI secretly remembering the future.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A popular idea in modern quant finance: feed news articles into a large language model, turn each article into a long list of numbers (an <strong>embedding</strong>) that captures its meaning, and use those numbers to predict which stocks will go up. It often works in backtests. But <em>why</em> does it work? Does the AI genuinely measure the <em>surprise</em> in the news — the part the market hasn't priced yet — or is it picking up on something more mundane? This matters enormously: if a strategy's edge is real surprise, it reflects slow markets you can trade against; if it's an artifact, you'll lose money live.</p>
+<p><strong>The idea.</strong> The authors dissect the embedding like a biologist dissecting a specimen. They split each article's numeric fingerprint into three <em>content</em> parts — what <strong>category of event</strong> it is (an earnings beat, a merger, a lawsuit), <em>which firm</em> it's about, and an idiosyncratic leftover — and into two <em>timing</em> parts: the historical baseline (what news like this usually looks like) versus today's deviation from that baseline. Then they ask which pieces actually drive the predictions. They also run a clever trap: they use a language model trained <em>entirely before</em> their test period, so it couldn't possibly have "seen" the answers — and compare it against Llama-2, which was trained on data overlapping the test period.</p>
+<p><strong>What they found.</strong> Most of the short-horizon predictive power comes from the <strong>event category</strong> alone — and embarrassingly, a dead-simple rule ("after this type of news, stocks historically returned X") <em>beats</em> the fancy embeddings. At longer horizons, firm information already present in <em>old</em> news coverage explains a lot of predictability, even after controlling for standard firm characteristics. Worst of all, Llama-2's apparent advantage largely came from <strong>look-ahead bias</strong>: it had memorised patterns from its training data that overlapped the test window, an edge that vanished once the test period moved past its training cutoff. The sobering lesson: richly describing news is not the same as measuring genuine surprise, and persistent predictability from text does <em>not</em> prove markets are slow to absorb news.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> For each news article $i$ about firm $j$ at time $t$, a language model produces an embedding $e_{i}\in\mathbb{R}^d$ (a $d$-dimensional vector). The target is the subsequent return $r_{j,t\to t+h}$ over horizon $h$. The analysis decomposes the embedding additively:
+$$e_i = \underbrace{c_{k(i)}}_{\text{event category}} + \underbrace{f_{j(i)}}_{\text{firm identity}} + \underbrace{u_i}_{\text{idiosyncratic}}$$
+where $c_{k(i)}$ is the mean embedding of event category $k(i)$, $f_{j(i)}$ captures persistent firm-level content, and $u_i$ is the residual. Orthogonally, a <strong>timing</strong> split separates a historical level $\bar e$ from the current deviation $\Delta e_i = e_i - \bar e$.</p>
+<p><strong>The key equations.</strong> Predictions come from a (regularised) linear forecast
+$$\hat r_{j,t\to t+h} = \beta^\top e_i,\qquad \hat\beta = \arg\min_\beta \sum_i \big(r_i - \beta^\top e_i\big)^2 + \gamma\|\beta\|_2^2,$$
+where $\beta\in\mathbb{R}^d$ are the forecast loadings and $\gamma$ is a ridge penalty. To attribute predictive power, they <strong>residualize</strong>: regress the embedding (or returns) on firm characteristics $x_j$ and keep the residual $\tilde e_i = e_i - \hat\Pi x_j$ before forecasting, isolating the incremental content. Each component's contribution is measured by the out-of-sample $R^2$ (or forecast $\mathbb{E}[r\hat r]$) obtained when only that component is used. The event-category benchmark is the non-parametric rule
+$$\hat r_i = \frac{1}{|\{m: k(m)=k(i),\, t_m<t\}|}\sum_{m:\,k(m)=k(i),\,t_m<t} r_m,$$
+the historical average return following past articles in the same category — using only information strictly before $t$.</p>
+<p><strong>The method.</strong> OLS/ridge forecasting combined with variance-decomposition and residualization to attribute out-of-sample predictability to components; a controlled comparison across models with different pretraining cutoffs (a pre-sample model vs. Llama-2) to isolate <strong>look-ahead bias</strong>; and a calibration exercise showing that pretraining memory alone can reproduce the observed cross-model pattern.</p>
+<p><strong>Results with numbers.</strong> At short horizons, event categories account for <em>most</em> of the embedding forecast's predictive power, and the simple historical-average rule <em>outperforms</em> the embedding forecast. At longer horizons, firm information from <em>earlier</em> coverage contributes a substantial share of predictability even after residualizing on firm characteristics. Llama-2's edge over RoBERTa concentrates in firm-identity and historical-level components and <em>disappears</em> by its pretraining cutoff — consistent with look-ahead bias rather than superior comprehension.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Embedding</strong> — a fixed-length vector of numbers a language model produces to represent the meaning of a piece of text.</li>
+<li><strong>News surprise</strong> — the genuinely new, unpriced information in an announcement, as opposed to the expected part.</li>
+<li><strong>Look-ahead bias</strong> — using information (here, memorised in a model's training data) that wouldn't have been available at the time of the trade.</li>
+<li><strong>Residualization</strong> — stripping out the part of a variable explained by known controls so you measure only the <em>incremental</em> signal.</li>
+<li><strong>Out-of-sample $R^2$</strong> — how much return variation a forecast explains on data it was not fitted to; the honest test of predictive power.</li>
+<li><strong>Pretraining cutoff</strong> — the date after which a language model has seen no training data, beyond which it cannot have memorised outcomes.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a cautionary, diagnostic study, and its force is in the critique rather than a new money-making model. The decomposition relies on how cleanly event categories and firm identity can be separated in embedding space, which is model- and tagger-dependent. But the headline warning is robust and important: anyone deploying LLM-embedding alpha should re-run it with a strictly pre-sample model, or risk trading a backtest artifact.</p>
+<h3>Bottom Line</h3>
+<p>A news-reading AI's trading edge is mostly "what kind of event is this," partly cheating on the test, and much less genuine market-beating insight than it looks.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> A Kernel Framework for Linear Operator Equations</h2>
+  <p class="meta">Damir Filipovic, Valentin Tissot-Daguette<br>
+    <span class="cat">math.NA</span> &middot; 2026-11-23 &middot; <a href="http://arxiv.org/abs/2611.31626v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.31626v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>One flexible "solve-it-in-a-smooth-function-space" recipe can price options governed by wildly different equations — PDEs, integrals, jumps — and hand you the hedge ratios for free by just differentiating the answer.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Pricing a derivative almost always boils down to solving an equation for an unknown function — the price as a function of the stock level and time. But the <em>kind</em> of equation changes with the product: a plain option gives a partial differential equation (PDE); a stock that can jump suddenly gives an equation with an integral term stapled on (a PIDE); an option on several assets at once gives a high-dimensional version. Traditionally each flavour needs its own hand-built numerical scheme — finite differences here, trees there, special tricks for the integral terms. That's a lot of bespoke machinery, and worse, you then need <em>more</em> machinery to extract the <strong>Greeks</strong> (sensitivities of the price to inputs) that traders actually hedge with.</p>
+<p><strong>The idea.</strong> The authors propose one framework to rule them all. Instead of chopping space into a grid, they look for the price inside a <strong>reproducing kernel Hilbert space (RKHS)</strong> — a space of smooth functions where "similarity" between two input points is given by a <em>kernel</em> function, like a dial for how much a value at one point should resemble its neighbours. The magic of an RKHS is that abstract operations — taking a derivative, imposing a boundary condition, integrating — each correspond to a concrete "representative" vector inside the space. So differential, boundary, and integral operators all become the <em>same type</em> of object. You then simply demand that the equation holds at a finite set of sample points (collocation), and solve one ordinary linear system. Because the answer is an explicit smooth formula, the Greeks come out by plain differentiation — no extra scheme.</p>
+<p><strong>What they found.</strong> A single method handles ordinary differential equations, PDEs, and partial integro-differential equations, demonstrated on multi-asset and jump-diffusion option pricing. To keep it fast when you use many sample points, they add a <strong>Nyström approximation</strong> — a principled way of subsampling that keeps the best possible answer within a smaller, cheaper function space. The upshot is a unified, mesh-free pricer whose sensitivities are automatic, replacing a zoo of special-purpose solvers.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let $\mathcal{H}$ be a <strong>reproducing kernel Hilbert space</strong> of functions on a domain $D\subseteq\mathbb{R}^n$, with kernel $k(x,y)$ and inner product $\langle\cdot,\cdot\rangle_{\mathcal{H}}$. The defining (reproducing) property is
+$$f(x) = \langle f,\, k(x,\cdot)\rangle_{\mathcal{H}}\quad\text{for all } f\in\mathcal{H},$$
+so point-evaluation at $x$ is represented by the function $k(x,\cdot)$. We want $u\in\mathcal{H}$ solving a linear operator equation
+$$\mathcal{L}u = g \text{ on } D,\qquad \mathcal{B}u = \phi \text{ on } \partial D,$$
+where $\mathcal{L}$ is a linear operator (differential, integral, or integro-differential), $\mathcal{B}$ encodes boundary/constraint conditions, and $g,\phi$ are given data.</p>
+<p><strong>The key idea — Riesz representers.</strong> For any bounded linear functional "apply $\mathcal{L}$ then evaluate at $x$", the Riesz representation theorem gives a unique <strong>representer</strong> $\psi_x\in\mathcal{H}$ with
+$$(\mathcal{L}u)(x) = \langle u,\, \psi_x\rangle_{\mathcal{H}},\qquad \psi_x = \mathcal{L}_y\, k(x,y),$$
+i.e. the representer is obtained by applying the operator to one slot of the kernel. Choosing collocation points $\{x_1,\dots,x_M\}$, the regularised least-squares solution is a finite combination
+$$\hat u(\cdot) = \sum_{m=1}^{M} \alpha_m\, \psi_{x_m}(\cdot),$$
+with coefficients $\alpha=(\alpha_m)$ from a single linear system
+$$(G + \eta I)\,\alpha = b,\qquad G_{m\ell} = \langle \psi_{x_m},\psi_{x_\ell}\rangle_{\mathcal{H}},$$
+where $G$ is the Gram matrix of representers, $\eta\ge0$ is a regularisation parameter, $I$ the identity, and $b$ stacks the data $g,\phi$ at the collocation points. <strong>Greeks</strong> follow from $\partial_x \hat u(x)=\sum_m \alpha_m\,\partial_x\psi_{x_m}(x)$ — direct differentiation of a closed form.</p>
+<p><strong>The method.</strong> Represent every operator by its Riesz representer in the RKHS, collocate at finitely many points, and solve one regularised linear system (kernel collocation / least-squares). For large $M$, a <strong>Nyström approximation</strong> subsamples the representers and yields the best approximation within the reduced trial space under a regularised empirical norm, cutting the $O(M^3)$ solve to something cheaper.</p>
+<p><strong>Results with numbers.</strong> The paper's results are demonstrations rather than a single headline metric: worked numerical examples spanning ODEs, PDEs, and PIDEs — including <strong>multi-asset</strong> and <strong>jump-diffusion</strong> option pricing — show the unified scheme recovers accurate prices, with sensitivities (Greeks) obtained by direct differentiation of the solution and the Nyström variant controlling cost for large collocation sets.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Reproducing kernel Hilbert space (RKHS)</strong> — a space of functions where a kernel sets how alike nearby values are, and evaluating at a point is itself a smooth operation.</li>
+<li><strong>Kernel</strong> — a two-input similarity function $k(x,y)$ that generates the RKHS and all its representers.</li>
+<li><strong>Riesz representer</strong> — the unique vector that turns "apply an operator and read off a value" into an inner product.</li>
+<li><strong>Collocation</strong> — enforcing an equation exactly at a finite chosen set of points rather than everywhere.</li>
+<li><strong>PIDE / jump-diffusion</strong> — a pricing equation with an extra integral term arising when the asset can jump, not just diffuse smoothly.</li>
+<li><strong>Nyström approximation</strong> — subsampling the representers to shrink the linear system while keeping the best answer in the smaller space.</li>
+<li><strong>Greeks</strong> — derivatives of an option's price with respect to inputs (spot, vol, time), used to hedge.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>Kernel methods live or die by kernel choice and conditioning: the Gram matrix can become ill-conditioned, so regularisation and the Nyström rank are tuning knobs that need care, and genuinely high-dimensional baskets still strain any mesh-free solver. The paper shows the framework <em>works</em> across equation types but a practitioner would want convergence guarantees and error bars against established finite-difference pricers before trusting it on a book. As a unifying idea — one solver, automatic Greeks — it is elegant and promising.</p>
+<h3>Bottom Line</h3>
+<p>Put the pricing problem in the right smooth function space and one linear system prices many different derivatives — with their hedge ratios thrown in for free.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Critical step size of stochastic gradient descent for a linear neuron: an exact solution and the role of the input spectrum</h2>
+  <p class="meta">Sébastien Valeyre<br>
+    <span class="cat">q-fin.CP</span> &middot; 2026-11-23 &middot; <a href="http://arxiv.org/abs/2611.30880v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.30880v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>For the simplest learning machine there is, this paper writes down the <em>exact</em> largest learning speed you can use before training blows up — and shows it depends not on how many knobs you have but on how many of them actually matter.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Almost every machine-learning model today — including the ones quants use to forecast returns or hedge options — is trained by <strong>stochastic gradient descent (SGD)</strong>: nudge the parameters a little, in the direction that reduces error, using one noisy data point at a time. The size of each nudge is the <strong>step size</strong> (learning rate). Too small and training crawls; too large and the parameters oscillate wildly and diverge. Everyone tunes this by trial and error. The question: is there a sharp, predictable threshold — a maximum safe step size — and what does it depend on?</p>
+<p><strong>The idea.</strong> To get a clean answer, the authors strip the problem to its bones: a single <strong>linear neuron</strong> (just a weighted sum of inputs, no nonlinearities) trying to match a hidden "teacher" that produces the correct outputs. The inputs are random with some correlation structure. Even this toy is informative because real data is correlated — some input directions carry lots of variation, others almost none. They show that whether SGD converges or explodes is governed by this correlation structure, specifically by its <strong>spectrum</strong> (the set of variances along the input's natural directions), and they solve the dynamics <em>exactly</em> rather than approximately.</p>
+<p><strong>What they found.</strong> There is a precise <strong>critical step size</strong> $\lambda_c$: train below it and the error settles to a finite value; train at or above it and the error diverges to infinity. Remarkably, $\lambda_c$ is controlled not by the raw number of parameters $N$ but by the <strong>effective rank</strong> — roughly, how many input directions genuinely matter. For "flat" (isotropic) data where all directions matter equally, the familiar rule "halve the learning rate when you double the parameters" holds. But for realistic <strong>power-law</strong> data — a few dominant directions and a long tail of tiny ones, exactly what financial feature sets look like — the safe step size shrinks much more slowly, or even stops shrinking. They also show that using <strong>mini-batches</strong> of $B$ samples lets you raise the step size linearly in $B$, up until $B$ exceeds the effective rank, after which the benefit saturates.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> A teacher–student linear model: inputs $x\in\mathbb{R}^N$ are Gaussian with covariance $\Sigma=\mathbb{E}[xx^\top]$, and labels are $y = w_\star^\top x$ for a fixed teacher weight $w_\star$. The student holds weights $w_t$ updated online by SGD on the squared error $\tfrac12(y - w_t^\top x)^2$:
+$$w_{t+1} = w_t + \lambda\,\big(y_t - w_t^\top x_t\big)\,x_t,$$
+where $\lambda>0$ is the step size, $x_t$ the fresh input at step $t$, and $(y_t-w_t^\top x_t)$ the prediction error. Let $v_t = w_t - w_\star$ be the weight error and $M_t = \mathbb{E}[v_t v_t^\top]$ its second-moment matrix. In the eigenbasis of $\Sigma$ (eigenvalues $\sigma_1,\dots,\sigma_N$), the per-direction mean-square errors $m_t^{(i)}$ obey a <strong>closed linear recursion of dimension $N$</strong>:
+$$m_{t+1} = A(\lambda)\, m_t + \text{const},$$
+where $A(\lambda)$ is an $N\times N$ matrix built from the eigenvalues $\{\sigma_i\}$ and $\lambda$. The authors solve this recursion exactly.</p>
+<p><strong>The key result.</strong> Convergence holds <strong>iff</strong> $\lambda<\lambda_c$, where $\lambda_c$ is the solution of an explicit scalar equation involving <em>all</em> the eigenvalues:
+$$\sum_{i=1}^{N} \frac{\lambda_c\,\sigma_i}{\,2 - \lambda_c\,\sigma_i\,} = 1,$$
+(the classical mean-square stability / LMS-filter condition). At $\lambda\to\lambda_c$ the stationary error of each weight <strong>diverges</strong>. Defining the <strong>effective rank</strong> (participation ratio)
+$$\Omega_1 = \frac{\big(\sum_i \sigma_i\big)}{\max_i \sigma_i}\quad\text{(a measure of how many directions carry comparable variance),}$$
+they prove the bound, in rescaled units,
+$$\frac{1}{\Omega_1 + 2} \;\le\; \lambda_c \;<\; \frac{1}{\Omega_1}.$$
+So $\lambda_c\sim 1/N$ only when the spectrum is isotropic ($\Omega_1\approx N$); for a power-law spectrum $\Omega_1\ll N$, and $\lambda_c$ decays slowly or saturates. With <strong>mini-batches</strong> of size $B$, the critical step size scales as
+$$\lambda_c(B)\;\approx\; B\,\lambda_c(1)\quad\text{for } B\lesssim \Omega_1,$$
+growing linearly and then saturating once $B$ exceeds the effective rank.</p>
+<p><strong>The method.</strong> Exact solution of a finite-dimensional linear recursion for the second moments (no mean-field or large-$N$ approximation): diagonalise in the covariance eigenbasis, identify the spectral radius of $A(\lambda)$, and read off the stability threshold. The derivation is elementary and self-contained, and recovers the known least-mean-squares (LMS) adaptive-filter stability condition.</p>
+<p><strong>Results with numbers.</strong> The headline numbers are the sharp bounds $1/(\Omega_1+2)\le\lambda_c<1/\Omega_1$ (rescaled units), the exact stationary per-weight error that diverges at $\lambda_c$, and the linear-then-saturating batch law $\lambda_c(B)\propto B$ up to $B\approx\Omega_1$ — all closed-form, not fitted.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Stochastic gradient descent (SGD)</strong> — training by taking small steps downhill on the error, using one (or a few) random data points at a time.</li>
+<li><strong>Step size (learning rate)</strong> — how big each training nudge is; the knob this paper finds the exact ceiling for.</li>
+<li><strong>Linear neuron / teacher–student</strong> — a bare weighted-sum model learning to copy a fixed hidden target model, used as an analytically solvable testbed.</li>
+<li><strong>Covariance spectrum / eigenvalues</strong> — the variances of the data along its natural uncorrelated directions.</li>
+<li><strong>Effective rank $\Omega_1$</strong> — how many input directions carry meaningful variance, which can be far below the parameter count.</li>
+<li><strong>Power-law spectrum</strong> — a few large eigenvalues and a long tail of small ones; typical of real, correlated financial features.</li>
+<li><strong>Mini-batch</strong> — averaging the gradient over $B$ samples per step to reduce noise.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>It's a single <em>linear</em> neuron with Gaussian inputs — real networks are deep and nonlinear, and real data isn't exactly Gaussian, so the exact threshold is a guide rather than a law for production models. But the qualitative lesson is likely robust and genuinely useful: tune the learning rate against the data's effective rank, not its parameter count, and expect batch-size gains to plateau once batches reach that rank. For quants fitting linear or near-linear predictors on correlated features, the formula is directly actionable.</p>
+<h3>Bottom Line</h3>
+<p>The safe learning speed is set by how many directions of your data truly matter — not by how many parameters you have.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
