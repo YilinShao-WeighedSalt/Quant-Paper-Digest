@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 01, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 01, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> An Explicit Distributional Representation for the SABR Model via Explosive Diffusions</h2>
+  <p class="meta">Michał Barski, Bartłomiej Polaczyk, Maciej Wiśniewolski<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-11-30 &middot; <a href="http://arxiv.org/abs/2611.40813v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.40813v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>The authors find an exact mathematical formula for how prices scatter in the most popular model options traders use, by cleverly rewriting a tangled two-dimensional random system as a single one-dimensional one that is allowed to "blow up."</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> When a bank sells you an option — the right to buy a stock at a fixed price later — it needs to know what that right is worth today. The worth depends on how wildly the price might swing between now and then, i.e. on <em>volatility</em>. But volatility itself is not constant; it jitters around randomly. The industry-standard way to capture this jitter is a model called <strong>SABR</strong>, used every day to price interest-rate and FX options. SABR describes two things wiggling at once: the price, and the price's own volatility. The trouble is that "two things wiggling together, correlated" has no clean formula for the final spread of prices. Traders fall back on approximations that quietly misbehave when volatility is high or options are far from today's price — exactly the stressed conditions where getting it wrong is expensive.</p>
+<p><strong>The idea.</strong> Imagine trying to describe the path of a dog being walked by a drunk person: two coupled wanderings. The authors' trick is to change coordinates so that one of the two wanderings can be solved separately, leaving a <em>single</em> random process to track — but a mischievous one that can shoot off to infinity in finite time (it can "explode"). Mathematicians already have a mature toolkit (from Karatzas and Ruf) for taming such explosive processes, so this reframing turns an intractable problem into a known one. Once you have the one-dimensional object, you can write the full price distribution as an explicit recipe built from two <em>independent</em> coin-flipping engines (Brownian motions) rather than two tangled ones.</p>
+<p><strong>What they found.</strong> They get an exact, closed description of the SABR price distribution — not an approximation. A beautiful consequence: the price of a European call under SABR can be written as an <em>average of ordinary Black–Scholes prices</em> (the simple 1973 formula every finance student learns), averaged over a cloud of volatility scenarios. Practically, this yields a Monte-Carlo simulation that only has to simulate <em>one</em> dimension instead of two, which (by a statistical technique called Rao–Blackwellization) cuts the random noise in the estimate for free.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> SABR models a forward price $F_t$ and its stochastic volatility $\sigma_t$:
+$$dF_t = \sigma_t F_t^{\beta}\,dW_t, \qquad d\sigma_t = \nu\,\sigma_t\,dZ_t, \qquad d\langle W, Z\rangle_t = \rho\,dt,$$
+where $F_t$ is the forward price, $\sigma_t$ the instantaneous volatility, $\beta \in [0,1]$ the elasticity (how volatility scales with price level), $\nu > 0$ the volatility-of-volatility, $W_t$ and $Z_t$ are Brownian motions with correlation $\rho$, and $\langle W,Z\rangle_t$ denotes their quadratic covariation.</p>
+<p><strong>The key step.</strong> The two-dimensional system is reduced to an auxiliary one-dimensional diffusion $X_t$ that may <em>explode</em> (reach $\pm\infty$) at a random time $\zeta$. For this $X_t$ the authors compute power transforms — expectations of the form
+$$\mathbb{E}\!\left[F_t^{\,p}\right] = \Phi_p(t),$$
+with $p$ a real exponent and $\Phi_p$ an explicit function — and then <em>invert</em> these moments to recover the full law of $F_t$. The payoff is a <strong>Black–Scholes mixture representation</strong> of the European call:
+$$C(K,T) = \mathbb{E}_{\,\mathcal{M}}\!\big[\,\mathrm{BS}(\widehat{F}, \widehat{\Sigma}; K, T)\,\big],$$
+where $C(K,T)$ is the call price at strike $K$ and maturity $T$, $\mathrm{BS}(\cdot)$ is the Black–Scholes formula, and $(\widehat{F}, \widehat{\Sigma})$ are an effective forward and effective variance drawn from a mixing law $\mathcal{M}$ determined by the auxiliary process.</p>
+<p><strong>The method.</strong> The engine is the Karatzas–Ruf theory of one-dimensional diffusions with explosion, combined with <em>time-change</em> and <em>measure-change</em> (Girsanov) arguments to decouple the correlated pair into two independent Brownian motions. Pricing then becomes <strong>Rao–Blackwellized Monte Carlo</strong>: instead of simulating both $F$ and $\sigma$, you simulate only the 1-D diffusion and plug its output into the exact Black–Scholes formula, so the conditional expectation is computed analytically rather than sampled — which provably lowers the estimator's variance.</p>
+<p><strong>Results.</strong> The representation is <em>exact</em> (no small-time or small-volatility expansion), and in the <strong>uncorrelated case</strong> ($\rho = 0$) the authors give closed-form survival probabilities $\mathbb{P}(\zeta > t)$ for the explosion time. Because one dimension is integrated out analytically, the Monte-Carlo estimator attains lower variance than a naive two-factor simulation at equal sample size.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>SABR model</strong> — an industry-standard model where both an asset's price and its volatility follow correlated random paths.</li>
+<li><strong>Stochastic volatility</strong> — treating volatility itself as a random, time-varying quantity rather than a fixed number.</li>
+<li><strong>Explosive diffusion</strong> — a random process that can run off to infinity in a finite amount of time.</li>
+<li><strong>Rao–Blackwellization</strong> — replacing part of a random simulation with its exact conditional average, which never increases and usually decreases the estimate's noise.</li>
+<li><strong>Black–Scholes mixture</strong> — writing a complex option price as a weighted average of simple Black–Scholes prices over many volatility scenarios.</li>
+<li><strong>Power transform</strong> — the expected value of the price raised to a power $p$; knowing these for all $p$ pins down the whole distribution.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The result is exact and elegant, but the cleanest formulas (survival probabilities) are derived for the uncorrelated case, while real markets almost always have $\rho \neq 0$ (equity skew, FX smiles). The practical speed-up over existing fast SABR approximations in production isn't benchmarked against the slickest competitors, so adoption depends on whether the variance reduction beats the overhead of simulating the explosive process. Still, as an exact probabilistic anchor it is genuinely useful for validating the approximations desks already trust.</p>
+<h3>Bottom Line</h3>
+<p>By letting one hidden dimension explode, SABR's messy joint distribution collapses into an exact average of plain-vanilla Black–Scholes prices.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Asymptotic Diversification of Value-at-Risk with Heterogeneous Tails</h2>
+  <p class="meta">Yongzhao Chen, Ka Chun Cheung, Hok Kan Ling, Qihe Tang, Sheung Chi Phillip Yam<br>
+    <span class="cat">math.ST</span> &middot; 2026-11-30 &middot; <a href="http://arxiv.org/abs/2611.41694v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.41694v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Whether spreading your money across risky bets actually reduces your worst-case loss comes down to a single number — the fatness of the tails — and this paper proves the exact tipping point: the magic threshold is a tail index of one.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> "Don't put all your eggs in one basket" is the first rule of finance — diversification is supposed to make a portfolio safer than its pieces. Regulators even bake this in: a bank's capital requirement for a combined book should be no larger than the sum of the parts. The standard yardstick for "worst-case loss" is <strong>Value-at-Risk</strong> (VaR): the loss you won't exceed except on, say, the worst 1% of days. But there's a dirty secret — for genuinely wild, fat-tailed risks (think a position that is usually fine but occasionally catastrophic), diversification can <em>backfire</em>: the combined VaR can be <em>larger</em> than the sum of the individual VaRs. The question is: when exactly does this happen?</p>
+<p><strong>The idea.</strong> The authors ask what controls the answer and show it is the <em>heaviness of the tails</em>, measured by a number called the <strong>tail index</strong> $\alpha$. Small $\alpha$ means monstrously fat tails (catastrophes are relatively common); large $\alpha$ means tails that taper off quickly. Picture insuring against earthquakes versus against fender-benders: pooling many fender-bender policies smooths your risk (small events average out), but pooling many earthquake policies can concentrate it, because one quake hits everything at once. They prove the dividing line sits precisely at $\alpha = 1$, and — importantly — they do this <em>without</em> assuming all the risks have identical tails, which earlier theory required. They allow the risks to be glued together by a flexible dependence structure (an <strong>Archimedean copula</strong>) and still get a clean verdict.</p>
+<p><strong>What they found.</strong> Below the threshold ($0 < \alpha < 1$, the fattest tails), VaR is <strong>superadditive</strong> — diversification hurts. At exactly $\alpha = 1$ it is <strong>additive</strong> — a knife's edge. Above it ($\alpha > 1$) VaR is <strong>subadditive</strong> — diversification helps, as intuition demands. They also show that lighter-tailed holdings become <em>negligible</em> next to the fattest one: your worst case is dominated by your single heaviest-tailed exposure. This sharpens decades-old results that only worked when every risk looked the same in the tail.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Consider risks $X_1,\dots,X_d$. A risk sits in the <strong>Fréchet maximum domain of attraction</strong> with tail index $\alpha > 0$ if its survival function is regularly varying:
+$$\overline{F}_i(x) = \mathbb{P}(X_i > x) = x^{-\alpha} L_i(x),$$
+where $L_i$ is slowly varying (i.e. $L_i(tx)/L_i(x) \to 1$ as $x\to\infty$ for every $t>0$). Dependence is modeled by an <strong>Archimedean survival copula</strong>
+$$C(u_1,\dots,u_d) = \psi\!\big(\psi^{-1}(u_1) + \cdots + \psi^{-1}(u_d)\big),$$
+with generator $\psi$ whose inverse $\psi^{-1}$ is regularly varying at $0$ with index $-\gamma < 0$.</p>
+<p><strong>The key result.</strong> Writing $\mathrm{V@R}_p(X) = \inf\{x : \mathbb{P}(X \le x) \ge p\}$ for the Value-at-Risk at level $p$, the diversification verdict in the limit $p \to 1$ is governed entirely by $\alpha$:
+$$\mathrm{V@R}_p(X_1+\cdots+X_d) \;\; \begin{cases} > \sum_i \mathrm{V@R}_p(X_i) & 0 < \alpha < 1 \;\text{(superadditive)}\\[2pt] = \sum_i \mathrm{V@R}_p(X_i) & \alpha = 1 \;\text{(additive)}\\[2pt] < \sum_i \mathrm{V@R}_p(X_i) & \alpha > 1 \;\text{(subadditive)} \end{cases}$$
+asymptotically, where the comparison holds in the ratio sense as $p \to 1$. Here $X_1+\cdots+X_d$ is the aggregated loss, and risks with tail index larger than the dominating $\alpha$ contribute a vanishing share.</p>
+<p><strong>The method.</strong> The proof is pure <strong>extreme-value theory</strong> and <strong>regular variation</strong>: the authors derive <em>aggregate-to-marginal tail limits</em>, showing the ratio of the aggregate tail to a single marginal tail converges, and that this limit <strong>decreases strictly in $\gamma$</strong> for $0<\alpha<1$, is <strong>constant</strong> for $\alpha=1$, and <strong>increases strictly in $\gamma$</strong> for $\alpha>1$ — so the dependence strength $\gamma$ amplifies the effect but never flips its sign. They further prove aggregation <em>preserves</em> the Fréchet domain of attraction, and handle the <strong>Gumbel domain</strong> (lighter, exponential-type tails with infinite endpoint) separately, obtaining asymptotic subadditivity under arbitrary dependence and additivity under positive upper-tail dependence.</p>
+<p><strong>Results with numbers.</strong> The headline "numbers" here are the exponents themselves: the clean trichotomy at the single threshold $\alpha = 1$, and the monotonicity of the tail ratio in the generator index $\gamma$ — both proven as sharp (not merely bounds) under the stated regular-variation conditions, generalizing the classical Geluk–de Haan–Embrechts results that needed identical marginal tails.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Value-at-Risk (VaR)</strong> — the loss level that won't be exceeded except with some small probability (e.g. the worst 1% of outcomes).</li>
+<li><strong>Tail index $\alpha$</strong> — a number measuring how fat a distribution's tail is; smaller means catastrophes are relatively more likely.</li>
+<li><strong>Subadditive / superadditive</strong> — subadditive means the whole is less risky than the sum of parts (diversification helps); superadditive is the reverse.</li>
+<li><strong>Regular variation</strong> — a precise notion of a function behaving like a power law $x^{-\alpha}$ at infinity, up to a slowly changing factor.</li>
+<li><strong>Fréchet / Gumbel domain of attraction</strong> — classes of distributions grouped by how their extreme maxima behave: Fréchet for power-law tails, Gumbel for exponential-type tails.</li>
+<li><strong>Archimedean copula</strong> — a flexible recipe, built from a single generator function, for stitching individual risks into a joint distribution with tunable dependence.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is asymptotic theory: the clean trichotomy holds in the <em>limit</em> as the probability level approaches certainty, and real capital rules operate at finite levels (99%, 99.9%) where slowly-varying corrections and finite-sample tail estimation muddy the verdict. Estimating $\alpha$ near the critical value 1 is notoriously noisy, so a practitioner can't simply read off "sub- or super-additive" from data with confidence. But as a conceptual map of <em>when</em> VaR-based diversification is trustworthy, it is rigorous and directly relevant to why regulators increasingly favor Expected Shortfall over VaR.</p>
+<h3>Bottom Line</h3>
+<p>Diversification shrinks your worst case only when your tails are not too fat — and the exact cutoff, proven here even under heterogeneous risks, is a tail index of one.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Constructive Model-Free Lower Bound for Bermudan Options</h2>
+  <p class="meta">Timur Misirpashayev<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-11-28 &middot; <a href="http://arxiv.org/abs/2611.38922v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.38922v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>If all you trust about a market are the prices of simple options at each date — nothing about how those dates are linked — this paper computes the lowest possible value of an option you can exercise early, and builds the exact trading strategy that guarantees it.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A <strong>Bermudan option</strong> lets you exercise early, but only on a fixed set of dates (unlike American options, exercisable any time, or European, only at the end). Pricing it normally requires committing to a model of how the underlying price evolves — and if your model is wrong, your price is wrong, sometimes expensively. A <strong>model-free</strong> price asks instead: given only the market-observed prices of plain European options at each exercise date (which, by a classic result, reveal the <em>marginal</em> probability distribution of the price on each date), what is the <em>lowest</em> the Bermudan could possibly be worth across <em>every</em> model consistent with those distributions? That floor is a robust, no-arbitrage lower bound a dealer can quote without betting on any model.</p>
+<p><strong>The idea.</strong> Think of it as a game against an adversary. You fix what you know — the one-day-at-a-time price distributions — but an opponent gets to choose how the days are <em>correlated</em> (the joint law), trying to make your option as worthless as possible; meanwhile you (holding the option) choose the best moment to exercise. The lower bound is the value of this worst-case-correlation, best-exercise game. The key financial insight is that this abstract game has a concrete counterpart: a <strong>semi-static subhedge</strong> — a portfolio you set up once in European options (the "static" part) plus some permitted trading in the underlying (the "dynamic" part) — that is <em>guaranteed</em> to pay at least as much as the option, no matter what the market does. The authors prove the game has <strong>no gap</strong>: the worst-case value equals the best hedge's cost exactly.</p>
+<p><strong>What they found.</strong> They generalize a known result (Piterbarg's two-date "Canary" option) to <em>any</em> number $N$ of exercise dates with mildly-behaved payoffs. They prove an optimal model-free <em>stopping rule</em> and a matching optimal hedge both exist, and characterize the sharp bound as a search over simple hedging building blocks — "straddle–butterfly" combinations. For payoffs with a single kink (ordinary calls and puts) at the second date, these simple affine hedges are <em>exactly</em> optimal; with three or more dates, new kinks appear and the simple form becomes a valid-but-not-tight bound.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let the underlying be observed at exercise dates $t_1 < \cdots < t_N$, with price $S_{t_i}$ having a <em>fixed</em> marginal law $\mu_i$ (recovered from European option prices via Breeden–Litzenberger). The admissible models are <strong>martingale couplings</strong> $Q$ — joint laws with the correct marginals that are also martingales:
+$$Q \in \mathcal{M}(\mu_1,\dots,\mu_N), \qquad \mathbb{E}_Q\big[S_{t_{i+1}} \,\big|\, \mathcal{F}_{t_i}\big] = S_{t_i},$$
+where $\mathcal{F}_{t_i}$ is the information available at date $t_i$ and the martingale condition encodes no-arbitrage. The holder picks a stopping time $\tau \in \{t_1,\dots,t_N\}$ (a rule for when to exercise using only past information) to collect payoff $g_\tau(S_\tau)$, with $g$ of at most linear growth and convex from the second exercise date on.</p>
+<p><strong>The key equation.</strong> The sharp lower bound is the minimax value
+$$\underline{P} \;=\; \inf_{Q \in \mathcal{M}} \;\sup_{\tau} \; \mathbb{E}_Q\big[\,g_\tau(S_\tau)\,\big],$$
+with the outer infimum over martingale couplings (the adversary) and the inner supremum over stopping times (the holder). The paper's central theorem is the <strong>absence of a minimax gap</strong> (strong duality), equating $\underline{P}$ to the supremum cost of a <strong>semi-static subhedge</strong>:
+$$\underline{P} \;=\; \sup \Big\{ \textstyle\sum_i \mathbb{E}_{\mu_i}[\phi_i] \;:\; \sum_i \phi_i(S_{t_i}) + (\text{martingale gains}) \le g_\tau(S_\tau)\ \ \forall \tau \Big\},$$
+where each $\phi_i$ is a European-option position (a convex "majorant" / straddle–butterfly combination) held on date $t_i$, and the gains term represents permitted dynamic trading in $S$.</p>
+<p><strong>The method.</strong> The proof blends <strong>martingale optimal transport</strong> with <strong>optimal stopping</strong>. The authors use <em>continuous and quantized relaxations</em> of stopping rules and show neither changes the value, then derive convex-optimization identities for expectations of convex functions over <strong>shadow measures</strong> (the smallest-in-convex-order measure dominating a target), yielding an alternative constructive formula via a <strong>backward shadow recursion</strong> on submeasures — i.e. an explicitly computable algorithm, not just an existence result.</p>
+<p><strong>Results.</strong> The bound is characterized <em>constructively</em>: for piecewise-linear convex payoffs with a single kink at $t_2$ (calls, puts), the affine straddle–butterfly subhedge is proven <em>sufficient</em> (the bound is sharp); for $N > 2$ exercise dates, additional kinks developing at earlier dates mean the affine family still delivers a valid lower bound but is generically not sharp, with the exact value recoverable via the backward shadow recursion.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Bermudan option</strong> — an option exercisable early, but only on a prescribed finite set of dates.</li>
+<li><strong>Model-free bound</strong> — a price range that holds under <em>every</em> model consistent with observed option prices, requiring no modeling assumption.</li>
+<li><strong>Martingale coupling</strong> — a joint probability law with prescribed marginals in which the price is a fair game (no predictable drift), encoding absence of arbitrage.</li>
+<li><strong>Stopping time</strong> — a rule for choosing when to act (exercise) using only information available up to that moment.</li>
+<li><strong>Semi-static hedge</strong> — a hedge combining a fixed basket of options held to maturity with limited ongoing trading in the underlying.</li>
+<li><strong>Shadow measure</strong> — the minimal measure, in convex order, that dominates a given one; the technical device that makes the recursion computable.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is beautiful robust-pricing theory, but it computes a <em>lower bound</em>, not a trading price — real desks also need the upper bound and usually a model in between. The sharpness result is confined to single-kink payoffs at the second date; for realistic multi-date Bermudans the affine hedges are merely valid, and the exact value needs the backward shadow recursion, whose numerical cost and stability in high dimensions aren't the paper's focus. Its real value is as a rigorous, arbitrage-proof sanity floor against which model-based prices can be checked.</p>
+<h3>Bottom Line</h3>
+<p>Knowing only each date's option prices pins down the worst-case value of an early-exercisable option exactly — and hands you the guaranteed hedge that achieves it.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Two Faces of Financial Chaos</h2>
+  <p class="meta">Masoud Ataei, Shengyuan Chen, Zijiang Yang, Sepideh Forouzi<br>
+    <span class="cat">q-fin.ST</span> &middot; 2026-11-30 &middot; <a href="http://arxiv.org/abs/2611.41833v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.41833v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>There's a kind of market panic the famous "fear gauge" VIX simply cannot see — when stocks scatter in all directions while the index stays flat — and this paper builds the exact measure that catches it.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> The <strong>VIX</strong> is Wall Street's "fear gauge": it reads off how much the <em>overall market index</em> (the S&amp;P 500) is expected to swing. But an index is an average, and averages can hide chaos. Picture a tug-of-war where both teams suddenly pull ferociously hard — the flag in the middle barely moves, yet the situation is anything but calm. In markets, half the stocks can rocket up while the other half crashes; the index nets to roughly flat, the VIX stays sleepy, but underneath, stocks have stopped moving together. That breakdown of co-movement is itself a form of turmoil — and it's invisible to the VIX. Investors who hold many stocks, or who bet on relationships <em>between</em> stocks, care enormously about this hidden "dispersion."</p>
+<p><strong>The idea.</strong> The authors define the <strong>Financial Chaos Index (FCIX)</strong>: instead of asking how much the <em>index</em> moves, it measures how much individual stocks <em>disagree</em> with each other — the average gap between every pair of stocks' returns. When stocks march in lockstep, disagreement is low; when they fly apart, it spikes, even if the index doesn't budge. Crucially they don't just define it — they give its exact closed-form, show precisely how it relates to the VIX, and then do forensic accounting: they split the FCIX into the piece the VIX already captures versus the genuinely new piece ("excess chaos") that comes from dispersion.</p>
+<p><strong>What they found.</strong> Over 35 years and the 1,000 biggest U.S. stocks, the VIX-related "implied variance" explains only <strong>42%</strong> of the variation in excess chaos — meaning most chaos is <em>not</em> what the VIX sees. Between a third and a half of all high-chaos episodes are driven by <strong>dispersion, not the VIX</strong>, and they happen throughout history, not just in famous crashes. These episodes come from stocks decoupling, from stress beyond what index options price, and — in one striking case — from a single stock collapsing and dragging the whole disagreement measure with it. They also find that when the news fixates on just a few themes, stocks move <em>more</em> together (higher co-movement) but dispersion doesn't rise, and yesterday's news has no reliable predictive power for tomorrow's chaos.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> For $n$ stocks with returns $r_1,\dots,r_n$ over a period, the FCIX is defined as the <strong>average pairwise disagreement</strong>:
+$$\mathrm{FCIX} = \frac{1}{n(n-1)}\sum_{i \ne j} \big(r_i - r_j\big)^2,$$
+where $r_i$ is the return of stock $i$ and the sum runs over all ordered pairs. A standard identity links this to the cross-sectional variance of returns:
+$$\mathrm{FCIX} = \frac{2n}{\,n-1\,}\,\widehat{\mathrm{Var}}_{\mathrm{cs}}(r), \qquad \widehat{\mathrm{Var}}_{\mathrm{cs}}(r) = \frac{1}{n}\sum_{i}\big(r_i - \bar r\big)^2,$$
+with $\bar r$ the cross-sectional mean return, so the FCIX is essentially the realized <em>dispersion</em> of returns, as opposed to the realized variance of the <em>average</em>.</p>
+<p><strong>The key decomposition.</strong> The monthly FCIX is split by an exact accounting identity:
+$$\mathrm{FCIX} = \underbrace{\sigma^2_{\mathrm{imp}}}_{\text{implied index var}} + \underbrace{\big(\sigma^2_{\mathrm{real}} - \sigma^2_{\mathrm{imp}}\big)}_{\text{variance wedge}} - \underbrace{\overline{\mathrm{cov}}}_{\text{realized co-movement}} + \underbrace{\mathcal{W}}_{\text{form term}},$$
+where $\sigma^2_{\mathrm{imp}}$ is the VIX-implied index variance, the wedge is the gap between realized and implied market variance, $\overline{\mathrm{cov}}$ is the average realized covariance across stock pairs (co-movement), and $\mathcal{W}$ is a residual "form" term. Because the index variance equals average covariance plus a scaled average variance, dispersion is precisely what remains when co-movement is subtracted — the part the VIX misses.</p>
+<p><strong>The method.</strong> On the modeling side the authors fit a <strong>regime-switching model with exponential bursts</strong> to the chaos series: the process alternates between calm and turbulent regimes governed by a hidden Markov chain, with heavy-tailed (exponential-burst) innovations in the turbulent state, estimated by maximum likelihood. Forecasts are evaluated by <strong>density-forecast scoring</strong> (log-likelihood of realized outcomes) against Gaussian benchmarks.</p>
+<p><strong>Results with numbers.</strong> For the 1,000 largest U.S. stocks, 1990–2025: implied variance accounts for <strong>42%</strong> of the variance of excess chaos; <strong>one-third to one-half</strong> of high-chaos episodes are dispersion-led rather than VIX-led; and the regime-switching model's density-forecast gains over Gaussian benchmarks come <strong>mostly from the fat tail revealed by March 2020</strong>, confirming that the extra forecasting power lives in the non-Gaussian extremes.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>VIX</strong> — the market's "fear gauge," measuring expected volatility of the overall S&amp;P 500 index from option prices.</li>
+<li><strong>Implied vs. realized variance</strong> — implied is what option prices forecast ahead of time; realized is what actually happened, measured after the fact.</li>
+<li><strong>Dispersion / cross-sectional variance</strong> — how spread out individual stocks' returns are around their average on the same day, regardless of the index level.</li>
+<li><strong>Co-movement (covariance)</strong> — the tendency of stocks to move up and down together; high co-movement means the index swings a lot, low co-movement means moves cancel out.</li>
+<li><strong>Regime-switching model</strong> — a model that flips between distinct states (e.g. calm vs. turbulent) governed by a hidden random switch.</li>
+<li><strong>Density forecast</strong> — a prediction of the whole probability distribution of an outcome, not just its average, scored by how well it anticipates what actually occurred.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The FCIX is a measurement and decomposition tool, not a trading signal — the authors are candid that lagged news (and, implicitly, the index itself) has no robust predictive content for future chaos, so this diagnoses turmoil rather than forecasting it. The decomposition relies on clean realized-covariance estimates, which are noisy for 1,000 stocks at monthly frequency, and the single-stock-collapse example shows the measure can be dominated by idiosyncratic outliers. As a complement to the VIX for dispersion traders and risk managers, though, it fills a real and well-documented blind spot.</p>
+<h3>Bottom Line</h3>
+<p>The market can be in chaos while the fear gauge sleeps — because panic sometimes looks like stocks flying apart, not the index falling, and the FCIX is built to see exactly that.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> The Pairing Bias: Pricing and Liquidity Distortions in Graph-Structured Markets</h2>
+  <p class="meta">Weilin Li, Jiahua Xu<br>
+    <span class="cat">q-fin.TR</span> &middot; 2026-11-30 &middot; <a href="http://arxiv.org/abs/2611.41622v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2611.41622v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>On blockchain exchanges a token has no single "dollar price" — its value is quoted through whatever other token it's paired with — and this paper shows that this plumbing silently distorts measured value and risk in three specific, exploitable ways.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> On a normal stock exchange, every share is quoted directly in dollars. On <strong>on-chain AMM markets</strong> (automated decentralized crypto exchanges), there are no dollars inside the system — a token is only ever traded <em>against another token</em>, and its dollar value has to be chained together through intermediary tokens called <strong>hubs</strong> (commonly ETH). So "the price of token X" really means "the price of X in ETH, times the price of ETH in dollars." Yet traders and data sites still use ordinary metrics like market capitalization as if a clean dollar price existed. The authors argue this is quietly wrong: the <em>topology</em> of which token is paired with which bends the numbers, and they name this the <strong>pairing bias</strong>.</p>
+<p><strong>The idea.</strong> They identify three concrete distortions, each with an everyday flavor. <strong>Risk import:</strong> if your token is priced through ETH, it inherits ETH's volatility whether you like it or not — like pricing a house in a foreign currency, so your "house value" jumps around with the exchange rate. <strong>Exit sharing:</strong> many tokens share the same hub for liquidity, so when everyone tries to cash out at once, they're all draining the <em>same</em> pool and crowd each other out — like a run on one bank that backs many accounts. <strong>Value backflow:</strong> buying a token means buying its hub along the way, which pushes the hub's price up and loops back to inflate the token's apparent value — a self-feeding measurement illusion. Because issuers and platforms <em>choose</em> the pairings, they can arrange these effects to flatter their own numbers.</p>
+<p><strong>What they found.</strong> Measuring Ethereum, Base and BSC, they show the problem is pervasive, not marginal. On Ethereum, <strong>76.3%</strong> of float market cap (outside ETH, BTC and stablecoins) is priced through a <em>non-dollar</em> hub. ETH's own price movement accounts for <strong>77.1%</strong> of the daily variation in the market cap of ETH-paired tokens — so most of those tokens' apparent "value changes" are just ETH wobbling. When a hub's holders sell alongside the tokens paired to it, shared exits cut realized proceeds by up to a further <strong>44.3%</strong>. Their fix is <strong>topology-aware valuation</strong>: instead of a single headline market cap, report the realizable value <em>bounds</em> and the exposure to each hub.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> An AMM pool for tokens $x$ and $y$ holds reserves $(R_x, R_y)$ obeying the <strong>constant-product invariant</strong>
+$$R_x \cdot R_y = k,$$
+where $k$ is fixed between trades. The marginal (spot) price of $x$ in units of $y$ is
+$$p_{x/y} = \frac{R_y}{R_x},$$
+so the dollar price of a token priced through a chain of hubs is the product
+$$p_{x/\$} = p_{x/h_1}\cdot p_{h_1/h_2}\cdots p_{h_m/\$},$$
+with $h_1,\dots,h_m$ the intermediate hub tokens along the pricing path.</p>
+<p><strong>Risk import.</strong> Taking logs, the token's dollar-return variance decomposes as
+$$\mathrm{Var}\big(\Delta \log p_{x/\$}\big) = \mathrm{Var}\big(\Delta \log p_{x/h}\big) + \mathrm{Var}\big(\Delta \log p_{h/\$}\big) + 2\,\mathrm{Cov}\big(\Delta \log p_{x/h},\,\Delta \log p_{h/\$}\big),$$
+where $\Delta \log p_{x/h}$ is the token's return <em>against its hub</em> and $\Delta \log p_{h/\$}$ is the hub's return against the dollar — so the hub's volatility $\mathrm{Var}(\Delta\log p_{h/\$})$ is imported into the token's measured risk regardless of the token's own behavior.</p>
+<p><strong>Exit sharing and backflow.</strong> Selling a quantity $\Delta$ of $x$ into the pool does not realize $\Delta \cdot p_{x/y}$ but a strictly smaller amount because of the <strong>slippage</strong> baked into the invariant:
+$$\Delta y = R_y - \frac{k}{R_x + \Delta} = \frac{R_y\,\Delta}{R_x + \Delta} \;<\; p_{x/y}\,\Delta,$$
+and when several tokens share hub $h$, their simultaneous sells all reduce the same $R_h$, compounding each other's slippage (exit sharing). Conversely, buying $x$ requires first acquiring $h$, raising $p_{h/\$}$ and feeding back into every $h$-paired token's quoted value (value backflow). <strong>Topology-aware valuation</strong> replaces the naive market cap $N_x \cdot p_{x/\$}$ (quantity times spot price) with a <em>realizable</em> value that integrates the price-impact curve down the pricing path.</p>
+<p><strong>The method.</strong> The analysis is an empirical, graph-theoretic audit: the pairing graph (tokens as nodes, pools as edges) is traced to find each token's pricing path to the dollar, then on-chain reserve and transaction data from Ethereum, Base and BSC are used to decompose variance (for risk import) and simulate slippage along shared-hub paths (for exit sharing and backflow).</p>
+<p><strong>Results with numbers.</strong> On Ethereum: <strong>76.3%</strong> of non-ETH/BTC/stablecoin float market cap is priced through a non-USD hub; ETH price movements explain <strong>77.1%</strong> of daily variation in ETH-paired tokens' market cap; shared exits reduce proceeds by up to a further <strong>44.3%</strong>; and on two on-chain platform hubs, purchases of paired tokens coincided with measurable rises in the hubs' own prices (confirming backflow).</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>AMM (automated market maker)</strong> — a decentralized exchange where trades price off a fixed mathematical formula over pooled token reserves rather than a matched order book.</li>
+<li><strong>Constant-product invariant</strong> — the rule $R_x R_y = k$ that an AMM pool holds between trades, determining prices and slippage.</li>
+<li><strong>Hub token</strong> — an intermediary token (often ETH) through which another token's dollar price is derived because no direct dollar pair exists.</li>
+<li><strong>Slippage / price impact</strong> — the gap between a trade's quoted spot price and the worse average price you actually get, growing with trade size.</li>
+<li><strong>Market capitalization</strong> — token quantity times price; the paper argues this is misleading on-chain because the price itself is hub-distorted.</li>
+<li><strong>Topology-aware valuation</strong> — valuing a token using the structure of its pairing graph and realizable (slippage-adjusted) proceeds rather than a naive spot-price market cap.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is primarily a measurement and auditing contribution rather than a pricing model — it convincingly documents and decomposes a real distortion but stops short of a full dynamic model of how issuers optimally exploit it. The slippage and backflow figures depend on assumed sell schedules and snapshot reserves, which can understate or overstate real-world exits that spread over time or route across pools. Still, for anyone using on-chain market-cap numbers — index providers, risk desks, regulators — the warning is concrete and the proposed hub-exposure reporting is immediately actionable.</p>
+<h3>Bottom Line</h3>
+<p>A crypto token's "dollar value" is an illusion stitched together through hubs, and once you account for the plumbing, much of its apparent worth and risk belongs to something else entirely.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
