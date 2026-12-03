@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 03, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 03, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Geometry-Adapted Spectral Pricing of Two-Asset Knockout Options</h2>
+  <p class="meta">Alvin Yadav, Sören Petrat<br>
+    <span class="cat">q-fin.CP</span> &middot; 2026-12-02 &middot; <a href="http://arxiv.org/abs/2612.03885v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.03885v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>You can price an option that dies the instant two stocks wander outside a chosen region by treating that region like a drumhead and writing the price as a sum of its natural vibration modes.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A <em>knockout option</em> behaves like an ordinary option — the right to buy or sell at a fixed price — but it vanishes, instantly worth zero, the moment the underlying asset crosses a pre-agreed line called the <em>barrier</em>. With <em>two</em> underlying assets the barrier is no longer a single number but a whole region in a two-dimensional plane whose axes are the two stock prices: stay inside the region and the option lives, step outside and it dies. Banks write these contracts constantly, and they need a price — plus the sensitivities, the "Greeks," that tell them how to hedge — fast and reliably. The two workhorse methods are finite differences (chop the plane into a grid and march a partial differential equation forward) and Monte Carlo (simulate millions of random price paths and count how many survive). Both work, but both get expensive when you must re-price the same contract at many maturities, or re-value many different payoffs sitting behind the <em>same</em> barrier.</p>
+<p><strong>The idea.</strong> Think of a drum. A drumhead of a given shape — round, rectangular, oval — can only vibrate in certain special patterns, its <em>modes</em>, and any way you strike it is just a weighted blend of those modes, each one humming and fading at its own fixed rate. The authors notice that the Black–Scholes pricing equation, after a standard change of variables, becomes the <em>heat equation</em> on a bounded region — and the shape of that region is exactly the knockout barrier. The "modes" of that shape are functions that automatically equal zero along the barrier, which is precisely the knockout condition (worth zero on the barrier) built in for free. So you decompose the option's payoff into these modes once, and the price at <em>any</em> future time is just the same blend with each mode faded by its own exponential factor. The shape dictates the modes: rectangles give sine waves, discs give Bessel functions, ellipses give the exotic Mathieu functions.</p>
+<p><strong>What they found.</strong> On curved (disc and elliptical) barriers the method agrees with a careful finite-difference scheme to within 0.002%. Crucially, once you have the decomposition you get every maturity above a chosen minimum <em>at once</em>, and the spot Greeks, with no further solving — something the grid and simulation methods can't match. At matched accuracy neither approach is uniformly faster, so the real selling points are the exact, explicit time-dependence, near-free re-valuation of new payoffs on a fixed barrier, and its use as an independent sanity check on the other two methods.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Two assets follow correlated geometric Brownian motions under the risk-neutral measure. Writing log-prices $x_i=\log S_i$ and reversing time ($\tau = T-t$), the Black–Scholes PDE for the option value becomes a heat equation on a bounded domain $\Omega\subset\mathbb{R}^2$ whose boundary $\partial\Omega$ is the (transformed) barrier:
+$$\partial_\tau u = \tfrac12\,\mathcal{L}\,u \quad\text{on }\Omega,\qquad u=0 \ \text{on }\partial\Omega .$$
+Here $u(\tau,x)$ is the (discounted, change-of-variables) option value, $\mathcal{L}$ is the Laplacian-type diffusion operator in whitened coordinates, and $u=0$ on $\partial\Omega$ encodes the knockout.</p>
+<p><strong>The key equations.</strong> Solve the eigenvalue problem for modes $\varphi_n$ that vanish on the barrier,
+$$-\mathcal{L}\,\varphi_n = \lambda_n\,\varphi_n,\qquad \varphi_n\big|_{\partial\Omega}=0,$$
+where $\lambda_n>0$ is the $n$-th eigenvalue (how fast mode $n$ decays). Project the payoff $g$ onto the modes, $c_n=\langle g,\varphi_n\rangle$, and the price is the finite sum
+$$u(\tau,x)=\sum_{n} c_n\,e^{-\lambda_n \tau/2}\,\varphi_n(x),$$
+with $c_n$ the payoff's coordinate on mode $n$, $e^{-\lambda_n\tau/2}$ its fade over time-to-maturity $\tau$, and $\varphi_n(x)$ its spatial shape. The time-dependence is exact and analytic, so differentiating in $x$ gives Greeks instantly.</p>
+<p><strong>The method.</strong> This is separation of variables / an eigenfunction expansion. The genuinely hard part is the geometry: for an elliptical barrier the modes are Mathieu functions, which the authors compute from their three-term recurrence, and the payoff must be projected with a weight equal to the Jacobian of the elliptic-coordinate change. They validate against a second-order finite-difference scheme and Monte Carlo.</p>
+<p><strong>Results with numbers.</strong> Prices match finite differences to within 0.002% on curved barriers; all maturities above a minimum and the spot Greeks come from a single decomposition; revaluation of new payoffs on a fixed barrier is cheap.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Knockout (barrier) option</strong> — an option that becomes worthless the moment the underlying crosses a specified boundary.</li>
+<li><strong>Greeks</strong> — the price's sensitivities to inputs (to spot price, volatility, time), used to hedge.</li>
+<li><strong>Heat equation</strong> — the classic PDE describing diffusion/smoothing; Black–Scholes reduces to it after a change of variables.</li>
+<li><strong>Eigenfunction / eigenvalue</strong> — a special "mode" shape unchanged (up to scaling $\lambda_n$) by the operator; the building blocks of the solution.</li>
+<li><strong>Mathieu functions</strong> — the eigenfunctions naturally fitted to elliptical boundaries, defined via a three-term recurrence.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This lives entirely inside Black–Scholes — constant volatility, no jumps, no stochastic volatility — so it is not a front-line pricer for a modern exotics desk, which needs richer dynamics. It also only handles clean, smooth barrier shapes (rectangle, disc, ellipse). Its real value is as a fast, exact-in-time revaluation engine on a fixed barrier and, above all, as an independent benchmark to catch bugs in grid and Monte-Carlo code.</p>
+<h3>Bottom Line</h3>
+<p>Treat the barrier as a drum, and the option price is just the drum's fading echo — exact in time and free of re-solves.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Observable-Augmented Martingale Optimal Transport for Robust Pricing and Hedging of Multi-Asset Exotics</h2>
+  <p class="meta">Charlie Che, Pradeepta Das, Tongseok Lim, Yue Sun<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-01 &middot; <a href="http://arxiv.org/abs/2612.02887v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.02887v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Instead of guessing one model for how several stocks move together, compute the whole range of fair prices consistent with everything the market already tells you — then buy a few extra traded instruments to squeeze that range narrower.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Many exotic derivatives pay off based on how <em>several</em> assets behave jointly. A "worst-of autocallable" on the S&amp;P 500 and Nasdaq-100, say, pays well unless the weaker of the two indices sags below a trigger. Its price depends not just on each index's own ups and downs but on how they move <em>together</em>. The market gives you a lot: the prices of ordinary ("vanilla") options pin down each asset's own probability distribution of future values — its <em>marginal</em>. But they say almost nothing about the co-movement. The usual fix is to assume a correlation or a copula and pray it's right; get it wrong and you've mispriced and mis-hedged.</p>
+<p><strong>The idea.</strong> Robust pricing refuses to guess. It asks: across <em>every</em> model that is consistent with the observed marginals and contains no arbitrage, what are the highest and lowest prices this exotic could possibly have? That yields a price <em>interval</em> — and, as a bonus, a hedging recipe that works no matter which model nature chose. The engine is <em>martingale optimal transport</em>: optimal transport is the mathematics of moving a pile of sand from one shape to another at least cost; the "martingale" twist forces the movement to respect the no-arbitrage rule that discounted prices don't drift. The catch is that these intervals are often uselessly wide. The authors' contribution — "observable-augmented" MOT — is to feed in a handful of <em>extra</em> things you can actually trade and hold statically (certain spreads or baskets whose prices you can see). Each observable adds a pricing constraint, and the price interval tightens. Even better, the mathematical multiplier attached to each constraint <em>is</em> a real static position — so these observables literally enlarge your hedge toolkit beyond plain vanilla options.</p>
+<p><strong>What they found.</strong> On a three-date worst-of autocallable priced over a staggering $10^{12}$ simulated paths, adding 30 observable prices narrowed the robust interval by 47%–66% across four different dependence scenarios. When the inputs instead came from an independent benchmark pricing library and the 30 observable prices were imposed only within $\pm5\%$ bands, the interval still shrank 48% and continued to contain the benchmark's own price.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Work on a probability space of price paths for assets $X=(X^1,\dots,X^d)$ over dates $t=1,\dots,T$. The admissible models are the martingale measures $\mathcal{M}$: measures $Q$ under which $E_Q[X_{t+1}\mid\mathcal{F}_t]=X_t$. Vanilla prices fix each one-dimensional marginal $X^i_t\sim\mu^i_t$. The new ingredient is finitely many observables $h_k$ with quoted market prices $p_k$.</p>
+<p><strong>The key equations.</strong> The robust price is a constrained optimization — here the upper bound — with its dual:
+$$\sup_{\substack{Q\in\mathcal{M}\\ E_Q[h_k]=p_k}} E_Q[\Phi] \;=\; \inf\Big\{ \sum_i \int u_i\,d\mu^i + \sum_k \lambda_k\,p_k \ :\ \sum_i u_i(x_i) + \sum_k \lambda_k h_k(x) + \Delta(x)\ \ge\ \Phi(x)\Big\},$$
+where $\Phi$ is the exotic's payoff, $Q$ a candidate martingale model, $u_i$ the static vanilla positions calibrating marginal $i$, $\lambda_k$ the multiplier on observable $k$ (itself a tradable static position), $p_k$ its market price, and $\Delta$ the dynamic trading term that is "free" under any martingale. The equality is the <em>augmented duality</em> the authors prove: pricing (left) equals cheapest super-hedge (right).</p>
+<p><strong>The method.</strong> Under continuous separable growth bounds and a relative-interior condition on observable prices, they prove existence of an optimal martingale law and optimal multipliers — including for discontinuous barrier payoffs — and, under irreducibility, a limiting global hedge with the contact-set property. Computationally they discretize to <em>sparse linear programs</em>; the LP's optimal row duals are explicit super- and sub-hedging certificates.</p>
+<p><strong>Results with numbers.</strong> Interval narrowed 47%–66% with 30 exactly-imposed observables; 48% with $\pm5\%$ price bands, while still bracketing the independent benchmark autocall price; tested on grids representing $10^{12}$ paths.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Marginal distribution</strong> — the probability law of a single asset's value at one date, read off from vanilla option prices.</li>
+<li><strong>Martingale measure</strong> — a probabilistic model in which discounted prices have no predictable drift, i.e. no arbitrage.</li>
+<li><strong>Optimal transport</strong> — the math of rearranging one distribution into another at minimal cost.</li>
+<li><strong>Duality</strong> — the equivalence between the most-expensive consistent price and the cheapest hedge that dominates the payoff.</li>
+<li><strong>Static hedge</strong> — a position set once and held, as opposed to continuously rebalanced.</li>
+<li><strong>Autocallable</strong> — a structured note that redeems early (and pays a coupon) if an underlying stays above a trigger.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>You still need trustworthy marginals and genuine, liquid observable prices; garbage in, garbage out. The linear programs are sparse but still large, and even after augmentation a robust interval can remain wider than a desk wants for a firm quote. Part of the test uses a synthetic "true" law, which flatters the method. It is best read as a rigorous model-risk bound and a certified hedge, not a replacement for a single mark.</p>
+<h3>Bottom Line</h3>
+<p>Don't pick a correlation — price the entire range the market leaves open, then spend a few traded instruments to close the gap with a hedge you can prove.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Pathwise Nonuniqueness in the Rough Heston Model</h2>
+  <p class="meta">Eyal Neuman<br>
+    <span class="cat">math.PR</span> &middot; 2026-12-01 &middot; <a href="http://arxiv.org/abs/2612.02277v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.02277v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>In the fashionable "rough" volatility model, the very same stream of randomness can drive two genuinely different volatility paths from the same start — the equation does not pin down a unique answer.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Volatility — how jumpy a price is — is not constant; it wanders randomly on its own. Quants model that wandering with a differential equation driven by Brownian motion (the mathematical idealization of random noise). A model that has become wildly popular is <em>rough Heston</em>, in which volatility is extremely jagged — rougher even than ordinary Brownian motion — because empirically that jaggedness matches the shape of option-price surfaces startlingly well. But before trusting any such equation there is a basic hygiene question to ask: if I fix the random noise (the exact sequence of coin-flips) and the starting volatility, does the equation have <em>one and only one</em> solution? For the ordinary, non-rough square-root volatility process the answer is a reassuring yes — a classical theorem guarantees it. The paper asks the same of rough Heston.</p>
+<p><strong>The idea.</strong> The author builds an explicit counterexample: <em>two</em> different, perfectly valid volatility paths — both continuous, both never negative — driven by the identical Brownian motion, starting from the identical volatility, yet which differ with positive probability. The intuition for where the trouble hides is the boundary at zero. Usually a ball rolling down a hill traces one trajectory; but imagine a knife-edge ridge where, each time the process touches zero, it can "choose" to come back up two different ways. To make this rigorous, the author decomposes the process into a family of "immigrant" sub-processes (each a parcel of volatility arriving and decaying), then applies a change of probability measure that tilts the odds in favor of one immigrant growing. A delicate estimate of the process's behavior right at the zero boundary — extracted from the singular limit of the model's fractional Riccati equation — keeps the competing solution under control, so the two really do diverge rather than collapse back together.</p>
+<p><strong>What they found.</strong> <em>Pathwise uniqueness fails</em> for rough Heston. This is a structural, cautionary theoretical result rather than an empirical one: it says the rough-Heston stochastic equation, read literally, does not determine the volatility path from the noise alone.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The variance $V_t$ satisfies a square-root <em>Volterra</em> (memory) equation:
+$$V_t = V_0 + \int_0^t K(t-s)\,b(V_s)\,ds + \int_0^t K(t-s)\,\sigma\sqrt{V_s}\,dW_s,$$
+with fractional kernel
+$$K(t)=\frac{t^{H-1/2}}{\Gamma(H+1/2)},\qquad H\in(0,\tfrac12).$$
+Here $V_t\ge0$ is the instantaneous variance, $V_0$ its start, $b$ the mean-reversion drift, $\sigma$ the vol-of-vol, $W$ a Brownian motion, $H$ the Hurst exponent controlling roughness (small $H$ = rougher), $\Gamma$ the gamma function, and $K$ the singular kernel that gives the process its long memory and roughness.</p>
+<p><strong>The key claim.</strong> There exist two nonnegative continuous solutions $V,\,V'$ of this equation, driven by the same $W$ and with $V_0=V_0'$, such that
+$$\mathbb{P}\big(V_t\neq V_t' \text{ for some } t\big)>0.$$
+That is the failure of pathwise uniqueness, stated plainly.</p>
+<p><strong>The method.</strong> A probabilistic construction: decompose $V$ into immigrant processes; apply a Girsanov-type change of measure that favors the growth of one immigrant; then bound its effect on the competing solution with a conditional estimate at the zero boundary, which the author obtains from the singular limit of the fractional Riccati equation associated with the model.</p>
+<p><strong>Results.</strong> The result is qualitative — the <em>existence</em> of two distinct solutions — not a numerical rate. Its force is that it settles a foundational property in the negative.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Pathwise uniqueness</strong> — the property that fixing the driving noise and starting point forces a single solution path.</li>
+<li><strong>Volterra equation</strong> — an equation where the present depends on a weighted integral of the whole past (memory).</li>
+<li><strong>Fractional kernel / Hurst exponent $H$</strong> — the weight $t^{H-1/2}$ that makes the process rough and long-memoried; smaller $H$ means rougher.</li>
+<li><strong>Change of measure (Girsanov)</strong> — re-weighting probabilities to tilt the dynamics while staying mathematically equivalent.</li>
+<li><strong>Riccati equation</strong> — the quadratic ODE whose solution yields rough Heston's characteristic function, used here in a boundary limit.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>Practical rough-Heston pricing relies on the <em>weak</em> solution via its characteristic function (which exists and is what calibration actually uses), so this result does not invalidate current option-pricing practice outright. What it does is warn that strong, path-level simulation schemes and SDE-level intuition for rough models can be subtler than they look. The interest here is mostly foundational and theoretical.</p>
+<h3>Bottom Line</h3>
+<p>Rough Heston's variance can split in two under identical noise — a genuine crack in the model's foundations that every builder of rough-vol simulators should know is there.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> The critical transaction cost in market impact games: a proof for convex decay kernels, and counterexamples</h2>
+  <p class="meta">Akash Deep, Svetlozar T. Rachev<br>
+    <span class="cat">q-fin.TR</span> &middot; 2026-12-01 &middot; <a href="http://arxiv.org/abs/2612.01403v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.01403v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>When several big traders shove prices around while trying not to overpay, there is a sharp level of trading cost above which everyone's optimal strategy stops doing strange back-and-forth trades — and now there's a proof of exactly where that level sits.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A large trader cannot buy a huge position all at once without pushing the price up against themselves — that's <em>market impact</em> — and the push fades only gradually afterward. Now put several such giants in the same market, each one anticipating how the others will trade: that's a <em>market impact game</em>, and its solution is a Nash equilibrium where no trader can do better by deviating. At low trading costs these equilibria can look pathological: a trader optimally buys and then sells within the same execution, oscillating in opposite directions — behavior that is unrealistic and numerically unstable, and that practitioners rightly distrust.</p>
+<p><strong>The idea.</strong> The authors show that each trader's equilibrium schedule is built from just two ingredients: a vector capturing the inventory the traders hold <em>in common</em>, and a vector capturing their <em>differences</em>. The question is when these ingredients stay sensible — i.e. nonnegative, no sign-flipping zig-zags. Their answer: for a broad, natural family of impact-decay patterns (kernels that are nonnegative, decreasing, and convex — impact fades fast at first, then levels off), both ingredients are guaranteed nonnegative once the quadratic transaction cost sits at or above a <em>universal</em> threshold. Below that threshold, if the trading schedule has a very short first or last step, the ugly negative pieces reappear. The moral is intuitive: enough friction disciplines the gaming into orderly, one-directional trading. They also exhibit explicit counterexamples proving that weaker assumptions — mere positive-definiteness of the impact matrix, or monotonicity without convexity — are <em>not</em> enough to guarantee good behavior.</p>
+<p><strong>What they found.</strong> They prove conjectures previously posed by Schied–Zhang and by Luo–Schied for convex kernels, and show the thresholds are <em>sharp</em> when the kernel is continuous at the origin (push below and misbehavior genuinely appears). Parts of the analysis are backed by exact-arithmetic checks and a documented formalisation in the Lean proof assistant, with the limits of that verification stated plainly.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Discrete-time trading on a grid with $N$ traders. Price impact is <em>transient</em>, governed by a decay kernel $G$: a trade's push on the price decays according to $G$ over later times. Each trader minimizes expected cost plus a quadratic transaction cost $\lambda\|\cdot\|^2$ and a risk-aversion (variance) penalty. First-order conditions turn the equilibrium into a linear system whose solution splits along two basis vectors, $v_{\text{com}}$ (common inventory) and $v_{\text{diff}}$ (differences).</p>
+<p><strong>The key relation.</strong> Schematically the equilibrium trade vector $v$ solves
+$$(M + \lambda\,I)\,v = b,$$
+where $M$ is a matrix assembled from the kernel's <em>second-difference operator</em> on the grid, $I$ the identity, $\lambda\ge0$ the quadratic transaction-cost parameter, and $b$ a loading from inventories and risk aversion. The theorem: for nonnegative convex nonincreasing $G$ and $\lambda\ge\lambda^\ast$ (a universal level), every component of $v$ satisfies $v\ge0$.</p>
+<p><strong>The method.</strong> The proofs use the grid's second-difference operator together with a nonnegative null-vector argument for the common-inventory vector (allowing several traders and a convex variance function), and a backward recursion needing only monotone decay and a nondecreasing variance function for the difference vector — which pins the exact level on a fixed grid when the last step binds. Rational-number counterexamples and a Lean formalisation support specified parts.</p>
+<p><strong>Results with numbers.</strong> Universal cost levels $\lambda^\ast$ are established at and above which both basis vectors are nonnegative on <em>arbitrary</em> grids; the levels are sharp for kernels continuous at the origin; below them, negative components appear on grids with a sufficiently short first or last step. Counterexamples show positive-definiteness alone, and monotonicity alone, each fail.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Market impact</strong> — the adverse price move a trader's own order causes; <em>transient</em> impact decays over time.</li>
+<li><strong>Decay kernel $G$</strong> — the function describing how quickly a past trade's price push fades.</li>
+<li><strong>Nash equilibrium</strong> — a strategy profile where no trader can improve by unilaterally changing course.</li>
+<li><strong>Transaction cost ($\lambda$)</strong> — here a quadratic penalty on trading intensity, the "friction" being dialed up.</li>
+<li><strong>Convex kernel</strong> — a decay shape that falls steeply then flattens (nonnegative second difference).</li>
+<li><strong>Lean</strong> — a formal proof assistant that machine-checks mathematical arguments.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The results assume a <em>quadratic</em> transaction cost and a specific, if broad, kernel class, on discrete grids, with all traders optimizing against a known common structure — real markets add asymmetric information, nonquadratic costs, and messier impact. So this is theory that tells you when a stylized impact-game model behaves sanely, not a turnkey execution algorithm. Within those bounds, though, the threshold is clean, sharp, and partly machine-verified.</p>
+<h3>Bottom Line</h3>
+<p>Enough trading friction turns a chaotic multi-player impact game into orderly one-way execution — and this paper proves precisely how much friction it takes.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Volatility of volatility and leverage under infinite-variation jumps: a square-root law</h2>
+  <p class="meta">Yi Liu<br>
+    <span class="cat">math.ST</span> &middot; 2026-11-30 &middot; <a href="http://arxiv.org/abs/2612.00542v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.00542v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>There is a fundamental speed limit on how accurately anyone can measure "the volatility of volatility" from fast price data, and wild price jumps slow you down by exactly a square root.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> From rapid-fire, high-frequency price observations, quants estimate not just volatility — how jumpy a price is — but two subtler quantities. One is the <em>volatility of volatility</em> ("vol-of-vol"): volatility itself wobbles, and how much it wobbles governs the curvature of option-price surfaces. The other is the <em>leverage effect</em>: the tendency of volatility to rise when prices fall, which tilts those surfaces. Both are central to pricing options and measuring risk. The snag is that real prices don't move smoothly — they jump, and some assets jump with <em>infinite variation</em>, meaning the jumps are so frequent (even if individually tiny) that their total movement over any interval is unbounded. Those jumps contaminate every estimate. The question: how accurately can vol-of-vol and leverage even <em>be</em> estimated when such jumps are present?</p>
+<p><strong>The idea.</strong> Rather than propose one estimator and test it, the author computes the <em>minimax rate</em> — the best worst-case accuracy that <em>any</em> conceivable method could achieve as the amount of data grows. Think of it as the sharpest photograph physically obtainable given unavoidable camera shake: a hard ceiling, not a particular camera. The headline discovery is a clean trade-off law: the penalty that jumps impose turns out to equal the <em>square root</em> of the jump bias that already afflicts ordinary variance estimation. Because of that square root, the clean "no-jumps" accuracy survives only when jump activity is mild; rougher jump activity erodes it in a precisely quantified way. The author also shows this ceiling can actually be reached, by estimators built from the data's characteristic function on short blocks.</p>
+<p><strong>What they found.</strong> The minimax rate is $n^{-1/4}\vee n^{-(2-\beta)/4}$, where $n$ is the number of observations and $\beta$ measures jump activity. The jump-free rate $n^{-1/4}$ is attainable only for $\beta\le 1$. If the jump mechanism is itself a smooth (Itô) process, the critical activity rises to $3/2$, and ordinary Lévy-type jumps impose no barrier at all. This both sets lower bounds (no method can beat them) and exhibits estimators that attain them — a complete characterization, which is rare and valuable.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The log-price $X$ is an Itô semimartingale observed $n$ times on $[0,1]$, with spot variance process $c_t$. Its jumps have a compensator bounded in the <em>Blumenthal–Getoor</em> norm of index $\beta<2$ (the smaller $\beta$, the tamer the jumps). The two targets are the vol-of-vol $\langle c,c\rangle_1$ and the leverage $\langle X,c\rangle_1$ (quadratic (co)variations over $[0,1]$), under a standard regularity condition on the volatility coefficients.</p>
+<p><strong>The key equation.</strong> The minimax estimation error obeys
+$$\inf_{\hat\theta}\ \sup_{P}\ \mathbb{E}_P\big|\hat\theta-\theta\big| \;\asymp\; n^{-1/4}\ \vee\ n^{-(2-\beta)/4},$$
+where $\hat\theta$ ranges over all estimators, $P$ over all admissible models in the class, $\theta$ is the target ($\langle c,c\rangle_1$ or $\langle X,c\rangle_1$), $n$ the number of high-frequency observations, $\beta$ the Blumenthal–Getoor jump-activity index, $\vee$ denotes "the larger of," and $\asymp$ means "same order of magnitude." The jump term $n^{-(2-\beta)/4}$ is exactly the square root of the fixed-frequency jump bias of spot-variance estimation.</p>
+<p><strong>The method.</strong> For the <em>lower</em> bounds (no estimator can do better), the author uses a hidden spot-variance shift that nudges both functionals by the square root of its size, making them statistically hard to detect. For the <em>upper</em> bounds (achievability), characteristic-function estimators computed on blocks whose length depends on the model class attain the rates.</p>
+<p><strong>Results with numbers.</strong> Rate $=n^{-1/4}\vee n^{-(2-\beta)/4}$; clean $n^{-1/4}$ only for $\beta\le1$ over the general class; critical index rises to $3/2$ when the compensator is an Itô process; Lévy jumps impose no barrier; and for activity above one, the sharper Jacod–Reiss rate is shown <em>not</em> to be attainable over the general class.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Itô semimartingale</strong> — the broad class of continuous-plus-jump processes used to model asset prices.</li>
+<li><strong>Spot variance $c_t$</strong> — the instantaneous, moment-by-moment variance of the price.</li>
+<li><strong>Vol-of-vol / leverage</strong> — how much volatility itself fluctuates, and its correlation with price moves.</li>
+<li><strong>Blumenthal–Getoor index $\beta$</strong> — a number in $[0,2)$ grading how active (variation-heavy) the jumps are.</li>
+<li><strong>Minimax rate</strong> — the best worst-case error achievable by any estimator as data grows; a theoretical ceiling.</li>
+<li><strong>Characteristic-function estimator</strong> — an estimator built from the empirical Fourier transform of returns, robust to jumps.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is pure rate theory: it characterizes the achievable <em>order</em> of accuracy, not the constants, the finite-sample behavior, or the effect of market-microstructure noise, and it leans on a regularity condition on the volatility coefficients. So it won't hand a desk a plug-in estimator for tomorrow — but it tells them, rigorously, how much data and precision are even <em>possible</em>, which is exactly the kind of limit worth knowing before trusting a vol-of-vol number.</p>
+<h3>Bottom Line</h3>
+<p>However clever your estimator, jumps cap how sharply you can ever see volatility's own wobble — and that ceiling is a square-root law.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
