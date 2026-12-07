@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 07, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 07, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Perpetual Preferred Equity Against Bitcoin: A Closed-Form Structural Credit Model</h2>
+  <p class="meta">Jackson Fairbanks<br>
+    <span class="cat">q-fin.PR</span> &middot; 2026-12-04 &middot; <a href="http://arxiv.org/abs/2612.07739v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.07739v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A company backs a never-maturing, dividend-paying share with a pile of Bitcoin, and this paper gives an exact formula for what that share is worth and a single number for how close it is to trouble.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A new breed of company holds a large Bitcoin reserve and funds itself by issuing <em>perpetual preferred equity</em> — a security that promises to pay a fixed dividend forever, with no maturity date and no promise to ever hand your original money back. Think of it like a season pass that pays <em>you</em> a small cheque every quarter for as long as the park stays open, except there is no closing date written down. The one thing that can go wrong is that the Bitcoin pile shrinks so far that the company can no longer comfortably cover those dividend cheques. Investors holding the security, and the company issuing it, both need to answer two questions: what is this stream of promises actually worth today, and how close are we to the pile getting dangerously thin?</p>
+<p><strong>The idea.</strong> The author reaches for a fifty-year-old tool from corporate-bond math — the Black and Cox (1976) <em>structural</em> model — and re-points it at Bitcoin. The core picture of a structural model is simple: imagine the company's assets drifting up and down like a cork on the sea, and draw a horizontal line (a "barrier") underneath. Trouble is declared the first moment the cork touches that line. Here the cork is the market value of the Bitcoin reserve, and the line is a <em>coverage barrier</em> set, by convention, at about one year's worth of forward dividend payments — comfortably above the level where the reserve would actually be exhausted. Two clever re-readings make the old formula fit: both ingredients it needs (the reserve's value and its volatility) are read straight off the market rather than guessed, and "breach" is defined as the reserve first <em>falling to the coverage line</em>, not some hidden accounting default.</p>
+<p><strong>What they found.</strong> Out of this come two things. First, a closed-form price: the security is worth exactly the present value of all the dividends you collect up until the reserve first touches the barrier (after that, recovery is zero — the contract promises nothing back). Second, a single summary number, the <strong>Distance-to-Coverage-Breach (DCB)</strong>, which measures, in units of volatility, how far today's reserve sits above the barrier. Its appeal is that it does not care what discount rate or recovery assumption you plug in — it is a clean, comparable gauge. The model also stacks: if there are senior and junior tranches of preferred shares, seniority is priced through the <em>order</em> in which they survive, not through recovery after a wipe-out.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let the reserve value follow a geometric Brownian motion under the risk-neutral measure,
+$$dV_t = \mu V_t\,dt + \sigma V_t\,dW_t,$$
+where $V_t$ is the market value of the Bitcoin reserve at time $t$, $\mu$ its risk-neutral drift, $\sigma$ its volatility, and $W_t$ a standard Brownian motion. Fix a coverage barrier $B>0$ and define the first-passage (breach) time
+$$\tau = \inf\{\,t\ge 0 : V_t \le B\,\}.$$
+The instrument pays a continuous dividend at rate $d$ until $\tau$, and nothing afterward.</p>
+<p><strong>The key equation.</strong> The price is the discounted value of dividends collected before breach,
+$$P(V) = \mathbb{E}\!\left[\int_0^{\tau} e^{-r t}\, d\, dt\right] = \frac{d}{r}\Big(1 - \big(V/B\big)^{-\alpha}\Big),$$
+where $r$ is the discount rate, $d/r$ is the value of the dividend as an undisturbed perpetuity, and $(V/B)^{-\alpha}$ is the expected discount factor $\mathbb{E}[e^{-r\tau}]$ attached to losing that perpetuity at breach. The exponent $\alpha>0$ is the positive root of the characteristic quadratic coming from the generator of $\log V$,
+$$\alpha = \frac{m + \sqrt{m^2 + 2 r \sigma^2}}{\sigma^2}, \qquad m = \mu - \tfrac{1}{2}\sigma^2,$$
+with $m$ the drift of $\log V_t$. The <strong>Distance-to-Coverage-Breach</strong> is the volatility-scaled log gap to the barrier,
+$$\mathrm{DCB} = \frac{\log(V/B)}{\sigma},$$
+a scalar that is invariant to the discount rate and the (zero) recovery assumption.</p>
+<p><strong>The method.</strong> The whole thing is closed-form: the expectation $\mathbb{E}[e^{-r\tau}]$ for geometric Brownian motion hitting a lower barrier is the classical first-passage Laplace transform, so no simulation or PDE grid is needed — you plug in the market reserve and an estimated $\sigma$ and read off $P$ and DCB.</p>
+<p><strong>Results with numbers.</strong> This is a modeling contribution rather than a horse-race, so it reports structure, not error bars: an explicit price equation valid across the whole coverage domain, a recovery of zero by contract design, and a one-scalar risk gauge (DCB) that is rate- and recovery-invariant, extended cleanly to multi-tranche stacks via ordered survival.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Structural credit model</strong> — prices default risk by modeling a firm's assets directly and declaring distress when they hit a barrier.</li>
+<li><strong>Geometric Brownian motion</strong> — the standard random-walk-with-drift model in which a quantity's <em>percentage</em> changes are random and normally distributed.</li>
+<li><strong>First-passage time</strong> — the first moment a random process touches a given level.</li>
+<li><strong>Risk-neutral measure</strong> — a reweighting of probabilities under which discounted asset prices are fair (martingales), used so prices are arbitrage-free.</li>
+<li><strong>Perpetuity</strong> — a stream of equal payments that continues forever; its value is the payment divided by the discount rate.</li>
+<li><strong>Recovery</strong> — the fraction of value a claimholder gets back after a default; here it is zero.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The elegance comes at the cost of modeling Bitcoin's reserve as smooth geometric Brownian motion with constant volatility, which ignores exactly the violent jumps and crashes that make crypto crypto — so the real breach probability is understated. The barrier is placed by convention, not estimated, and the authors are candid that the model is a <em>reference</em> for pricing and monitoring, not a forecast of where distress actually begins. A practitioner could use the DCB as a clean comparative dashboard metric, but would want a jump-diffusion or stochastic-volatility reserve before trusting the tail.</p>
+<h3>Bottom Line</h3>
+<p>An old bond-pricing formula, re-aimed at a Bitcoin treasury, turns "how safe is this forever-dividend?" into one honest number.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Beyond classical diffusion: Do quantum walks improve the characterization of option prices?</h2>
+  <p class="meta">Stijn De Backer, Jan Ryckebusch, Koen Schoors<br>
+    <span class="cat">q-fin.ST</span> &middot; 2026-12-04 &middot; <a href="http://arxiv.org/abs/2612.07502v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.07502v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Replacing the classic coin-flip random walk behind asset prices with a <em>quantum</em> walk fits long-dated option prices noticeably better.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> When you price an option — the right to buy or sell something later at a set price — you need a model for how the underlying asset might wander between now and expiry. For a one-month option that is a short wander; for a two-year option it is a very long one. The textbook assumption is that prices follow a Gaussian diffusion: lots of tiny independent random steps that pile up into a bell curve, exactly the logic behind Black–Scholes. That works tolerably for short horizons, but real long-dated option prices often don't match the bell-curve prediction. Getting long horizons right matters a lot: these are the contracts used to hedge pensions, structured products and multi-year risk, where being systematically off is expensive.</p>
+<p><strong>The idea.</strong> The authors borrow a gadget from quantum computing called a <em>quantum walk</em>. A normal random walk is like flipping a coin at each step and moving left or right. A quantum walk gives the walker a <em>quantum</em> coin that can be in a blend ("superposition") of heads and tails at once, and the different possible paths then <em>interfere</em> with each other the way ripples on a pond reinforce in some places and cancel in others. The upshot is a very different spreading pattern: instead of a single bell curve that widens slowly, you get a broader, often twin-peaked distribution that spreads out much faster. The question is purely empirical — does this richer shape describe real option-price curves better than the Gaussian one?</p>
+<p><strong>What they found.</strong> They fit the quantum-walk model to 612 option-pricing curves across 49 assets, with times to expiration from 1 to 920 days. For the long end — expiries beyond 200 days — the quantum walk beat the classical Gaussian model in 67.72% of cases. For short expiries, it offered no real improvement. They also noticed that a quantum quantity, the <em>entanglement entropy</em> between the walker's position and its coin, grows with time to expiry — hinting that the extra descriptive power comes from stronger coupling between the price dynamics and the internal "coin" state at long horizons.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Classically, the risk-neutral terminal price $S_T$ is log-normal and an option is priced as $e^{-rT}\,\mathbb{E}[(S_T-K)^+]$, with $r$ the rate, $T$ maturity, $K$ strike, and $(x)^+=\max(x,0)$. The quantum walk lives in a tensor-product Hilbert space
+$$\mathcal{H} = \mathcal{H}_{\text{pos}} \otimes \mathcal{H}_{\text{coin}},$$
+where $\mathcal{H}_{\text{pos}}$ indexes discrete price levels and $\mathcal{H}_{\text{coin}}$ is a two-state "coin." The system state is a vector $|\psi\rangle$.</p>
+<p><strong>The key equations.</strong> One time step applies a coin rotation $C$ and then a coin-conditioned shift $S$,
+$$U = S\,(I \otimes C), \qquad |\psi_t\rangle = U^{t}\,|\psi_0\rangle,$$
+where $U$ is the unitary evolution operator, $I$ the identity on positions, and $t$ the number of steps. The modeled price distribution is obtained by summing over the coin,
+$$P(x,t) = \sum_{c\in\{0,1\}} \big|\langle x,c\,|\,\psi_t\rangle\big|^2,$$
+with $x$ a price level and $c$ the coin state. This distribution spreads <em>ballistically</em> — its standard deviation grows like $t$ rather than the classical $\sqrt{t}$. The coupling they track is the entanglement entropy
+$$S_{\text{ent}} = -\operatorname{Tr}\big(\rho_{\text{coin}} \log \rho_{\text{coin}}\big), \qquad \rho_{\text{coin}} = \operatorname{Tr}_{\text{pos}}\,|\psi_t\rangle\langle\psi_t|,$$
+where $\rho_{\text{coin}}$ is the reduced density matrix of the coin and $\operatorname{Tr}$ denotes the trace.</p>
+<p><strong>The method.</strong> This is model-fitting, not a no-arbitrage derivation: the quantum-walk parameters (coin angle, initial state) are calibrated so that $P(x,t)$ reproduces each empirical option-price curve, then goodness-of-fit is compared head-to-head against the calibrated classical model, and $S_{\text{ent}}$ is measured as a diagnostic.</p>
+<p><strong>Results with numbers.</strong> Across 612 curves and 49 assets: for maturities above 200 days the quantum walk gave a better fit in <strong>67.72%</strong> of cases; below 200 days the improvement was not substantial; and entanglement entropy rose monotonically with maturity, tracking where the edge appears.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Quantum walk</strong> — a quantum analogue of a random walk where a "coin" in superposition lets paths interfere, giving non-Gaussian spreading.</li>
+<li><strong>Superposition</strong> — a quantum state that is a weighted blend of several classical possibilities at once.</li>
+<li><strong>Entanglement entropy</strong> — a number measuring how strongly two parts of a quantum system (here position and coin) are correlated.</li>
+<li><strong>Ballistic spreading</strong> — a distribution whose width grows proportionally to time, faster than the $\sqrt{t}$ of ordinary diffusion.</li>
+<li><strong>Risk-neutral density</strong> — the probability distribution of future prices implied by option prices under the pricing measure.</li>
+<li><strong>Unitary operator</strong> — a transformation that preserves total probability, the quantum rule for how a closed system evolves.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a phenomenological curve-fit, not a pricing theory: there is no replication or hedging argument, no proof the fitted densities are arbitrage-free, and the "quantum" machinery may simply be a flexible non-Gaussian functional form dressed in physics vocabulary. The results are in-sample fits rather than out-of-sample pricing tests, and 67.72% is a modest majority. It is a promising descriptive avenue, not something a desk should price books with yet.</p>
+<h3>Bottom Line</h3>
+<p>Long-horizon options spread wider and weirder than a bell curve allows, and a quantum coin captures that better than classical diffusion does.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Mean-Reverting Neural Controlled Stochastic Differential Equations for Financial Volatility Forecasting</h2>
+  <p class="meta">Sayan Dhan, Aryan Bhambu, Selvaraju Natarajan<br>
+    <span class="cat">cs.LG</span> &middot; 2026-12-03 &middot; <a href="http://arxiv.org/abs/2612.05357v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.05357v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A neural network wrapped inside a stochastic differential equation learns to forecast volatility, with a built-in spring that pulls its internal state back toward a mean so the forecasts don't blow up.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Volatility is how violently a price swings around — calm markets have low volatility, panics have high. Forecasting it is central to risk management, option pricing and position sizing, but it is stubborn: volatility is <em>persistent</em> (high-vol days cluster), <em>nonstationary</em> (the regime drifts over months and years), and punctuated by <em>abrupt</em> spikes when news hits. Classical tools like GARCH capture clustering but struggle with the sudden shifts; plain neural networks are flexible but can be unstable and ignore the continuous-time structure of markets.</p>
+<p><strong>The idea.</strong> The authors build a <em>neural controlled stochastic differential equation</em> (neural CDE). Picture a hidden "state" that evolves continuously through time, like the temperature of a room. Two things push it around: the incoming data stream (the room's windows being opened and closed — here, the observed price path <em>directly</em> drives the state through its <em>changes</em>, not just occasional snapshots), and random noise. Their key addition is a <em>mean-reversion</em> term — a spring that gently tugs the hidden state back toward a learned resting point, so it can react sharply to new information without drifting off to infinity. A heteroskedastic upgrade (HReC-SDE) bolts on a second, separate stochastic process that controls the <em>overall size</em> of the noise — so the model can turn its own uncertainty up during turbulent periods and down during calm ones, decoupling "how big are the shocks" from "which direction."</p>
+<p><strong>What they found.</strong> On a battery of financial volatility series, the models posted the two lowest mean-squared errors overall and the best average ranks, with the heteroskedastic version winning the QLIKE metric (a loss function tailored to volatility) on most series. They also hold up when observations go missing and across different forecast horizons, and the authors prove the dynamics are mathematically well-behaved (they don't explode).</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let $z_t \in \mathbb{R}^d$ be a latent state and $X_t$ the observed data path (the <em>control</em>). A neural controlled SDE drives $z_t$ by the increments of $X_t$:
+$$dz_t = f_\theta(z_t)\,dt + g_\theta(z_t)\,dX_t.$$
+Here $f_\theta$ and $g_\theta$ are neural networks with parameters $\theta$, so the latent dynamics are learned rather than hand-specified.</p>
+<p><strong>The key equations.</strong> ReC-SDE splits the drift into an explicit mean-reversion piece and a neural, observation-controlled piece, with multiplicative noise:
+$$dz_t = \Big[-\Lambda\,(z_t - m) + h_\theta(z_t, dX_t)\Big]dt + \sigma_\theta(z_t)\,dW_t,$$
+where $\Lambda$ is a diagonal matrix of learnable, coordinate-wise mean-reversion rates, $m$ the learnable resting level, $h_\theta$ the neural term reacting to observed path increments $dX_t$, $\sigma_\theta(z_t)$ a state-dependent (multiplicative) diffusion, and $W_t$ a Brownian motion. The heteroskedastic extension adds a positive variance process motivated by the continuous-time limit of GARCH,
+$$dv_t = \kappa(\nu - v_t)\,dt + \xi\,\sqrt{v_t}\,dB_t,$$
+where $v_t$ is the stochastic variance level, $\kappa$ its mean-reversion speed, $\nu$ its long-run mean, $\xi$ the vol-of-vol, and $B_t$ a second Brownian motion; $v_t$ then scales the latent diffusion through a bounded, state-dependent modulation.</p>
+<p><strong>The method.</strong> Train $\theta$ by numerically integrating the SDE and minimizing a forecast loss; a learned readout maps $z_t$ to the volatility forecast. On the theory side the authors prove finite-horizon well-posedness, strict positivity of $v_t$, <em>dissipativity</em> (the spring wins at large states), initial-state perturbation bounds, and almost-sure exponential stability of ReC-SDE under stronger conditions.</p>
+<p><strong>Results with numbers.</strong> The models deliver the two lowest MSEs across all evaluated volatility series and the best average performance ranks; HReC-SDE achieves the lowest QLIKE on most series; ablations confirm each architectural piece contributes, and the point-forecast edge persists across horizons and under missing observations.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Stochastic differential equation (SDE)</strong> — an equation describing how a quantity evolves with both a smooth drift and a random (Brownian) kick.</li>
+<li><strong>Neural controlled SDE</strong> — an SDE whose drift/diffusion are neural networks and which is driven by the increments of an observed data path.</li>
+<li><strong>Mean reversion</strong> — a pull back toward a long-run average, so the process doesn't wander off indefinitely.</li>
+<li><strong>Heteroskedastic</strong> — having a variance that itself changes over time rather than staying constant.</li>
+<li><strong>QLIKE</strong> — a quasi-likelihood loss commonly used to score volatility forecasts, penalizing proportional errors.</li>
+<li><strong>Dissipativity</strong> — a stability property guaranteeing the state is pulled back when it grows too large.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The gains are real but measured on statistical forecast losses (MSE, QLIKE), not on trading or hedging P&amp;L, so the economic payoff is untested; the latent dynamics are a black box whose "mean-reversion level" has no market meaning; and the GARCH-diffusion motivation is a loose analogy rather than a derived limit. The stability guarantees also hold only under stated conditions that practitioners would need to verify on their own data.</p>
+<h3>Bottom Line</h3>
+<p>Give a neural volatility model a continuous-time backbone and a spring to keep it honest, and it forecasts the market's mood swings better than the usual tools.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Nonlinear range accruals under time-dependent local volatility</h2>
+  <p class="meta">Andrey Itkin<br>
+    <span class="cat">q-fin.PR</span> &middot; 2026-12-04 &middot; <a href="http://arxiv.org/abs/2612.06837v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.06837v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A fast, near-exact way to price "range accrual" options by recasting the problem as vibrating eigen-modes of a diffusion and propagating them with matrix exponentials.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A <em>range accrual</em> is a contract that pays you a little bit for every day the underlying stays inside a corridor — say, every day an exchange rate stays between 1.05 and 1.15. Over the life of the deal those daily credits add up, and the final payout can depend <em>nonlinearly</em> on the total accrued time, or be forfeited (or kept) the moment the price breaks out past a barrier. Pricing these under <em>local volatility</em> — where the amount of wiggle depends on both the price level and the date — is fiddly, and the standard workhorse, a finite-difference PDE grid, can be slow when you need many prices at high accuracy. Speed matters because trading desks reprice thousands of such exotics intraday.</p>
+<p><strong>The idea.</strong> Rather than grinding through a dense grid, the authors exploit structure. Within any stretch of time where the local volatility is constant, the pricing operator has natural "vibration modes" — eigenfunctions, like the pure tones of a guitar string. Any payoff can be written as a combination of these tones, and each tone evolves in a simple, predictable way, so the whole solution over that stretch can be advanced in one shot using a <em>matrix exponential</em> (the clean operation that solves "rate of change proportional to current state"). Because the payoff has sharp kinks right at the corridor edges, they sprinkle in a few extra basis functions designed to capture those corners cleanly. When the volatility changes to a new piecewise-constant value, they just change basis and carry on. A final Fourier inversion turns all this into actual prices, with the special all-or-nothing cases (never accrued, or accrued the whole time) handled separately.</p>
+<p><strong>What they found.</strong> At matched accuracy, the spectral method is faster than the two finite-difference solvers they benchmark against — a genuine speed win for a recurring pricing chore, without giving up precision.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The underlying follows a local-volatility diffusion
+$$dS_t = \sigma(S_t, t)\, S_t\, dW_t,$$
+with $S_t$ the price, $\sigma(S_t,t)$ a volatility that is piecewise constant in price and time, and $W_t$ a Brownian motion. The accrued time in the corridor $[L,U]$ is
+$$A_T = \int_0^T \mathbf{1}\{\,S_u \in [L,U]\,\}\,du,$$
+where $\mathbf{1}\{\cdot\}$ is the indicator and $A_T$ the total time spent inside. The payoff is a function $g(A_T)$.</p>
+<p><strong>The key equations.</strong> The engine is the characteristic function of accrued time,
+$$\varphi(S,t;\omega) = \mathbb{E}\!\left[e^{i\omega A_T}\,\middle|\, S_t = S\right],$$
+with $\omega$ the Fourier variable. By Feynman–Kac it solves the PDE
+$$\partial_t \varphi + \mathcal{L}\varphi + i\omega\,\mathbf{1}\{S\in[L,U]\}\,\varphi = 0, \qquad \mathcal{L} = \tfrac{1}{2}\sigma(S,t)^2 S^2\,\partial_{SS},$$
+where $\mathcal{L}$ is the diffusion generator. On each time slab where $\sigma$ is constant, $\mathcal{L} + i\omega\mathbf{1}$ has eigenfunctions $\psi_k$ with eigenvalues $\lambda_k$, and the solution is propagated by the matrix exponential of the discretized operator,
+$$\varphi(\cdot, t_{n}) = \exp\!\big((\mathcal{L}+i\omega\mathbf{1})\,\Delta t_n\big)\,\varphi(\cdot, t_{n+1}),$$
+with $\Delta t_n$ the slab length. Inverting the Fourier transform over $\omega$ recovers the law of $A_T$ and hence the price $\mathbb{E}[g(A_T)]$; the point masses $\mathbb{P}(A_T=0)$ and $\mathbb{P}(A_T=T)$ are computed on their own.</p>
+<p><strong>The method.</strong> It is a <em>spectral</em> (eigenfunction) scheme: expand in the diffusion operator's modes, augment with non-smooth functions to resolve the derivative discontinuities at $L$ and $U$, propagate each time slab with a matrix exponential, change basis between slabs, and Fourier-invert to prices.</p>
+<p><strong>Results with numbers.</strong> The headline is comparative speed: at matched accuracy the method runs faster than the two finite-difference solvers in the authors' tests, covering both forfeited-on-breach and retained-on-breach contract variants.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Range accrual</strong> — an option that accrues a payment for each period the underlying stays inside a set corridor.</li>
+<li><strong>Local volatility</strong> — a model where volatility is a deterministic function of the current price and time.</li>
+<li><strong>Feynman–Kac</strong> — the bridge that writes the expected payoff of a diffusion as the solution of a partial differential equation.</li>
+<li><strong>Eigenfunction / eigenvalue</strong> — the natural "modes" of an operator and their rates, in which a complicated evolution becomes a sum of simple pieces.</li>
+<li><strong>Matrix exponential</strong> — the operation $\exp(At)$ that solves a linear system whose rate of change is proportional to its current state.</li>
+<li><strong>Fourier inversion</strong> — recovering a probability distribution from its characteristic function by an inverse transform.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The speed win is real but bought with assumptions: volatility must be piecewise constant in price and time, the model is a single factor, and rates are deterministic — richer local-vol surfaces or stochastic rates would erode the eigen-structure the method relies on. There is also fixed overhead in building the eigenbasis, so the advantage shows up when you reprice the same structure many times. For a desk running a book of these corridor exotics, though, it is a practical and welcome accelerator.</p>
+<h3>Bottom Line</h3>
+<p>Turn a range-accrual into a chord of diffusion "tones" and you can price it faster than a grid without losing accuracy.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> (Convex) order restored: Gatheral conjecture in uncorrelated models</h2>
+  <p class="meta">Vladimir Lucic<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-04 &middot; <a href="http://arxiv.org/abs/2612.07824v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.07824v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A famous rule of thumb — that volatility "smiles" curve upward — is shown to carry over from implied to local volatility only when a precise monotonicity condition holds.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> When you line up options on the same asset by strike price and read off each one's <em>implied volatility</em> (the volatility number that makes Black–Scholes match the market price), the plot typically bends up at both ends into a U — the celebrated <em>volatility smile</em>. Gatheral conjectured that for a clean class of models — <em>uncorrelated</em> stochastic-volatility models, where the randomness in volatility is independent of the randomness in the price — this smile is genuinely U-shaped in log-moneyness. A natural follow-up: does <em>local volatility</em> — the alternative, Dupire-style description where volatility is a fixed function of price and time — inherit the same tidy U-shape? Surprisingly, it need not. This matters because traders slide between the implied-vol and local-vol pictures constantly when pricing and hedging exotics, and they rely on shape intuition holding up in both.</p>
+<p><strong>The idea.</strong> The authors pin down exactly when the smile's U-shape is safe. Their condition is a monotonicity statement about a conditional expectation: how much variance you expect to have, <em>given</em> how much variance has already accumulated. Intuitively, if "more variance so far" reliably means "more variance expected next," the shapes line up and Gatheral's U survives; if that link can invert, the local-vol slice can fail to be U-shaped even when the implied-vol smile is — which is what goes wrong in a known counterexample. They tie the result to the mathematical notion of <em>convex order</em> (the title's "order restored") and illustrate it on the Heston model.</p>
+<p><strong>What they found.</strong> A clean equivalence: under mild regularity, the local-vol slice is U-shaped under every rescaling of the variance — and hence Gatheral's conjecture holds — exactly when the expected spot variance, conditioned on integrated variance, is nondecreasing. They show the Heston model satisfies this under its usual Feller condition, and they shed new light on why the Beiglböck–Friz–Sturm counterexample behaves as it does.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Work in an uncorrelated stochastic-volatility model
+$$dS_t = \sqrt{V_t}\,S_t\,dW_t, \qquad V \perp W,$$
+where $S_t$ is the forward price, $V_t$ the instantaneous variance, $W_t$ the price Brownian motion, and the variance process $V$ is independent of $W$. Define the integrated variance
+$$I_t = \int_0^t V_s\,ds,$$
+the total variance accumulated up to time $t$. The <em>implied volatility</em> is viewed as a function of log-forward moneyness $k = \log(K/F)$, with $K$ the strike and $F$ the forward.</p>
+<p><strong>The key equations.</strong> The local volatility is the Dupire/Gyöngy conditional expectation
+$$\sigma_{\text{loc}}^2(k,t) = \mathbb{E}\big[\,V_t \,\big|\, X_t = k\,\big],$$
+where $X_t = \log(S_t/F)$ is log-moneyness of the price. The paper's central characterization is: the implied-vol smile is U-shaped (Gatheral's conjecture) if, at almost every maturity $t$, the local-vol slice is U-shaped for every rescaling $\alpha V$ with $\alpha>0$, and this holds if and only if
+$$i \;\longmapsto\; \mathbb{E}\big[\,V_t \,\big|\, I_t = i\,\big] \quad\text{is nondecreasing in } i,$$
+i.e. expected spot variance is a nondecreasing function of accumulated variance $i$. The organizing concept is the <em>convex order</em>: $X \le_{\mathrm{cx}} Y$ means $\mathbb{E}[\phi(X)] \le \mathbb{E}[\phi(Y)]$ for every convex $\phi$.</p>
+<p><strong>The method.</strong> The proof is probabilistic and analytic: convex-ordering and conditioning arguments relate the shape of the smile to the monotonicity of $\mathbb{E}[V_t \mid I_t=i]$, verified concretely in the Heston model under the Feller condition $2\kappa\theta \ge \xi^2$ (which keeps variance strictly positive), and used to dissect the Beiglböck–Friz–Sturm counterexample.</p>
+<p><strong>Results with numbers.</strong> This is a theorem rather than an empirical study, so the "result" is the equivalence itself and its sharp failure mode: the monotonicity condition is both sufficient and (in the stated sense) necessary, it is <em>satisfied</em> by Heston under Feller, and it is <em>violated</em> in the known counterexample where the local-vol U-shape breaks despite a U-shaped implied smile.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Implied volatility</strong> — the volatility input that makes the Black–Scholes price equal the observed market option price.</li>
+<li><strong>Local volatility</strong> — volatility expressed as a deterministic function of price and time, matching all vanilla option prices (Dupire).</li>
+<li><strong>Volatility smile</strong> — the U-shaped plot of implied volatility against strike (or log-moneyness).</li>
+<li><strong>Integrated variance</strong> — the running total of instantaneous variance accumulated over a period.</li>
+<li><strong>Convex order</strong> — a way of ranking two random variables by whether one gives larger expectations for all convex functions.</li>
+<li><strong>Feller condition</strong> — a parameter restriction in the Heston model ($2\kappa\theta \ge \xi^2$) that keeps the variance process strictly positive.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The result lives inside the <em>uncorrelated</em> world, where variance and price move independently — but real equity markets have a strong negative spot-vol correlation (the leverage effect), so the theorem does not directly cover the most important case. It is a qualitative, structural clarification, not a calibration recipe, and it won't change a desk's day-to-day marks. What it does do is tell you precisely when the comfortable "smiles are U-shaped" intuition is guaranteed, and when you are standing on thinner ice.</p>
+<h3>Bottom Line</h3>
+<p>The volatility smile's upward curve is not automatic — it survives the jump from implied to local volatility exactly when more past variance means more expected future variance.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
