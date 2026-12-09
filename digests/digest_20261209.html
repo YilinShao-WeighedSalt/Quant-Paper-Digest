@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 09, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 09, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> The Fundamental Matrix: Diversification, the Square-Root Formula, and Manifolds of Constant Risk</h2>
+  <p class="meta">Christiane Scholl, Joachim Paulusch<br>
+    <span class="cat">math.SG</span> &middot; 2026-12-08 &middot; <a href="http://arxiv.org/abs/2612.13479v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.13479v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Diversification has a shape — a curved surface whose geometry tells you exactly how much capital a mix of risks truly needs.</p>
+<h3>Plain English</h3>
+<p>Banks and insurers must hold capital against the risk they carry, and most of them run many lines at once — fire cover, motor cover, a trading book. Each line has a stand-alone capital number, and the firm must combine them into one total. The industry-standard shortcut is the "square-root formula": take the vector of stand-alone capitals, squeeze it through a matrix of correlations, and take a square root. It is convenient, and it is exactly right only in special "elliptical" cases such as the multivariate normal. Here is the everyday version: if you own two shops and one has a bad month, the other might not, so you need not hold the sum of both worst cases. But by exactly how much can you discount? When losses are fat-tailed — big disasters cluster more than a bell curve predicts — the square-root formula quietly gives the wrong answer.</p>
+<p>The authors describe diversification geometrically instead. Picture every portfolio mix that happens to require exactly one unit of capital. That collection of mixes forms a surface, which they call the manifold of constant risk. The shape of this surface encodes everything about how the lines diversify each other. To describe the shape they borrow a tool from Finsler geometry — a flavour of geometry where distance can depend on direction — called the fundamental matrix. It is a single matrix that changes as you walk around the surface, and it governs the surface's curvature. Geometric features then acquire plain economic meaning: the direction perpendicular to the surface is the vector of marginal capital rates (what one more unit of a line costs in capital), directions along the surface are reallocations that leave total capital unchanged, and the curvature is the second-order cost of rebalancing.</p>
+<p>What they found ties the abstract back to the familiar. In the nice elliptical case the fundamental matrix is just the correlation matrix — and the classic square-root formula pops back out, whatever risk measure you used. Step away from ellipticity and the speed at which the matrix changes as you shift the mix is precisely the error of the square-root formula; they even hand you a third-order correction term. A risk measure never punishes diversification exactly when this matrix is positive semidefinite everywhere. And for picking the best portfolio, the sensitivity of the optimum to estimation mistakes is controlled by the surface's curvature — with the practical payoff that a recalibrated Markowitz optimisation converges quadratically to the truth.</p>
+<h3>The Math</h3>
+<p>Let a portfolio be a vector of exposures $x \in \mathbb{R}^n$ across $n$ risk lines, and let a positively homogeneous risk measure $\rho$ assign required capital $\rho(x)$. The manifold of constant risk is
+$$\mathcal{M} = \{\, x : \rho(x) = 1 \,\}.$$
+Because $\rho$ is homogeneous of degree one, $\rho(\lambda x) = \lambda\,\rho(x)$, this single surface determines $\rho$ everywhere.</p>
+<p>In analogy with the fundamental tensor of Finsler geometry, define the fundamental matrix as the Hessian of one-half the squared risk:
+$$g_{ij}(x) = \frac{\partial^2 \left(\tfrac12\,\rho(x)^2\right)}{\partial x_i \,\partial x_j}.$$
+Here $g_{ij}(x)$ is a symmetric matrix that depends on the mix $x$. The outward normal to $\mathcal{M}$ is the gradient $\nabla\rho(x)$, whose components $\partial\rho/\partial x_i$ are the marginal capital rates of line $i$; a tangent (capital-neutral) reallocation $v$ satisfies $\nabla\rho(x)\cdot v = 0$. The central structural result: $\rho$ never penalises diversification — it is subadditive — exactly when $g(x) \succeq 0$ for every $x$. In an elliptical model $g(x) = \Sigma$, the correlation matrix, independent of both $x$ and the risk measure, so $\rho(x) = \sqrt{x^\top \Sigma x}$ is exact. Departure from ellipticity is measured by how fast $g$ varies with $x$, and a Taylor expansion of $\rho$ around the elliptical case produces an explicit third-order correction to the square-root formula.</p>
+<p>For optimisation, the RORAC-optimal portfolio maximises return per unit of capital, $\mu^\top x / \rho(x)$, whose first-order condition aligns marginal return with marginal capital, $\mu \propto \nabla\rho(x^*)$. The sensitivity of $x^*$ to estimation errors — in expected returns $\mu$ and in $g$ itself — is governed by the curvature of $\mathcal{M}$, i.e. the second derivatives of $\rho$ restricted to tangent directions.</p>
+<p>Method: this is differential geometry applied to risk — treat $\mathcal{M}$ as a Finsler indicatrix and compute its gradients, Hessian and curvature. The recalibrated optimiser iterates using $g(x_k)$ in place of a frozen covariance, a Newton-type scheme the authors prove converges quadratically.</p>
+<p>Results with numbers are structural rather than tabular: the square-root formula's error is of order $\|\nabla g\|$ with the stated third-order correction; recalibrated Markowitz has quadratic convergence (error $\sim \varepsilon_k^2$); and the return forgone from a mis-calibrated correlation matrix depends only on the error it induces in the marginal capital rates.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Risk measure</strong> — a function turning a portfolio of uncertain losses into one required-capital number.</li>
+<li><strong>Square-root formula</strong> — the regulatory shortcut $\sqrt{x^\top \Sigma x}$ that aggregates stand-alone capitals with a correlation matrix.</li>
+<li><strong>Elliptical distribution</strong> — a family (the normal included) whose level sets are ellipsoids, where correlation captures all dependence.</li>
+<li><strong>Finsler geometry</strong> — a geometry in which length can depend on direction, generalising Riemannian geometry; its fundamental tensor plays the lead here.</li>
+<li><strong>Positive semidefinite</strong> — a matrix $g$ with $v^\top g v \ge 0$ for all $v$; here it signals that combining risks never raises capital.</li>
+<li><strong>RORAC</strong> — return on risk-adjusted capital: profit divided by required capital, maximised to find the best mix.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is elegant theory, not a drop-in tool. It needs you to estimate the risk measure's second derivatives, and for fat-tailed or thin-data lines that is exactly where estimation is worst — so the quadratic-convergence promise still inherits a garbage-in problem through $g$. A regulator or chief risk officer can genuinely use it to know <em>when</em> the square-root formula is safe and to bound its error, but replacing the formula outright would demand robust estimation the paper does not supply.</p>
+<h3>Bottom Line</h3>
+<p>Treat required capital as a curved surface, and its geometry tells you precisely when the industry's square-root shortcut lies — and by how much.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Adverse Selection and Fill Timing in Limit Orders: A Dynamic Competing-Risks Framework</h2>
+  <p class="meta">Chun Hin Cheung, Guanqiao Feng, Shravanth Srinivas, Bhiksha Ramakrishnan<br>
+    <span class="cat">q-fin.TR</span> &middot; 2026-12-07 &middot; <a href="http://arxiv.org/abs/2612.12087v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.12087v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A model that predicts, moment by moment, both whether your resting buy order will fill and whether that fill is a trap set by someone who already knows the price is about to drop.</p>
+<h3>Plain English</h3>
+<p>When you place a limit order — an offer to buy at a fixed price and wait in the queue — you dodge paying the bid-ask spread, but you accept a hidden danger. The people most eager to sell to you at your price may be the ones who know bad news is coming; your order fills right before the price falls. That is adverse selection, and it turns a cheap-looking passive trade "toxic." A trader babysitting thousands of resting orders wants to know, continuously and right now: will this one fill soon, and if it does, will I regret it?</p>
+<p>The authors' move is to treat each resting order like a patient facing two competing fates. Medical statisticians have a mature toolkit for "competing risks" — modelling which of several events strikes first, and when. Adapted to a limit order, the two fates are a benign fill (the price behaves afterwards) and a toxic fill (the price lurches against you). As the order book ticks and updates, the model re-estimates the odds of each fate on the fly. The practical obstacle is speed. The fashionable Transformer models that read sequences cost $O(L^2)$ to re-run every time new data arrives — far too slow for live order management. So the authors pit four different "encoders" against each other for digesting the stream of book snapshots: a GRU, a Transformer, a GRU-Transformer hybrid, and Mamba, a newer linear-time state-space model that reads the whole sequence in one cheap pass.</p>
+<p>What they found is refreshingly unglamorous. All four encoders beat a know-nothing baseline at predicting <em>when</em> an order fills, and by a wide margin. But predicting <em>toxicity</em> is horizon-dependent: at short markout horizons the models help a lot, while at long horizons — where toxic fills are rare — the signal essentially disappears. No single encoder wins both jobs. For live deployment, though, Mamba is the standout operational choice: it is the fastest at the small batch sizes that live order management actually produces, and in a passive-order backtest it delivered the largest reduction in toxic cost.</p>
+<h3>The Math</h3>
+<p>Model the lifetime of a resting limit order as a competing-risks survival process. Let $T$ be the time to the terminating event and $J \in \{1,2\}$ its type, with $J=1$ a non-toxic fill and $J=2$ a toxic (adversely selected) fill. The object of interest is the cause-specific hazard
+$$\lambda_j(t \mid \mathcal{F}_t) = \lim_{\Delta \to 0}\frac{1}{\Delta}\,\mathbb{P}\!\left(t \le T < t+\Delta,\; J=j \;\middle|\; T \ge t,\ \mathcal{F}_t\right),$$
+where $\lambda_j$ is the instantaneous rate of event type $j$ given that the order has survived to time $t$ and given the information $\mathcal{F}_t$ carried by the evolving limit order book. Toxicity itself is defined through a markout: a fill at time $t$ is tagged toxic if the mid-price at horizon $h$, $m_{t+h}$, has moved against the passive side beyond a threshold.</p>
+<p>From the cause-specific hazards one builds the cumulative incidence $F_j(t) = \mathbb{P}(T \le t,\, J=j)$ and the overall survival function
+$$S(t) = \exp\!\left(-\int_0^t \big(\lambda_1(u) + \lambda_2(u)\big)\,du\right).$$
+The information state is produced from the sequence of book snapshots $\{x_1,\dots,x_t\}$ by a learned encoder $h_t = f_\theta(x_{1:t})$, and the hazards are read off by learned heads, $\lambda_j(t) = g_j(h_t)$.</p>
+<p>Method: four candidate encoders for $f_\theta$ — GRU (recurrent), Transformer (self-attention, $O(L^2)$ re-evaluation), a GRU-Transformer hybrid, and Mamba (a selective state-space model with $O(L)$ cost). All are trained by maximising the competing-risks likelihood over labelled order histories, then evaluated with discrimination metrics (concordance) for fill timing and classification metrics for toxicity across several markout horizons $h$.</p>
+<p>Results with numbers: every encoder substantially improves fill-timing discrimination over an uninformed baseline; toxicity-detection gains are large at short markout horizons and vanish at long horizons where the toxic class is scarce; no encoder leads on both objectives. Mamba is fastest at the small batch sizes characteristic of live order management and produces the largest reduction in toxic cost in a passive-order backtest.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Limit order</strong> — an order to trade at a set price that waits in the book rather than executing immediately.</li>
+<li><strong>Adverse selection / toxic fill</strong> — being filled precisely because an informed trader expects the price to move against you.</li>
+<li><strong>Competing risks</strong> — survival analysis in which several mutually exclusive events race to occur first.</li>
+<li><strong>Cause-specific hazard</strong> — the instantaneous rate of one particular event type, given nothing has happened yet.</li>
+<li><strong>Markout</strong> — the price change measured a fixed time after a fill, used to label it benign or toxic.</li>
+<li><strong>Mamba / state-space model</strong> — a sequence model that processes inputs in linear time through a recurrent latent state, avoiding attention's quadratic cost.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The honest headline is a negative result: toxicity is barely predictable exactly where it hurts most — long horizons, rare events — and no model is good at both jobs, so this is a timing-and-speed tool more than a toxicity oracle. Backtested "toxic cost" savings depend heavily on the chosen markout threshold and the venue's microstructure, and a live book reacts to your own orders in ways offline data cannot capture. The linear-time framing, though, is genuinely practical for a desk that must re-score every resting order on every tick.</p>
+<h3>Bottom Line</h3>
+<p>You can forecast <em>when</em> a passive order fills far better than <em>whether</em> it will burn you — so deploy the cheapest model that keeps up with the book.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Optimal Minting and Redemption of the Ethena Yield-Bearing Stablecoin</h2>
+  <p class="meta">Matthew Lorig<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-07 &middot; <a href="http://arxiv.org/abs/2612.11941v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.11941v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>The exact optimal trading rule for a crypto protocol that must stay fully invested while its own size quietly spoils the very returns it is chasing.</p>
+<h3>Plain English</h3>
+<p>Ethena issues a "stablecoin" called USDe, meant to hold a steady value while paying yield. It earns that yield with a delta-neutral trade: hold staked ETH and simultaneously short an equal amount of ETH perpetual futures, pocketing the funding rate — the recurring payment that futures longs make to shorts. Two real-world headaches complicate this. First, the protocol is now enormous, so its own shorting pushes down the very funding rate it lives off; it is eating its own lunch. Second, investors continuously mint new USDe (handing over collateral to deploy) and redeem it (demanding collateral back), and the protocol is obliged to stay fully invested through all of it. So how fast should it trade to track a moving target without hammering its own edge?</p>
+<p>The authors cast this as optimal control — like steering a car toward a destination that your own accelerator keeps nudging further away. The "crowding effect" gets a simple, honest model: the long-run funding level the basis reverts to is no longer a constant but shrinks in a straight line as the protocol's position grows. Meanwhile the target position — how much to hold to fully deploy investor money — drifts randomly, pulled around by the current funding rate, because investors pile in when yields are high and flee when they are low. Fold these three moving quantities into one tidy quadratic-cost problem and the best trading speed can be written down in closed form.</p>
+<p>What they found is a clean, interpretable rule. The optimal trading rate is linear in the three state variables and splits into four intuitive pieces: a baseline drift, a "chase the basis" term (lean toward attractive funding), an "inventory brake" (don't overshoot your current size), and a "track the target" term (follow investor flows). The crowding parameter seeps into all four pieces, and it manufactures a natural capacity ceiling — a size beyond which growing further simply is not worth it. The result is an explicit formula a treasurer can read and reason about, not a black box.</p>
+<h3>The Math</h3>
+<p>The state is the triple $(D_t, N_t, Z_t)$, where $D_t$ is the perpetual-spot basis, $N_t$ the protocol's position size, and $Z_t$ the target position (stETH units needed to fully deploy collateral). The crowding effect replaces the constant long-run basis level $m$ with the endogenous level $m - \beta N_t$, where $\beta > 0$ is the crowding parameter, so the basis mean-reverts as
+$$dD_t = \kappa\big(m - \beta N_t - D_t\big)\,dt + \sigma_D\,dW_t,$$
+with $\kappa$ the mean-reversion speed, $\sigma_D$ the basis volatility, and $W_t$ a Brownian motion. The protocol's position moves only through its control, the trading rate $\gamma_t$: $dN_t = \gamma_t\,dt$. The target evolves as a diffusion driven by the current basis,
+$$dZ_t = (\nu + \delta D_t)\,dt + \sigma\,dB_t,$$
+where $\nu \ge 0$ is a constant organic inflow, $\delta$ couples minting to the basis, $\sigma$ is the target volatility, and $B_t$ is a Brownian motion.</p>
+<p>The objective minimises a quadratic cost combining running profit and loss, a trading cost on $\gamma_t$, and a tracking penalty $(N_t - Z_t)^2$, producing a linear-quadratic (LQ) control problem. Its value function $V(D,N,Z,t)$ satisfies the Hamilton–Jacobi–Bellman equation
+$$\partial_t V + \inf_{\gamma}\Big\{ \gamma\,\partial_N V + c(\gamma) \Big\} + \mathcal{L}_{D,Z}\,V = 0,$$
+where $c(\gamma)$ is the trading cost and $\mathcal{L}_{D,Z}$ is the generator of the uncontrolled $(D,Z)$ diffusions.</p>
+<p>Method: plug in a ten-coefficient quadratic ansatz $V = \tfrac12\,s^\top A(t)\,s + b(t)^\top s + c(t)$ with $s = (D,N,Z)$. This reduces the HJB partial differential equation to a system of ordinary differential equations — a matrix Riccati equation — for the coefficients, which is solved explicitly. The optimal control emerges as linear feedback,
+$$\gamma_t^* = \underbrace{\text{(baseline)}}_{} + \underbrace{\text{(basis-chasing)}}_{} + \underbrace{\text{(inventory brake)}}_{} + \underbrace{\text{(target-tracking)}}_{},$$
+each term a coefficient times a state variable, with $\beta$ entering all four feedback coefficients.</p>
+<p>Results: a closed-form value function and optimal policy, plus the key qualitative finding that $\beta$ forces a finite equilibrium position — a capacity limit — at which the marginal benefit of growing vanishes. The paper is analytic throughout: the deliverables are the explicit coefficient formulas and the capacity bound, not a backtested Sharpe ratio.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Delta-neutral</strong> — a position built so small moves in the underlying price net to zero, isolating the yield.</li>
+<li><strong>Funding rate / basis</strong> — the periodic payment between perpetual-futures longs and shorts; the basis is the perp-minus-spot gap that drives it.</li>
+<li><strong>Stochastic control</strong> — choosing actions over time to optimise an expected objective when the state evolves randomly.</li>
+<li><strong>HJB equation</strong> — the partial differential equation whose solution is the optimal value function in continuous-time control.</li>
+<li><strong>Linear-quadratic (LQ) problem</strong> — a control problem with linear dynamics and quadratic costs, prized for its closed-form linear-feedback solution.</li>
+<li><strong>Riccati equation</strong> — the matrix differential equation governing the quadratic value-function coefficients in an LQ problem.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The tractability is bought with strong assumptions: the crowding effect is linear, the costs are quadratic, and funding is a single mean-reverting diffusion — whereas real crypto funding is jumpy, regime-switching, and reflexive in ways an LQ model smooths away. There is no empirical calibration or live backtest, so the elegant four-term decomposition is a clean story more than a proven edge. Its real value is as a transparent benchmark policy whose every term a protocol treasurer can interpret and sanity-check.</p>
+<h3>Bottom Line</h3>
+<p>When a trader is big enough to move its own market, the optimal move is to build a speed limit into every term of its trading rule.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Spectral pricing of Parisian options under piecewise-constant local volatility</h2>
+  <p class="meta">Andrey Itkin<br>
+    <span class="cat">q-fin.PR</span> &middot; 2026-12-06 &middot; <a href="http://arxiv.org/abs/2612.09863v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.09863v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A fast, accurate way to price options that only knock in or out after the price lingers past a barrier for long enough — not merely touches it.</p>
+<h3>Plain English</h3>
+<p>A barrier option changes or dies the instant the price crosses a chosen level. But a plain barrier is twitchy: a one-second spike through the line can kill the contract, which invites gaming and makes hedging jumpy. A Parisian option fixes this by triggering only if the price stays beyond the barrier for a cumulative (or an unbroken, consecutive) amount of time — like a yellow card that becomes a red only after enough minutes of misbehaviour. Pricing these is genuinely harder than a normal barrier, because you must track not just <em>where</em> the price is but <em>how long</em> it has spent in the danger zone — and real markets have volatility that changes with the price level and over time.</p>
+<p>Rather than brute-force simulation, the authors exploit structure. They assume volatility is piecewise constant: it jumps between fixed values across price bands and time slabs, like a staircase. That layered picture lets them deploy spectral methods, which represent the answer as a sum of smooth building-block functions that converge remarkably fast for smooth problems. For cumulative Parisians (total time over the barrier) they Fourier-transform in the "occupation time" variable and lean on Chebyshev polynomials, turning one hard two-dimensional problem into a tidy stack of easy one-dimensional ones. For consecutive Parisians (one unbroken stretch over the barrier) they boil everything down to a single Volterra integral equation for the barrier value.</p>
+<p>What they found is both rigorous and practical. They prove the method is well-posed — a unique, correct answer exists — and that this answer coincides with the true probabilistic barrier value. Numerically the scheme converges at roughly second order in time, even though the key integral carries a nasty weakly-singular kernel. Set against standard finite-difference and continuous-time Markov chain methods, it is competitive for cumulative contracts and substantially faster for consecutive ones — and crucially, the heavy computation can be reused across many strikes, Parisian durations, and maturities at once.</p>
+<h3>The Math</h3>
+<p>Under local volatility the asset satisfies
+$$dS_t = r\,S_t\,dt + \sigma(S_t,t)\,S_t\,dW_t,$$
+where $S_t$ is the price, $r$ the risk-free rate, $W_t$ a Brownian motion, and $\sigma(S,t)$ is piecewise constant in $S$ and in $t$. For a Parisian option define the occupation time above the barrier $b$,
+$$\Gamma_t = \int_0^t \mathbf{1}\{S_u > b\}\,du$$
+(the cumulative version), or the length of the current consecutive excursion. The price is a conditional expectation
+$$V(S,\Gamma,t) = \mathbb{E}\!\left[\,e^{-r(T-t)}\,\text{payoff} \;\middle|\; S_t = S,\ \Gamma_t = \Gamma\,\right],$$
+which solves a partial integro-differential equation in the three variables $(S,\Gamma,t)$.</p>
+<p>Two constructions follow. (1) Cumulative: Fourier-transform in the occupation time $\Gamma$ with dual variable $\xi$, $\hat V(S,\xi,t) = \int e^{i\xi\Gamma} V\,d\Gamma$, which decouples the occupation-time dimension and leaves, within each volatility layer, a one-dimensional problem solved by multidomain Chebyshev approximation with banded spatial systems. (2) Consecutive: spectral representations of first-passage probabilities collapse the problem to a scalar Volterra equation of the second kind for the barrier value $u(t)$,
+$$u(t) = f(t) + \int_0^t K(t,s)\,u(s)\,ds,$$
+where $f$ is a known source and $K$ is a weakly singular kernel behaving like $(t-s)^{-1/2}$ near the diagonal.</p>
+<p>On the theory side they establish a comparison principle and, for zero drift, prove well-posedness of the Volterra equation and identify its unique solution with the probabilistic barrier value. They characterise the leading $\sqrt{t}$ term at the onset of possible knockout and prove regularity of the residual. A numerical scheme tailored to the weakly singular kernel attains approximately second-order temporal convergence. Benchmarks against finite-difference and continuous-time Markov chain (CTMC) implementations show competitive accuracy for the cumulative method and substantial computational savings for consecutive contracts at comparable accuracy, with reuse across strikes, Parisian durations, and maturities.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Barrier / Parisian option</strong> — a contract that triggers only after the price spends enough time beyond a level, not on a momentary touch.</li>
+<li><strong>Occupation time</strong> — the total (or consecutive) time a process spends in a given region.</li>
+<li><strong>Local volatility</strong> — volatility modelled as a deterministic function of the current price and time, $\sigma(S,t)$.</li>
+<li><strong>Spectral / Chebyshev method</strong> — approximating a function by a sum of orthogonal polynomials, giving fast convergence for smooth solutions.</li>
+<li><strong>Volterra integral equation</strong> — an equation where the unknown sits under an integral running from $0$ to $t$, encoding history dependence.</li>
+<li><strong>Weakly singular kernel</strong> — an integral kernel that blows up mildly, like $1/\sqrt{t-s}$, yet still integrates to a finite value.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The speed rests on the piecewise-constant volatility assumption; a genuinely smooth or stochastic volatility surface would need many layers and erode the advantage, and the method targets European-style Parisians, not American early exercise. Second-order temporal convergence is solid but not spectacular, and the clearest gains are specifically for consecutive contracts. For a structuring desk pricing a book of Parisian barriers under a calibrated local-vol surface, though, the reuse-across-strikes property is a real, bankable win.</p>
+<h3>Bottom Line</h3>
+<p>Price a "must-linger" barrier by cutting volatility into a staircase and letting spectral math race through the layers.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Option Pricing and Market Calibration of Merton-Garman Stochastic Volatility via Feynman Path Integrals and Neural Surrogates</h2>
+  <p class="meta">Cláudia Nunes, Pedro Teigão<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-06 &middot; <a href="http://arxiv.org/abs/2612.09638v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.09638v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Borrow a trick from quantum physics to price stochastic-volatility options several times faster, then train a neural network to do that pricing in a single blink.</p>
+<h3>Plain English</h3>
+<p>Real option prices need a model in which volatility itself is random — the Merton-Garman stochastic-volatility model is one such. Pricing under it usually means Monte Carlo: simulate millions of random joint paths for the price and its volatility, then average the payoffs. It is accurate but slow and memory-hungry, and it is worst exactly for deep out-of-the-money options and long maturities, where almost every simulated path contributes nothing. Market makers must re-price and re-calibrate all day long, so waiting on Monte Carlo is painful.</p>
+<p>Physicists compute "sum over all paths" quantities with Feynman path integrals — the very machinery behind quantum mechanics. An option price is also a weighted sum over all possible future price paths, so the analogy is exact rather than poetic. The clever step is to write the model in a Hamiltonian (energy) form and then integrate out the asset-price paths analytically, by hand, leaving only a smaller numerical integral over the volatility paths. Half the work is done with pen and paper, so the computer does far less. Then, to make calibration real-time, the authors train neural networks that imitate the whole pricing engine: feed in the option's parameters, get a price straight out of one network pass — and, as a bonus, exact "Greeks" (the price's sensitivities, used for hedging) for free via automatic differentiation.</p>
+<p>What they found is a concrete speed story with a practical twist. At matched statistical accuracy, the path-integral method runs 3.7 to 15 times faster than Monte Carlo and uses roughly half the memory, with the biggest gains precisely where Monte Carlo struggles — deep out-of-the-money and long-dated options. On sixteen days of real S&amp;P 500 option data they also show something a practitioner will recognise: the "best" calibration depends on who you are. Fitting for a market maker, a risk manager, a structurer, or an exotics desk pulls the accuracy toward different regions of the volatility surface — there is no single, objectively best fit.</p>
+<h3>The Math</h3>
+<p>The Merton-Garman model carries an asset price $S_t$ and a stochastic variance $v_t$ under risk-neutral dynamics
+$$dS_t = r\,S_t\,dt + \sqrt{v_t}\,S_t\,dW_t^S, \qquad dv_t = a(v_t)\,dt + b(v_t)\,dW_t^v,$$
+with $r$ the risk-free rate, drift and diffusion functions $a(\cdot)$ and $b(\cdot)$ for the variance, and leverage correlation $dW_t^S\,dW_t^v = \rho\,dt$. Writing $x = \ln S$, the option value becomes a path integral in Feynman–Kac / Hamiltonian form,
+$$V = \int \mathcal{D}[x]\,\mathcal{D}[v]\; e^{-\mathcal{S}[x,v]}\,\Psi(x_T),$$
+where $\mathcal{D}[\cdot]$ denotes integration over all paths, $\mathcal{S}[x,v]$ is the action (the model's Lagrangian integrated over time), and $\Psi$ is the payoff at maturity $T$.</p>
+<p>The pivotal observation: conditional on a given variance path, the action is quadratic (Gaussian) in the log-price path $x$, so that functional integral can be performed analytically. This collapses the double path integral to a lower-dimensional integral over the variance path alone,
+$$V = \int \mathcal{D}[v]\; G[v]\,e^{-\mathcal{S}_v[v]},$$
+where $G[v]$ is the closed-form result of integrating out $x$ and $\mathcal{S}_v$ is the reduced action in $v$ only. This remaining integral is then evaluated numerically.</p>
+<p>Method: semi-analytical path-integral pricing — analytic in $x$, numerical in $v$ — benchmarked against plain Monte Carlo. For calibration, neural-network surrogates $\hat V = \mathcal{N}_\theta(\text{strike},\,\text{maturity},\,\text{params})$ are trained to emulate the pricing operator, and the Greeks are obtained by automatic differentiation of $\mathcal{N}_\theta$. Four calibration objectives — different weighted losses over the implied-volatility surface — are compared on real option data.</p>
+<p>Results with numbers: a 3.7× to 15× speedup over Monte Carlo at matched statistical accuracy, with about 50% lower memory use and the largest gains for deep out-of-the-money options and long maturities. On sixteen trading days of S&amp;P 500 options, the choice among the four calibration objectives materially changes which regions of the implied-volatility surface are fitted most accurately, and the trained surrogates replace each expensive forward evaluation with a single network inference.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Stochastic volatility</strong> — a model in which the asset's volatility is itself a random, evolving process.</li>
+<li><strong>Feynman path integral</strong> — a way, drawn from quantum physics, to compute an expectation as a weighted sum over all possible paths.</li>
+<li><strong>Action / Hamiltonian formulation</strong> — recasting the model in physics terms, where the action weights each path by $e^{-\mathcal{S}}$.</li>
+<li><strong>Semi-analytical</strong> — part of the computation is solved exactly by formula, the remainder numerically.</li>
+<li><strong>Neural surrogate</strong> — a neural network trained to mimic a slow function so it can be evaluated almost instantly.</li>
+<li><strong>Greeks</strong> — the derivatives of an option's price with respect to its inputs (delta, vega, and so on), the quantities a desk hedges with.</li>
+<li><strong>Automatic differentiation</strong> — a technique that computes exact derivatives of a program's output by the chain rule, used here to get the Greeks.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The analytic collapse hinges on the price path entering the action quadratically; richer models with price-dependent volatility or jumps may not integrate out so cleanly, which limits how far the trick travels. The neural surrogate is only as trustworthy as its training grid — pushed outside the parameter ranges it has seen, it can quietly return arbitrage-violating prices — and sixteen days is a thin sample for broad claims about calibration robustness. As an acceleration layer beneath a known Merton-Garman model, though, the speedups are real and the free, exact Greeks are genuinely useful to a trading desk.</p>
+<h3>Bottom Line</h3>
+<p>An option price is a sum over paths just like a quantum amplitude — so do half the sum by hand, and let a neural net finish the rest in a blink.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
