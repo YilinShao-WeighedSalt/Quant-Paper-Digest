@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 11, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 11, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Exact Simulation of the SABR Model: The General Case</h2>
+  <p class="meta">Haodong Gao, Siyi Wang<br>
+    <span class="cat">q-fin.RM</span> &middot; 2026-12-10 &middot; <a href="http://arxiv.org/abs/2612.15979v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.15979v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A 24-year-old "we can only approximate this" problem — how to generate exact random samples from the SABR model that banks use to price interest-rate and currency options — finally has a complete, exact answer.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Imagine you run risk for a bank's foreign-exchange desk. You need to know how likely it is that a basket of currency options loses more than some amount next month. There is no formula for that number, so you do what physicists do with hard integrals: you simulate. You let a computer roll dice millions of times, each roll producing one possible future path of the exchange rate, and you count how many of those futures are bad. The quality of your answer depends entirely on whether the dice are <em>fair</em> — whether each simulated path is drawn from the true probability distribution the model describes, or merely from something close to it.</p>
+<p>The industry-standard model here is called <strong>SABR</strong> (Stochastic Alpha-Beta-Rho). It is beloved because it captures the "volatility smile," the empirical fact that options far from the current price trade richer than a naive model predicts. But SABR has a dirty secret: for over twenty years, nobody knew how to simulate it <em>exactly</em>. Every method on trading desks was an approximation that introduces a small, hard-to-quantify bias into every risk number and every calibration.</p>
+<p><strong>The idea.</strong> Think of SABR as two coupled random walks: one for the price, one for the price's own jumpiness (its volatility), and the two are correlated — they tug on each other. The trouble is that correlated tug. Earlier work (Cai et al., 2017) cracked the exact case only when the tug was switched off (zero correlation) or when one dial was set to a special value; otherwise they too fell back to approximation. This paper handles the <em>general</em> case — any correlation, any parameters. The trick is that if you fix the whole volatility path first, the price's distribution becomes a known, well-behaved object you can sample from. The authors find an exact mathematical fingerprint of that distribution — its Fourier–Laplace transform — by solving a differential equation, then invert the fingerprint to draw genuine samples.</p>
+<p><strong>What they found.</strong> They produce the first exact simulation of SABR across all realistic settings, with a clean accounting of every tiny numerical error and a proof that the total can be driven arbitrarily small. In numerical tests their method beats competing simulators precisely in the regime where no exact method existed before.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The SABR model is the two-dimensional stochastic differential equation
+$$dF_t = \sigma_t F_t^{\beta}\,dW_t, \qquad d\sigma_t = \nu\,\sigma_t\,dZ_t, \qquad d\langle W,Z\rangle_t = \rho\,dt,$$
+where $F_t$ is the forward price (of a rate or FX pair), $\sigma_t$ is the stochastic volatility, $\beta\in[0,1]$ is the elasticity controlling how volatility scales with price level, $\nu>0$ is the "vol-of-vol," and $\rho\in(-1,1)$ is the correlation between the two Brownian motions $W_t$ and $Z_t$. A boundary condition at $F=0$ (absorbing or reflecting) makes the problem well posed.</p>
+<p><strong>The key step.</strong> Condition on the entire volatility path $\{\sigma_s\}_{0\le s\le t}$. Then $F_t$ depends on that path only through two summary statistics: the terminal volatility $\sigma_t$ and the integrated variance $\int_0^t \sigma_s^2\,ds$. Given these, the conditional law of $F_t$ is tractable. The authors characterize the conditional cumulative distribution function via its transform
+$$\widehat{G}(\lambda) = \int_0^\infty e^{-\lambda x}\,\mathbb{P}\!\left(F_t \le x \,\middle|\, \mathcal{F}^{\sigma}\right)dx,$$
+where $\lambda$ is the transform variable and $\mathcal{F}^{\sigma}$ denotes the information in the volatility path. They show $\widehat{G}$ satisfies a <strong>second-order linear ordinary differential equation</strong> and solve it in closed form, obtaining an exact formula for the transform.</p>
+<p><strong>The method.</strong> The algorithm is a three-step <em>conditional Monte Carlo</em>: (1) sample the volatility pair $(\sigma_t, \int_0^t\sigma_s^2\,ds)$; (2) evaluate the closed-form transform $\widehat{G}$; (3) numerically invert it (Fourier–Laplace inversion) to draw $F_t$ from the exact conditional distribution. Because the correlation $\rho$ enters only through the already-sampled volatility statistics, the general correlated case becomes as tractable as the uncorrelated one. Crucially, they bound each approximation error — truncation of the inversion integral, discretization — and prove the combined error can be made as small as desired.</p>
+<p><strong>Results with numbers.</strong> The method delivers exact samples for parameter regimes ($\beta\ne 1$, $\rho\ne 0$) where every prior "exact" scheme was really an approximation. Numerical experiments show it outperforms competing simulation methods exactly in those previously-unreachable regimes, with controlled and quantifiable error, under both absorbing and reflecting boundaries at zero.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Stochastic differential equation (SDE)</strong> — an equation describing how a quantity drifts and randomly jitters over time, driven by Brownian motion.</li>
+<li><strong>Brownian motion</strong> — the mathematical model of a continuous random walk; the raw "noise" driving financial models.</li>
+<li><strong>Elasticity ($\beta$)</strong> — the dial setting how strongly volatility scales with the price level; $\beta=1$ is lognormal, $\beta=0$ is normal.</li>
+<li><strong>Integrated variance</strong> — the total accumulated variance $\int_0^t\sigma_s^2\,ds$ over a period; it summarizes how much the volatility path "did."</li>
+<li><strong>Fourier–Laplace transform</strong> — an invertible re-encoding of a distribution into frequency space, where equations are often easier to solve.</li>
+<li><strong>Conditional Monte Carlo</strong> — simulating by first fixing one random layer, then sampling the rest from its (now simpler) conditional law.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>"Exact" is a per-time-step guarantee; a full path still needs many steps, and the Fourier inversion carries real computational cost, so it is not obviously faster than good approximations for every workload. The payoff is bias-free benchmarking and calibration where correctness matters more than speed. A desk could adopt it as the gold-standard reference against which cheaper schemes are validated.</p>
+<h3>Bottom Line</h3>
+<p>After two decades of "close enough," SABR can finally be simulated exactly — turning a persistent source of hidden bias into a solved problem.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Optimal time to sell a stock in the presence of gap, default and volatility risks</h2>
+  <p class="meta">Aleksandar Mijatović, Martijn R. Pistorius, Dante Mata<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-10 &middot; <a href="http://arxiv.org/abs/2612.16306v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.16306v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>If you hold a stock that might suddenly default and you want to sell near its peak, this paper tells you the exact rule — a price threshold — for when to pull the trigger.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> You own shares in a company. You'd love to sell at the top, but you can't see the future, and worse, this company could default — go bust overnight, with the stock gapping down to some scrap "recovery" value at a random moment. Sell too early and you leave gains on the table; wait too long and default wipes you out. How do you time the exit? This is the classic agony of every holder of a risky asset, from a venture investor to someone holding a bond that might not be repaid.</p>
+<p>The authors measure regret in a specific, honest way: the <strong>"prophet's drawdown."</strong> Imagine a prophet who knows the entire future path. The prophet knows the highest price the stock will ever reach before default. You don't — you must sell at some point based only on what you've seen. The prophet's drawdown is the ratio of that ultimate peak to the price you actually sold at. If you nail the top, the ratio is 1; if you sell at half the eventual peak, it's 2. The goal is to choose a selling rule that makes this regret as small as possible, on average.</p>
+<p><strong>The idea.</strong> The key realization is that the best strategy is beautifully simple: it's a <strong>threshold rule tied to the running maximum</strong>. Watch the highest price the stock has hit so far. Sell the moment the current price has dropped by a fixed fraction from that running peak — a trailing stop, essentially, but one whose exact fraction is computed from the model rather than guessed. The paper derives that fraction explicitly for a very general class of price models (including sudden jumps), and gives an algorithm to compute it from the model's ingredients.</p>
+<p><strong>What they found.</strong> For a rich family of models — ones where the log-price before default behaves like a "spectrally negative Lévy process" (prices can jump down but not up by surprise, matching how crashes happen) — they solve the timing problem <em>explicitly</em>, not just numerically. They then apply the recipe to several models popular in the literature, turning an abstract control problem into a concrete, computable trailing-stop level.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let $X_t$ denote the log-price of the stock prior to default, modeled as a <strong>spectrally negative Lévy process</strong> — a process with stationary independent increments whose jumps are all downward. Default arrives at an independent exponential time $\tau$ with constant rate $q>0$ (so $\mathbb{P}(\tau>t)=e^{-qt}$). At default the holder receives a random recovery value. Write the running maximum
+$$\overline{X}_t = \sup_{0\le s\le t} X_s .$$
+The investor chooses a stopping time $\sigma$ (a selling rule using only observed information) to minimize the expected prophet's drawdown
+$$\mathbb{E}\!\left[\frac{e^{\,\overline{X}_\tau}}{e^{\,X_\sigma}}\right],$$
+the ratio of the ultimate pre-default maximum price $e^{\overline{X}_\tau}$ to the sale price $e^{X_\sigma}$.</p>
+<p><strong>The key equation.</strong> The optimal rule takes the form of a <strong>drawdown threshold</strong>: sell at
+$$\sigma^\star = \inf\{\,t\ge 0 : \overline{X}_t - X_t \ge k^\star\,\},$$
+i.e. the first time the gap between the running peak and the current log-price reaches a critical level $k^\star$. Equivalently, sell once the price has fallen to a fixed fraction $e^{-k^\star}$ of its running high. The threshold $k^\star$ is determined by the Lévy triplet of $X$: its drift, its Gaussian (volatility) component, and its Lévy measure $\Pi(dx)$ governing jump intensities and sizes, together with the default rate $q$.</p>
+<p><strong>The method.</strong> The solution uses the <strong>theory of scale functions</strong> for spectrally negative Lévy processes together with fluctuation identities for the running maximum. The one-sided (downward-only) jump structure makes the joint law of $(\overline{X}_t, X_t)$ analytically accessible, collapsing an infinite-dimensional optimal-stopping problem into a one-parameter optimization over the threshold $k$. A verification argument confirms the candidate threshold is genuinely optimal.</p>
+<p><strong>Results with numbers.</strong> The headline is qualitative-but-exact: the optimal policy is proven to be a single drawdown threshold $k^\star$, and the authors give an explicit algorithm computing $k^\star$ from the drift, volatility and Lévy measure. They evaluate it for several standard models used in the literature, producing concrete trailing-stop fractions for each.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Optimal stopping</strong> — the problem of choosing the best moment to take an irreversible action using only information available so far.</li>
+<li><strong>Lévy process</strong> — a process with independent, stationary increments; a Brownian motion plus a controlled rain of random jumps.</li>
+<li><strong>Spectrally negative</strong> — all surprise jumps are downward; captures crash-prone assets that drift up but can plunge.</li>
+<li><strong>Running maximum</strong> — the highest value the process has reached up to the current time.</li>
+<li><strong>Default rate ($q$)</strong> — the constant hazard rate at which the firm goes bust, giving an exponentially distributed default time.</li>
+<li><strong>Scale function</strong> — a special function for spectrally negative Lévy processes that encodes exit and maximum probabilities, the workhorse for closed-form answers.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The clean threshold hinges on downward-only jumps and a <em>constant</em> default rate — real defaults cluster and respond to market stress, and real stocks gap up too. The "prophet's drawdown" is a specific objective; an investor who cares about absolute wealth, not regret-versus-peak, gets a different rule. Still, as a principled derivation of the right trailing-stop level, it is directly usable and refreshingly concrete.</p>
+<h3>Bottom Line</h3>
+<p>The optimal exit from a default-prone stock is a trailing stop, and this paper computes exactly how far from the peak to set it.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> A High-Order Compact ADI--IMEX Penalty Method for American Put Option Pricing under the Bates Stochastic Volatility Jump-Diffusion Model</h2>
+  <p class="meta">Neda Bagheri Renani, Daniel Sevcovic<br>
+    <span class="cat">q-fin.PR</span> &middot; 2026-12-06 &middot; <a href="http://arxiv.org/abs/2612.10106v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.10106v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A carefully engineered grid-based solver prices American put options under a realistic model with random volatility <em>and</em> sudden price jumps — and the authors are honest about where it shines and where it wobbles.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A put option is the right to <em>sell</em> a stock at a set price any time before a deadline; it's portfolio insurance. Pricing the American kind is genuinely hard because of the "any time" clause: at every instant you must decide whether holding is worth more than exercising now. There's no tidy formula — you must solve a differential equation with a moving free boundary (the price below which you should exercise immediately). Make the underlying model realistic — let volatility wander randomly <em>and</em> let the price occasionally jump, as it does around earnings or crashes — and the problem gets genuinely nasty.</p>
+<p><strong>The idea.</strong> The authors attack the equation on a numerical grid, like simulating heat spreading through a metal plate, but with three clever ingredients. First, a <strong>high-order compact scheme</strong>: instead of a coarse approximation of the local curvature, they use a stencil that squeezes fourth-order accuracy out of a tight cluster of grid points — more precision for the same mesh. Second, <strong>ADI splitting</strong>: the two dimensions (price and volatility) are updated in alternating sweeps, so each step solves cheap one-dimensional systems instead of one giant two-dimensional one. Third, a <strong>penalty method</strong> for the early-exercise rule: rather than hard-coding the "exercise now?" constraint, they add a smooth penalty term that strongly discourages the price from dipping below exercise value — gentler on the solver than a hard switch. The jump term, which is nonlocal (today's price feels the whole distribution of possible jump destinations), is handled explicitly to avoid solving an expensive dense system each step.</p>
+<p><strong>What they found.</strong> The local part of their scheme genuinely achieves fourth-order spatial accuracy on a clean test. European prices match trusted Fourier-transform references. But — and they say so plainly — for the <em>full</em> American Bates scheme, grid refinement reveals sensitivity and small violations of the exercise constraint; they do <strong>not</strong> claim a proven convergence order for the complete method.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Under the <strong>Bates model</strong>, the stock $S_t$ and its variance $v_t$ follow
+$$dS_t = (r-\lambda\kappa)S_t\,dt + \sqrt{v_t}\,S_t\,dW_t^1 + (J-1)S_t\,dN_t, \qquad dv_t = \theta(\eta - v_t)\,dt + \sigma_v\sqrt{v_t}\,dW_t^2,$$
+with $\mathrm{corr}(dW^1,dW^2)=\rho\,dt$, where $r$ is the interest rate, $N_t$ a Poisson process of intensity $\lambda$ delivering jumps of random size $J$ (mean relative jump $\kappa=\mathbb{E}[J-1]$), $\theta$ the mean-reversion speed of variance toward long-run level $\eta$, and $\sigma_v$ the vol-of-vol. After a log transform $x=\ln S$ and time reversal, the American put value $u(x,v,t)$ solves a two-dimensional <strong>obstacle partial integro-differential equation (PIDE)</strong>
+$$\min\big(\, \partial_t u - \mathcal{L}u - \mathcal{J}u,\; u - g \,\big) = 0,$$
+where $\mathcal{L}$ is the local (diffusion) operator, $\mathcal{J}u(x)=\lambda\!\int (u(x+z)-u(x))\,\nu(dz)$ is the nonlocal jump integral, and $g$ is the payoff obstacle $(K-e^x)^+$ with strike $K$.</p>
+<p><strong>The method.</strong> The obstacle is relaxed via a <strong>Moreau–Yosida penalty</strong>: replace the hard constraint $u\ge g$ by adding $\tfrac{1}{\varepsilon}\max(g-u,0)$ to the equation, so as $\varepsilon\to 0$ the penalized solution approaches the true early-exercise price. Spatial derivatives in $\mathcal{L}$ use a <strong>fourth-order compact finite-difference</strong> stencil; time stepping uses a <strong>Douglas-type ADI splitting</strong> that treats each spatial direction implicitly in turn, while the jump term $\mathcal{J}u$ is treated <strong>explicitly (IMEX)</strong> to keep each step linear and cheap.</p>
+<p><strong>Results with numbers.</strong> They prove a <em>conditional</em> $\varepsilon$-convergence result for an auxiliary one-step penalized problem under an explicit <strong>$M$-matrix</strong> assumption on the discrete local operator. A smooth-function test confirms fourth-order spatial accuracy of the compact operator. European Bates prices agree with Fourier-inversion references; American Heston and American Bates prices are studied under grid refinement, which exposes grid sensitivity and small finite-penalty obstacle violations — they explicitly decline to assert a global convergence order for the full scheme.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>American put option</strong> — the right to sell at a fixed strike at any time up to expiry, not just at expiry.</li>
+<li><strong>Bates model</strong> — Heston stochastic volatility plus Merton-style Poisson price jumps.</li>
+<li><strong>PIDE</strong> — a partial <em>integro</em>-differential equation; a PDE with an added integral term from the jumps.</li>
+<li><strong>ADI (Alternating Direction Implicit)</strong> — a time-stepping scheme that solves each spatial dimension implicitly in separate sweeps to avoid a large coupled system.</li>
+<li><strong>IMEX</strong> — implicit for the stiff local terms, explicit for the awkward nonlocal jump term.</li>
+<li><strong>Penalty / Moreau–Yosida method</strong> — enforcing an inequality constraint approximately by adding a steep penalty that vanishes as a parameter $\varepsilon\to 0$.</li>
+<li><strong>$M$-matrix</strong> — a matrix structure guaranteeing the discrete scheme respects positivity and stability (a discrete maximum principle).</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The authors deserve credit for not overclaiming: the full American Bates scheme shows grid sensitivity and constraint violations, with no proven global order. So this is a promising, well-motivated engineering method rather than a finished guaranteed solver — a practitioner would need to validate carefully against reference prices before trusting Greeks near the exercise boundary. The honesty about limitations is a feature, not a bug.</p>
+<h3>Bottom Line</h3>
+<p>A high-order, split-step solver brings American puts under random-volatility-plus-jumps within reach — with the authors candidly flagging that the full scheme's convergence is not yet nailed down.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Implementing Portfolio Weights Across Time Scales: A Spectral Multiresolution Framework for Strategic and Tactical Sleeves</h2>
+  <p class="meta">Iro Tasitsiomi<br>
+    <span class="cat">q-fin.TR</span> &middot; 2026-12-04 &middot; <a href="http://arxiv.org/abs/2612.08253v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.08253v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Treat a portfolio's target weights as a signal and decompose them by <em>frequency</em>: the slow part is your long-term bet, the fast wiggles are short-term trades, and trading costs act exactly like a filter that smooths away the fastest, most expensive wiggles.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Suppose a model tells you to hold a portfolio that changes every day. Following it literally means constant trading, and trading isn't free — every buy and sell pays spread and market impact. So there's tension between <em>tracking the target</em> and <em>not bleeding money on transaction costs</em>. On top of that, real investment firms split the job: a <strong>strategic sleeve</strong> makes slow, long-horizon bets, and a <strong>tactical sleeve</strong> makes quick, opportunistic adjustments. How should a desired path of portfolio weights be split between these two teams, and how aggressively should each follow its part?</p>
+<p><strong>The idea.</strong> The clever move is to stop decomposing the <em>inputs</em> (returns, forecasts) and instead decompose the <em>desired weights themselves</em> as a path through time — and to do it in the language of <strong>frequencies</strong>, like an audio equalizer. A portfolio's weight path is a signal; run it through a Fourier transform and you separate the slow, steady component (the bass — your long-term allocation) from the rapid oscillations (the treble — fast reallocations that net to zero over time). The author shows that once you phrase it this way, the whole implementation problem separates frequency-by-frequency and can be solved <em>exactly</em>. Even better, quadratic trading costs turn out to penalize each frequency by a specific amount that grows with how fast it oscillates — so optimal implementation automatically behaves like a <strong>low-pass filter</strong>, keeping the slow bets and shrinking the expensive fast ones.</p>
+<p><strong>What they found.</strong> A clean, closed-form map. The net budget (how much you're invested overall) lives entirely in the zero-frequency component and belongs to the strategic sleeve. When the two sleeves have different holding and adjustment costs, there's a <strong>crossover frequency</strong>: below it, the strategic sleeve dominates; above it, the tactical sleeve takes over. And this crossover maps neatly onto a dyadic (octave-by-octave) band structure, giving a principled rule for who implements what.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let the desired portfolio-weight path be a (vector) time signal $w_t$, $t=0,\dots,T-1$. Take its discrete Fourier transform
+$$\widehat{w}(\omega) = \sum_{t=0}^{T-1} w_t\, e^{-i\omega t},$$
+decomposing the path into modes indexed by frequency $\omega$. The zero-frequency mode $\widehat{w}(0)=\sum_t w_t$ carries the net budget; nonzero modes are zero-budget reallocations (they sum to zero over the horizon).</p>
+<p><strong>The key equation.</strong> The core result is that quadratic trading costs impose, on the mode at frequency $\omega$, the <strong>exact frequency penalty</strong>
+$$4\sin^2\!\left(\frac{\omega}{2}\right),$$
+arising because the cost sees first differences of weights and $|1-e^{-i\omega}|^2 = 4\sin^2(\omega/2)$. In the quadratic benchmark the full-path implementation problem then decouples across frequencies, and the optimal implemented amplitude at each $\omega$ is the target amplitude shrunk by a factor of the form
+$$\frac{1}{1 + \gamma\,\cdot 4\sin^2(\omega/2)},$$
+where $\gamma$ scales trading-cost aversion. Since $4\sin^2(\omega/2)$ increases from $0$ at $\omega=0$ toward its maximum at the Nyquist frequency, this is precisely a <strong>low-pass filter</strong>: slow modes pass nearly untouched, fast modes are damped.</p>
+<p><strong>The method.</strong> The engine is <strong>spectral (Fourier-domain) optimization</strong>: because the quadratic objective and the cost penalty are both diagonal in the frequency basis, the coupled multi-period problem reduces to independent one-dimensional problems, one per frequency, each solved in closed form. A <strong>constant-preserving multiresolution (dyadic/wavelet-band) decomposition</strong> then groups frequencies into octave bands, placing the net budget in the slowest band (strategic) and zero-budget reallocations in finer bands, with joint optimization across sleeves when their cost structures differ.</p>
+<p><strong>Results with numbers.</strong> Under an economically interpretable ordering of holding vs. adjustment costs, the model yields a <strong>closed-form crossover frequency</strong> $\omega^\star$ at which the dominant implementer switches from strategic (low $\omega$) to tactical (high $\omega$), and the dyadic band structure maps $\omega^\star$ to a specific scale in the decomposition. The headline is structural: exact solution in the spectral domain, the explicit $4\sin^2(\omega/2)$ cost penalty, and a closed-form sleeve-crossover rule.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Portfolio weights</strong> — the fractions of capital allocated to each asset; they sum to one for a fully invested portfolio.</li>
+<li><strong>Fourier / spectral decomposition</strong> — rewriting a time signal as a sum of oscillations at different frequencies.</li>
+<li><strong>Low-pass filter</strong> — a transformation that lets slow components through and suppresses fast ones.</li>
+<li><strong>Multiresolution / dyadic bands</strong> — splitting a signal into octave-scaled frequency bands (each band double the previous), as in wavelet analysis.</li>
+<li><strong>Strategic vs. tactical sleeve</strong> — the slow, long-horizon portion of a portfolio versus the fast, opportunistic portion.</li>
+<li><strong>Nyquist frequency</strong> — the highest frequency representable at a given sampling rate; the fastest wiggle the data can show.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The exactness relies on a <em>quadratic</em> trading-cost benchmark; real market-impact costs are often concave (square-root-ish), which would blur the clean frequency decoupling. It also takes the target path as given, so it improves <em>implementation</em>, not the quality of the underlying forecasts. That said, the low-pass intuition and the strategic/tactical crossover are genuinely useful mental models even where the exact formulas need adjusting.</p>
+<h3>Bottom Line</h3>
+<p>Portfolio implementation is signal processing: keep the bass, filter the treble, and let trading costs tell you exactly where to cut.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Common shock multivariate Hawkes processes and multiscale statistical calibration</h2>
+  <p class="meta">Thomas Deschatre, Pierre Gruet, Marc Hoffmann<br>
+    <span class="cat">math.ST</span> &middot; 2026-12-07 &middot; <a href="http://arxiv.org/abs/2612.11615v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.11615v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>When several markets jump together, is it because they excite each other, or because a shared shock hit them all at once with slight delays? This paper builds a model that can tell the difference — and finds German electricity prices are driven mostly by shared shocks, not mutual contagion.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Financial events cluster and co-move. When one market lurches, related ones often lurch too, moments later. There are two very different stories for why. In the <strong>contagion</strong> story, a move in market A directly <em>causes</em> a move in market B (cross-excitation): B reacts to A. In the <strong>common-shock</strong> story, some outside event — a weather front, a policy announcement — hits A and B separately, arriving at each with its own small random delay, so they <em>look</em> linked but neither causes the other. Telling these apart matters enormously: if it's contagion, intervening in A dampens B; if it's a common shock, it doesn't. Classic correlation can't distinguish them.</p>
+<p>A second, subtler problem is that measured co-movement depends on your clock. At very fine time scales, two assets look nearly <em>uncorrelated</em> even when they're strongly linked over a day — a well-documented illusion called the <strong>Epps effect</strong>, caused by the delays and asynchronous timing of events. Any honest model has to reproduce how correlation builds up as you zoom out from seconds to hours.</p>
+<p><strong>The idea.</strong> The authors fuse two mechanisms into one point-process model. They start with <strong>Hawkes processes</strong> — the standard tool where each event raises the chance of future events, capturing self- and cross-excitation (the contagion channel). Then they add <strong>common shocks</strong>: a Poisson stream of shared triggers that reach each component with independent random delays and random jump sizes (the common-shock channel). Now the model has both dials, and the authors show how to read the data to set them — crucially, by fitting the <em>whole multiscale picture</em> at once: both the "signature plot" (how estimated volatility changes with sampling frequency) and the Epps effect (how cross-correlation grows with scale).</p>
+<p><strong>What they found.</strong> They prove the estimator works — a law of large numbers and convergence of the empirical covariation at any sampling scale and lag small relative to the horizon, with an explicit limit that cleanly <em>separates</em> the contribution of individual jumps from that of delayed common shocks. Applied to German intraday electricity prices for consecutive delivery hours, the verdict is clear: the dependence is driven <strong>primarily by delayed common shocks, not cross-excitation</strong>.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Consider a $d$-dimensional counting process $N_t = (N_t^1,\dots,N_t^d)$ with random jump sizes. Component $i$ has intensity
+$$\lambda_t^i = \mu_i(t) + \sum_{j=1}^d \int_0^t \phi_{ij}(t-s)\,dN_s^j \;+\; (\text{common-shock arrivals reaching } i \text{ with delay}),$$
+where $\mu_i(t)$ is a <strong>time-varying baseline</strong> (locally stationary), and $\phi_{ij}$ is the <strong>Hawkes kernel</strong> measuring how an event in component $j$ raises the intensity of component $i$ — the endogenous cross-excitation. The exogenous channel is a Poisson process of common shocks; each shock reaches component $i$ after an independent random delay and triggers a jump of random size.</p>
+<p><strong>The key quantity.</strong> The object they analyze is the <strong>empirical covariation at sampling scale $\Delta$ and lag $\ell$</strong>,
+$$\widehat{C}_{ij}(\Delta,\ell) = \sum_k \big(N^i_{(k+1)\Delta}-N^i_{k\Delta}\big)\big(N^j_{(k+\ell+1)\Delta}-N^j_{(k+\ell)\Delta}\big),$$
+the sum of products of increments over bins of width $\Delta$ offset by lag $\ell$. They prove that for $\Delta,\ell$ small compared with the observation horizon $T$, $\widehat{C}_{ij}(\Delta,\ell)$ obeys a law of large numbers with an explicit limit of the form
+$$\widehat{C}_{ij}(\Delta,\ell) \xrightarrow{\;T\to\infty\;} \underbrace{A_{ij}(\Delta,\ell)}_{\text{individual jumps}} + \underbrace{B_{ij}(\Delta,\ell)}_{\text{delayed common shocks}},$$
+so the two sources enter additively and separably.</p>
+<p><strong>The method.</strong> This separation powers a <strong>method-of-moments (generalized-moments) estimator</strong>: match the model-implied $A_{ij}+B_{ij}$ to the empirical covariation <em>across a range of scales $\Delta$ and lags $\ell$ simultaneously</em>, so the fit reproduces both the signature plot and the Epps effect. Because common-shock and excitation contributions have different scale/lag signatures, the joint fit identifies how much of the observed dependence comes from each channel.</p>
+<p><strong>Results with numbers.</strong> Theoretically: a proven law of large numbers and convergence of $\widehat{C}_{ij}(\Delta,\ell)$ for all sampling scales and lags small relative to $T$, with the explicit jumps-vs-shocks decomposition. Empirically: on German intraday electricity prices across consecutive delivery hours, the fitted model attributes the dependence predominantly to <strong>delayed common shocks</strong> rather than Hawkes cross-excitation.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Point process</strong> — a random model for the timing of discrete events (trades, price moves, arrivals).</li>
+<li><strong>Hawkes process</strong> — a self- and mutually-exciting point process where past events raise the rate of future ones via a kernel.</li>
+<li><strong>Common shock</strong> — an external event that hits multiple series at once (here with independent random delays).</li>
+<li><strong>Epps effect</strong> — the empirical fact that measured cross-correlation shrinks toward zero as the sampling interval shrinks.</li>
+<li><strong>Signature plot</strong> — a plot of estimated volatility (or realized variance) against sampling frequency.</li>
+<li><strong>Method of moments</strong> — estimating parameters by matching model-implied summary statistics to their empirical counterparts.</li>
+<li><strong>Locally stationary</strong> — approximately time-invariant over short windows, allowing a slowly varying baseline $\mu_i(t)$.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>Identification leans on common shocks and cross-excitation leaving <em>distinguishable</em> scale/lag fingerprints; if their signatures overlap, separating the channels gets shaky, and the clean result is specific to electricity markets, where physical common drivers (load, weather) are genuinely strong — equities may lean more on true contagion. Still, having a principled way to even <em>ask</em> "shared shock or contagion?" is valuable, and the multiscale calibration is a real methodological advance.</p>
+<h3>Bottom Line</h3>
+<p>Co-movement isn't always contagion — this model separates "they pushed each other" from "something pushed them both," and for electricity it's mostly the latter.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
