@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 13, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 13, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Robust Stochastic Optimization in Diffusion Markets</h2>
+  <p class="meta">Jaehyun Kim, Hoi Ying Wong<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-10 &middot; <a href="http://arxiv.org/abs/2612.16151v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.16151v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>If you don't trust your model of how volatile the market is, this paper shows how to pick a strategy that still works well against the <em>worst</em> plausible version of reality.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Every quant strategy rests on a model of how prices move, and the single scariest input is volatility — how violently prices jostle around. But nobody actually knows the true volatility; we only have estimates, and those estimates can be badly wrong exactly when it matters. Imagine you're deciding how much of your savings to put into stocks versus spending now, and your whole plan assumes the market wobbles by, say, 15% a year. If the real wobble turns out to be 30%, a plan that looked prudent can blow up. So a careful investor doesn't want the plan that is optimal <em>if my guess is right</em> — they want the plan that is least bad across <em>all the guesses that can't be ruled out</em>. That is "robust" optimization: plan for an adversary who gets to choose the nastiest market consistent with what you know.</p>
+<p><strong>The idea.</strong> The authors build one unified machine that solves a whole family of these robust problems at once. Picture a game: you move first and commit to a strategy (how to invest, when to pull the trigger on a decision, when to stop), and then a malicious "Nature" picks the volatility law that hurts you most. The clever part is that "Nature's" choices are so varied that they can't all be described inside a single probability universe — statisticians call this <em>nondominated</em> uncertainty, and it breaks the standard toolbox, because the usual trick of measuring everything against one reference yardstick no longer exists. The paper finds a "saddle point": your best strategy and Nature's worst market that are simultaneously in balance, neither side wanting to deviate.</p>
+<p><strong>What they found.</strong> They show such a balance point provably exists for a very broad menu of problems — including ones with smooth trading, sudden lump-sum trades (singular control), optional stopping times, and goals that depend on the <em>whole path</em> of your wealth, not just the endpoint. Earlier results handled these cases one at a time; this gives a single recipe. They then run it on a concrete problem: how to invest and consume when you have "shortfall aversion" — a strong distaste for your wealth dipping below a reference level.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Wealth $X_t$ evolves in a diffusion market, but the law governing the driving randomness is not pinned down: there is a whole set $\mathcal{P}$ of probability measures (each a different volatility regime), and these measures are <em>mutually singular</em> — no single measure $\mathbb{P}_0$ dominates them all. The controller chooses a strategy $u$ from an admissible set $\mathcal{U}$ (allowing regular controls, singular controls, and a stopping time $\tau$).</p>
+<p><strong>The key equation.</strong> The robust value is a worst-case (minimax) objective:
+$$V(x) \;=\; \sup_{u\in\mathcal{U}} \;\inf_{\mathbb{P}\in\mathcal{P}} \; \mathbb{E}^{\mathbb{P}}\!\left[\int_0^{\tau} U(c_t)\,dt \;+\; G\big(X_\tau\big)\right],$$
+where $V(x)$ is the robust value starting from wealth $x$; $\sup_u$ is the controller optimizing; $\inf_{\mathbb{P}}$ is adversarial Nature picking the worst law $\mathbb{P}$ from $\mathcal{P}$; $\mathbb{E}^{\mathbb{P}}$ is expectation under that law; $U(c_t)$ is utility from consumption rate $c_t$; $\tau$ is the stopping time; and $G$ is the terminal (path-dependent) payoff. A <strong>saddle point</strong> is a pair $(u^\*,\mathbb{P}^\*)$ for which neither the controller nor Nature can do better by deviating:
+$$\mathbb{E}^{\mathbb{P}^\*}[\,\cdot\,(u,\mathbb{P}^\*)] \le \mathbb{E}^{\mathbb{P}^\*}[\,\cdot\,(u^\*,\mathbb{P}^\*)] \le \mathbb{E}^{\mathbb{P}}[\,\cdot\,(u^\*,\mathbb{P})].$$</p>
+<p><strong>The method.</strong> The technical crux is <em>aggregation</em>: a strategy that is optimal measure-by-measure must be glued into a single process that works universally across the nondominated set. Because the measures are mutually singular, this gluing is genuinely hard — the authors show it goes through either under the set-theoretic <strong>Continuum Hypothesis</strong> or under a <strong>càdlàg volatility</strong> assumption (right-continuous paths with left limits). They then exhibit an explicit saddle point via a common strategy construction and verification argument, rather than solving a single PDE.</p>
+<p><strong>Results with numbers.</strong> This is a structural (existence-and-characterization) paper, so its "results" are theorems, not Sharpe ratios: a unified existence proof for the robust value and saddle point across regular/singular controls, stopping, and path-dependent constraints, plus a worked solution to robust consumption–investment with shortfall aversion, with and without discounting. No empirical benchmark is claimed.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Diffusion market</strong> — a model where asset prices move continuously with random Brownian-motion-driven wiggles.</li>
+<li><strong>Nondominated model uncertainty</strong> — a set of candidate probability laws so varied that no single reference law can measure all of them.</li>
+<li><strong>Singular control</strong> — a trading action applied in sudden lumps (instantaneous blocks) rather than a smooth rate.</li>
+<li><strong>Saddle point</strong> — a strategy-and-worst-case pair in balance, where neither player gains by moving alone.</li>
+<li><strong>Continuum Hypothesis</strong> — a set-theory axiom about the sizes of infinite sets, invoked here to make a technical gluing step valid.</li>
+<li><strong>Shortfall aversion</strong> — a preference that penalizes letting wealth fall below a chosen reference level especially heavily.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a deep theoretical unification, not a trading system: it proves a robust optimum <em>exists</em> and has a saddle structure, but computing it in a live market is a separate, hard problem. Leaning on the Continuum Hypothesis is mathematically striking yet a sign of how delicate the aggregation is — practitioners would lean on the càdlàg-volatility route instead. And the worst-case framing can be conservative: defending against the single nastiest volatility law may leave money on the table in ordinary times.</p>
+<h3>Bottom Line</h3>
+<p>A single master key for "optimize assuming the market is out to get you," covering smooth trades, lump trades, and when-to-stop decisions all at once.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Poisson optimal stopping and its high-intensity limit</h2>
+  <p class="meta">Rutger-Jan Lange, Daniel Ralph<br>
+    <span class="cat">math.PR</span> &middot; 2026-12-09 &middot; <a href="http://arxiv.org/abs/2612.14872v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.14872v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>If you're only allowed to act at random alarm-clock moments instead of whenever you like, this paper gives a clean rule for deciding when to stop — and shows exactly what happens as the alarm rings faster and faster.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A huge chunk of finance is really the question "when should I pull the trigger?" — when to exercise an option, when to sell a position, when to abandon a project. The textbook theory of <em>optimal stopping</em> assumes you can act at any instant. But real life often doesn't let you: you can only trade when a counterparty shows up, when a liquidity window opens, when a review meeting happens, when the market reopens. Those opportunities arrive sporadically. So the honest question is: what's the best stopping rule when you can only stop at a random set of arrival times, not continuously?</p>
+<p><strong>The idea.</strong> Model the moments you're <em>allowed</em> to act as the ticks of a random clock — a Poisson process that rings on average $\lambda$ times per unit time. At each ring you look at the current state and decide: stop now, or wait for the next ring? The authors show the best achievable value is the unique solution of a self-consistent equation ("the value of acting optimally equals: either take the reward now, or wait and get the optimally-played value at the next ring"). The beautiful payoff is the limit: as you let the clock ring infinitely fast ($\lambda\to\infty$), the constrained problem should melt back into the classical "act anytime" problem — and they pin down <em>exactly</em> when it does and when a stubborn gap remains. Think of it as watching a flip-book speed up until it looks like continuous motion, and asking precisely when the illusion is perfect.</p>
+<p><strong>What they found.</strong> They build the whole theory using only mild integrability of the rewards — crucially <em>without</em> the two tools everyone usually reaches for: differential equations for the process's generator, and the "smooth fit" condition. They show the fast-clock limit equals the classical anytime-value if and only if that limit dominates the final payoff everywhere, and they introduce a genuinely new, weaker regularity condition ("Poisson lower semicontinuity") that can hold even when the classical conditions fail. So they recover and extend the classical theory from a fresh, more robust angle.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let $X=(X_t)$ be a <strong>Hunt process</strong> (a well-behaved strong Markov process) on a state space. You collect a running reward $f$ while you wait and a terminal reward $g$ when you stop. Stopping is restricted to the arrival times of an independent Poisson process of rate $\lambda$; call the allowed stopping times $\mathcal{T}_\lambda$.</p>
+<p><strong>The key equations.</strong> The constrained value function is
+$$V_\lambda(x) \;=\; \sup_{\tau\in\mathcal{T}_\lambda}\, \mathbb{E}_x\!\left[\int_0^{\tau} f(X_s)\,ds \;+\; g(X_\tau)\right],$$
+where $V_\lambda(x)$ is the best expected total reward starting from state $x$, $\tau$ is a Poisson-arrival stopping time, $f$ the running reward, and $g$ the terminal reward. The engine is the <strong>resolvent</strong>
+$$R_\alpha h(x) \;=\; \mathbb{E}_x\!\left[\int_0^\infty e^{-\alpha s} h(X_s)\,ds\right],$$
+the expected time-discounted accumulation of a function $h$ along the path ($\alpha>0$ is the discount rate). They define a <strong>POST</strong> (Poisson optional stopping times) operator through $R_\alpha$ and prove $V_\lambda$ is its <em>unique fixed point</em> in a natural function class. The optimal policy is then disarmingly simple: <strong>stop at the first Poisson arrival at which $X$ lies in the stopping set.</strong> As $\lambda\to\infty$, the values increase, $V_\lambda \uparrow V_\infty$, and $V_\infty$ is characterized as the least function whose gap from the "continue-forever" value is <strong>supermedian</strong> and which majorizes $g$ up to resolvent-null sets (states the process never actually spends time in).</p>
+<p><strong>The method.</strong> Fixed-point analysis of a resolvent operator plus potential theory — monotone convergence in $\lambda$, supermedian/excessive functions, and a generalized Dynkin least-excessive-majorant characterization. No generator PDE, no smooth-fit assumption.</p>
+<p><strong>Results with numbers.</strong> This is pure probability theory, so the "results" are theorems rather than numerical benchmarks: existence and uniqueness of the fixed point, an explicit optimal policy among all history-dependent and randomized policies, a full characterization of the high-intensity limit, and the sharp iff-condition $V_\infty = V_{\text{classical}} \iff V_\infty \ge g$ pointwise.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Optimal stopping</strong> — the problem of choosing the best moment to halt a random process to maximize an expected reward.</li>
+<li><strong>Hunt process</strong> — a technically nice strong Markov process (roughly, memoryless and well-behaved enough for potential theory).</li>
+<li><strong>Poisson process (rate $\lambda$)</strong> — a random clock whose ticks arrive independently at average rate $\lambda$ per unit time.</li>
+<li><strong>Resolvent</strong> — an operator giving the expected discounted total of a reward collected along the process's path.</li>
+<li><strong>Supermedian / excessive function</strong> — a function that, on average, does not increase as the process runs; the natural "potentials" of stopping theory.</li>
+<li><strong>Smooth fit</strong> — the classical condition that the value function meets the payoff tangentially at the stopping boundary (here deliberately avoided).</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is foundational probability, not a plug-in pricing tool: there are no ready-made option prices here, and applying it still requires computing resolvents and stopping sets for your specific process. Its real value is robustness — it handles reward structures where classical smooth-fit arguments break — and it faithfully models the very real friction that you can only act when an opportunity arrives.</p>
+<h3>Bottom Line</h3>
+<p>When you can only act at the ticks of a random clock, the best rule is "stop the first time the ring finds you in the stopping region" — and speeding the clock up recovers the textbook answer exactly when the limit already beats the payoff.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Fractional distributions and polynomially tilted stable law</h2>
+  <p class="meta">Stephen H. Lihn<br>
+    <span class="cat">q-fin.ST</span> &middot; 2026-12-07 &middot; <a href="http://arxiv.org/abs/2612.12082v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.12082v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>This paper organizes a whole zoo of fat-tailed bell curves — the kind that actually describe stock returns — into one family, and gives you a two-number map for fitting it.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> The normal (Gaussian) bell curve is the default model for randomness, but it is a terrible model for financial returns. Real markets have <strong>fat tails</strong>: crashes and melt-ups that a Gaussian says should essentially never happen occur often enough to wipe people out. They also have <strong>sharp central peaks</strong>: most days almost nothing happens. So quants need flexible distributions that can dial up tail-heaviness and peakedness — famous examples are the Student-t distribution and the "stable" laws. The trouble is these live in separate corners of the textbook with their own notation, and fitting them to data is fiddly.</p>
+<p><strong>The idea.</strong> The authors show that a surprisingly large collection of these fat-tailed distributions are all secretly the same object wearing different costumes. The unifying character is a "polynomially tilted positive stable variable" — a standard heavy-tailed building block that you gently reshape by multiplying its density by a power. From it they reconstruct fractional versions of familiar distributions (gamma, chi) and then a master family they call <strong>GSaS</strong> (generalized symmetric alpha-stable). GSaS is built by the elegant trick of a <em>scale mixture</em>: take an ordinary bell curve, but let its width be random, drawn from one of these heavy building blocks. Randomizing the width is exactly what manufactures fat tails — sometimes the bell is narrow (quiet day), occasionally enormously wide (crash). Tune two knobs and GSaS becomes the Student-t, or a stable law, or an exponential-power law. To make fitting practical, they compress "what shape is this?" into just two coordinates you can read off from the data's kurtosis and peak height.</p>
+<p><strong>What they found.</strong> One family with two interpretable knobs reproduces several named distributions as special cases, and its two-coordinate "shape diagram" lets you fit real return data cleanly — they demonstrate it on several assets and on the S&amp;P 500 in both bull and bear regimes, which have very different tail and peak behavior.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Start with a positive stable variable and apply a <strong>polynomial tilt</strong> (multiply its density by a power, reweighting the mass). This yields fractional gamma and fractional chi variables, with an explicit map from "degrees of freedom" to the tilt exponent; a reciprocal transformation produces a branch with <em>negative</em> degrees of freedom. The headline object is a <strong>Gaussian scale mixture</strong>: a standard normal whose variance is itself random.</p>
+<p><strong>The key equations.</strong> Represent the return $X$ as
+$$X \;=\; \sqrt{W}\,Z, \qquad Z\sim\mathcal{N}(0,1),$$
+where $Z$ is a standard normal, and $W>0$ is a random scale ("precision" set by a fractional-chi variable). Marginalizing over $W$ gives the <strong>GSaS</strong> law with stability index $\alpha$ and degrees-of-freedom parameter $k$; special settings recover symmetric $\alpha$-stable (SaS), Student's $t$, and exponential-power laws. To fit shapes, they use density-moment coordinates
+$$v_1 = \tfrac14\log\!\big(1+\gamma_2/3\big), \qquad v_2 = \tfrac23\log\!\big(\sqrt{2\pi}\,\mathrm{SPD}\big),$$
+where $\gamma_2$ is the <strong>excess kurtosis</strong> (how fat the tails are relative to a normal), and $\mathrm{SPD}$ is the <strong>standardized peak density</strong> — the height of the density at its center multiplied by the standard deviation. A joint limit (degrees of freedom $|k|\to\infty$ while the log-variance converges to a positive constant) sends the centered logarithm of fractional chi to a normal variable, and yields a classical <strong>tempered-stable</strong> approximation of index one.</p>
+<p><strong>The method.</strong> The toolkit is characteristic functions and <strong>infinite divisibility</strong> (expressing a law as a sum of arbitrarily many i.i.d. pieces), the scale-mixture representation above, and an explicit parameter mapping between families. Calibration is geometric: plot the data at coordinates $(v_1,v_2)$ and match to the GSaS shape; both $\pm k$ branches sit in the first quadrant and share a lognormal–normal boundary along the diagonal $v_1=v_2$.</p>
+<p><strong>Results with numbers.</strong> The paper is a modeling/organizational contribution, so its "numbers" are the coordinate framework itself: the two closed-form coordinates $v_1,v_2$ above, the diagonal $v_1=v_2$ limiting boundary, and successful symmetric GSaS fits to several assets and to SPX bull/bear regimes exhibiting high excess kurtosis and pronounced central peaks — offered as a tool for synthetic return generation rather than a horse-race against rival models.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Fat tails / excess kurtosis</strong> — a distribution with far more extreme outcomes than a normal curve; excess kurtosis $\gamma_2$ quantifies the excess.</li>
+<li><strong>Stable distribution</strong> — a family closed under adding independent copies, generalizing the normal to allow heavy tails.</li>
+<li><strong>Gaussian scale mixture</strong> — a normal whose variance is itself random, a standard way to manufacture fat tails.</li>
+<li><strong>Student's $t$</strong> — a bell-shaped but heavy-tailed distribution, the $t$ familiar from statistics, recovered as a GSaS special case.</li>
+<li><strong>Infinitely divisible</strong> — a law expressible as the sum of arbitrarily many independent identical pieces.</li>
+<li><strong>Tempered stable</strong> — a stable law whose extreme tails are softened ("tempered") so moments exist.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a representation-and-calibration advance, not a dynamic model: it fits the <em>shape</em> of returns at a snapshot but says nothing about how volatility clusters over time or how returns correlate across assets. The fits shown are symmetric, so real-world skew (crashes bigger than rallies) is outside the demonstrated scope, and "good fit to historical shape" never guarantees the next tail event lands where the curve expects.</p>
+<h3>Bottom Line</h3>
+<p>Student-t, stable laws, and their cousins are one family in disguise — and a two-number map turns picking the right fat-tailed curve into reading a point off a chart.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Managing AI risk: an insurance perspective</h2>
+  <p class="meta">Ofelia Bonesini, Alessandro Doldi, Beatrice Ongarato<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-10 &middot; <a href="http://arxiv.org/abs/2612.17089v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.17089v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>This paper works out how to price insurance against losses caused by AI systems, treating the insurer and the company it covers as two players in a leader-follows-leader game.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Companies are handing high-stakes decisions to AI — approving loans, steering trades, screening medical cases — and when the AI messes up, the losses can be large and strange. A natural response is insurance: pay a premium, transfer the risk. But AI risk is awkward to insure. The chance and size of a loss depend on how carefully the company <em>operates</em> the system — how much it spends on guardrails, testing, human oversight — and the company will set that effort partly based on how much insurance it has. (If you're fully covered, why bother being careful? That's the classic "moral hazard" problem.) So the insurer and the insured are locked in a strategic dance, and you can't price the policy without modeling both sides at once.</p>
+<p><strong>The idea.</strong> The authors cast this as a <strong>Stackelberg game</strong> — a leader-follower setup, like a chess opening where one player commits to a move and the other best-responds. The insurer (leader) announces a contract: a premium and a rule for how much of each loss it will reimburse. The company (follower), seeing that contract, then chooses two things together — how much coverage to buy and how carefully to operate its AI. Crucially, both parties judge risk not by plain expected loss but through a <strong>convex risk measure</strong>, a principled way of being extra-scared of big losses (penalizing variance and tail risk, not just the average). The insurer, anticipating exactly how the company will react, picks the contract that leaves itself best off. Solving the game means threading these nested optimizations and finding an <strong>equilibrium</strong> where both sides are simultaneously best-responding.</p>
+<p><strong>What they found.</strong> They prove that, under general conditions, such an equilibrium exists — not obvious, since each side's optimum depends on the other's. Then, in an explicit solvable model, they pin down the <em>shape</em> of the optimal insurance coverage and the company's optimal operational effort in closed form, and use numerical examples to show how changing the setup reshapes the resulting contracts.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> There is an AI-dependent random loss $L$ (a random variable on a probability space). Both agents evaluate risk through <strong>convex risk measures</strong> $\rho_I$ (insurer) and $\rho_A$ (insured), each of which is monotone, convex, and translation-invariant. A contract specifies a premium $\pi$ and an indemnity $I(\cdot)$ (how much of a loss is reimbursed). The insured also chooses an operational action $a$ that shifts the distribution of $L$.</p>
+<p><strong>The key equations.</strong> A convex risk measure admits the <strong>dual (robust) representation</strong>
+$$\rho(X) \;=\; \sup_{\mathbb{Q}\in\mathcal{Q}}\Big(\mathbb{E}^{\mathbb{Q}}[-X] \;-\; \alpha(\mathbb{Q})\Big),$$
+where $\rho(X)$ is the assessed risk of a financial position $X$, $\mathcal{Q}$ is a set of candidate probability scenarios, $\mathbb{E}^{\mathbb{Q}}[-X]$ is the expected loss under scenario $\mathbb{Q}$, and $\alpha(\mathbb{Q})$ is a penalty discounting implausible scenarios. The <strong>Stackelberg equilibrium</strong> is solved by backward induction. First the follower best-responds to a posted contract:
+$$\big(a^\*,\text{coverage}^\*\big) \;=\; \arg\min_{a,\,\text{coverage}} \; \rho_A\big(L - I(L) + \pi\big),$$
+minimizing the insured's own risk of its retained loss $L-I(L)$ plus premium $\pi$. Then the leader optimizes anticipating that response:
+$$\min_{\pi,\,I(\cdot)} \; \rho_I\big(I(L) - \pi\big) \quad \text{subject to the insured playing } (a^\*,\text{coverage}^\*).$$</p>
+<p><strong>The method.</strong> Game theory plus convex duality: existence of equilibria is established under general conditions via optimization/fixed-point arguments, and an explicit model is solved in closed form for the optimal indemnity and operational choice, with numerical examples illustrating comparative statics.</p>
+<p><strong>Results with numbers.</strong> As a framework paper its deliverables are structural: general existence conditions for equilibria, an explicit closed-form characterization of optimal coverage and operational effort in a tractable model, and numerical examples showing how insurance and operational decisions jointly shape the equilibrium contract (rather than a measured loss-ratio benchmark against existing policies).</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Stackelberg game</strong> — a two-player game where a leader commits first and a follower optimally reacts, solved backward.</li>
+<li><strong>Convex risk measure</strong> — a way of scoring how bad a risky position is that penalizes large and volatile losses more than their mere average.</li>
+<li><strong>Indemnity</strong> — the rule specifying how much of a realized loss the insurer reimburses.</li>
+<li><strong>Moral hazard</strong> — the tendency to take less care once insured, because someone else bears the downside.</li>
+<li><strong>Dual / robust representation</strong> — writing a risk measure as a worst-case expected loss over many scenarios, each softened by a penalty.</li>
+<li><strong>Equilibrium</strong> — a state where no player can improve by unilaterally changing their choice.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is an elegant stylized blueprint, not a ready-to-sell policy: it needs a credible loss distribution for AI failures, which barely exists yet because the historical data is thin and non-stationary as the technology shifts underfoot. The convex-risk framing is principled but leaves the choice of risk measure (and its penalty) as a modeling decision that drives the answer. Still, as a way to reason about <em>who should bear AI risk and how to price care</em>, it's a solid first scaffold.</p>
+<h3>Bottom Line</h3>
+<p>Insuring AI is a leader-follower game, and once you model the insurer and the insured reacting to each other, the right coverage and the right amount of caution fall out together.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Performance as a Path: Function-on-Scalar and Scalar-on-Function Regression for Comparing Trading-Strategy Backtest Paths</h2>
+  <p class="meta">Krzysztof Ozimek<br>
+    <span class="cat">q-fin.ST</span> &middot; 2026-12-08 &middot; <a href="http://arxiv.org/abs/2612.13072v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.13072v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Instead of judging a trading strategy by one summary number like its Sharpe ratio, this paper treats the strategy's whole performance <em>curve</em> as the thing to analyze, using regression methods built for curves.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> When people evaluate a trading strategy, they usually crush five years of ups and downs into a single number or two — total return, Sharpe ratio, maximum drawdown. That's like rating a whole road trip by your average speed: convenient, but it throws away the entire story of <em>when</em> you sped up, where you got stuck, and how your pace tracked the traffic around you. Two strategies can share the same Sharpe ratio while behaving completely differently — one calm and steady, one lurching. If you only look at endpoint numbers, those differences are invisible, and you can be fooled into thinking a strategy is skillful when it's just reacting mechanically to the market.</p>
+<p><strong>The idea.</strong> The authors borrow a toolkit from statistics called <strong>functional data analysis (FDA)</strong>, whose central move is to treat an entire curve as a single data point. So instead of "this strategy returned 7%," your observation is the whole wiggly line of its performance over a window. With curves as data, you can run regressions where either the input or the output is a curve. <strong>Function-on-scalar regression</strong> asks: how does a strategy's whole performance <em>curve</em> change as a single number about market conditions changes (say, how deep the market's drawdown was)? <strong>Scalar-on-function regression</strong> asks the reverse: how does a strategy's end result depend on the whole <em>shape</em> of the market's path leading up to it? The point is to measure how a strategy's trajectory <em>co-evolves</em> with the market's trajectory — something a lone Sharpe ratio can never show.</p>
+<p><strong>What they found.</strong> On a five-year S&amp;P 500 holdout chopped into 62 non-overlapping windows, they compared three simple long/flat strategies: a model-driven entry rule, a purely random baseline, and plain buy-and-hold. The striking result is that the <em>random</em> strategy was <strong>2.4 to 3.0 times more reactive</strong> to the market's path conditions than the model-driven one — a difference completely invisible to endpoint statistics. In other words, the path view caught a behavioral fingerprint that standard scorecards miss entirely.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> For each of 62 windows, let $Y_i(t)$ be strategy $i$'s <strong>reference-relative performance curve</strong> over normalized time $t$ within the window — a function, not a number. Alongside it sit scalar and functional descriptors of the reference (the market) over the same window. The data are therefore samples of random <em>functions</em>, analyzed with functional data analysis.</p>
+<p><strong>The key equations.</strong> <strong>Function-on-scalar regression (FoSR)</strong> predicts a whole curve from a scalar:
+$$Y_i(t) \;=\; \beta_0(t) \;+\; \beta_1(t)\,x_i \;+\; \varepsilon_i(t),$$
+where $Y_i(t)$ is window $i$'s performance curve, $x_i$ is a scalar regressor (the reference's within-window maximum drawdown), $\beta_0(t)$ is the baseline curve, $\beta_1(t)$ is a <em>functional</em> coefficient showing how the curve shifts per unit of $x_i$ at each time $t$, and $\varepsilon_i(t)$ is a random-function error. <strong>Scalar-on-function regression (SoFR)</strong> goes the other way:
+$$y_i \;=\; \alpha \;+\; \int \beta(t)\,Z_i(t)\,dt \;+\; \varepsilon_i,$$
+where $y_i$ is a scalar outcome (end-of-window performance), $Z_i(t)$ is a functional regressor (the reference's within-window cumulative-return curve), $\beta(t)$ is a coefficient function weighting each moment of the path, and the integral $\int \beta(t)Z_i(t)\,dt$ accumulates that weighted influence across the window.</p>
+<p><strong>The method.</strong> Functional data analysis implemented via basis expansion (representing each curve in a smooth basis such as splines) with penalized regression to estimate the functional coefficients $\beta(t)$. Strategies are then compared through two path-summary statistics — the <strong>signed mean</strong> and the <strong>root-mean-square</strong> of the fitted response.</p>
+<p><strong>Results with numbers.</strong> Across both regression types and both path-summary statistics, the uninformed single-seed random strategy was consistently <strong>2.4–3.0×</strong> more reactive to reference-path conditions than the model-driven strategy — a contrast the authors stress is invisible to endpoint statistics alone. They present this as a methodological demonstration over a five-year SPY holdout, explicitly <em>not</em> a claim of validated trading skill.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Functional data analysis (FDA)</strong> — statistics in which each observation is an entire curve rather than a single number.</li>
+<li><strong>Function-on-scalar regression</strong> — predicting a whole output curve from one input number.</li>
+<li><strong>Scalar-on-function regression</strong> — predicting one output number from a whole input curve.</li>
+<li><strong>Basis expansion</strong> — representing a curve as a weighted sum of simple building-block functions (e.g. splines) so it can be estimated.</li>
+<li><strong>Maximum drawdown</strong> — the largest peak-to-trough drop in value over a period.</li>
+<li><strong>Long/flat strategy</strong> — one that is either fully invested (long) or entirely in cash (flat), never short.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The authors are refreshingly upfront that this is a methods demonstration on three toy strategies, not evidence that any of them makes money — so don't read the random-strategy finding as a trading insight. Functional regression also needs many comparable windows and careful smoothing choices, and 62 windows from one asset is thin. The real contribution is the lens: if you only ever judge strategies by endpoint stats, you are provably blind to how they react along the way.</p>
+<h3>Bottom Line</h3>
+<p>Judge a strategy by its whole equity <em>curve</em>, not a single summary number — because two strategies with identical scorecards can behave in completely different, and revealing, ways.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
