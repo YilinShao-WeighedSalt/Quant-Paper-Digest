@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 15, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 15, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Factor-splitting tensor trains for high-accuracy pricing of worst-of autocallables</h2>
+  <p class="meta">Xiaotian Xu, Zihao Tang, Yewei Yuan, Junpeng Hu<br>
+    <span class="cat">q-fin.CP</span> &middot; 2026-12-12 &middot; <a href="http://arxiv.org/abs/2612.20293v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.20293v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A clever way to compress a high-dimensional pricing problem into a stack of simple one-dimensional pieces, pricing exotic multi-asset notes on a single laptop core faster and more accurately than a GPU running Monte Carlo.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Banks sell structured products called <em>autocallables</em> — notes that pay fat coupons but automatically "call" (redeem early) if a basket of stocks all stay above a barrier, and can wipe out your principal if the <em>worst</em> one crashes. To price such a note you must track the joint behavior of two to five stocks at once. Here's the catch: if you chop each stock's price into, say, 100 grid points, then two stocks need 100×100 = 10,000 combinations, five stocks need 100⁵ = ten billion. This explosion — the "curse of dimensionality" — is why desks normally fall back on Monte Carlo: simulate millions of random price paths and average the payoff. Monte Carlo is robust but slow and noisy; halving the error costs four times the compute.</p>
+<p><strong>The idea.</strong> The authors borrow a trick from physics called the <em>tensor train</em>. Imagine a giant five-dimensional spreadsheet of values. Instead of storing every cell, you approximate it as a chain of small matrices — like expressing a complicated 3-D shape as a short recipe of simple moves. If the data has hidden low-rank structure (and pricing grids usually do), the chain stays short even as dimensions grow, so cost scales roughly <em>linearly</em> in the number of assets rather than exponentially. Their specific recipe, <strong>factor-splitting tensor train (FS-TT)</strong>, pulls the pricing equation apart into separate one-dimensional moves plus one "common shock" that hits all assets together, and handles that shared piece with a smart Gaussian-averaging identity so it only ever adds three extra terms. The early-redemption barrier, which would normally tangle everything up, turns out to act like a simple on/off stencil that keeps the chain short.</p>
+<p><strong>What they found.</strong> Running on a <em>single CPU core</em>, FS-TT converged 3 to nearly 5 times faster than an optimized GPU Monte Carlo, and at high-accuracy targets it was 10 to 24 times faster than even the fancy multilevel GPU version — a David-beats-Goliath result, since it beats specialized parallel hardware using one ordinary core.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Under a one-factor local-volatility model the asset vector $S_t=(S_t^1,\dots,S_t^d)$ evolves and the note's value $V(t,\mathbf{x})$ solves a backward PDE. After discretizing space, this becomes $\partial_t \mathbf{V} = \mathcal{L}\,\mathbf{V}$, where $\mathcal{L}$ is the discretized generator (a huge matrix on the $d$-dimensional grid). The object $\mathbf{V}$ is stored in <strong>tensor-train (TT) format</strong>: a $d$-index tensor $V_{i_1\dots i_d}$ written as</p>
+<p>$$V_{i_1 i_2 \cdots i_d} \approx G_1[i_1]\,G_2[i_2]\cdots G_d[i_d]$$</p>
+<p>where each $G_k[i_k]$ is a small matrix of size $r_{k-1}\times r_k$, and the $r_k$ are the <strong>TT-ranks</strong> controlling the compression.</p>
+<p><strong>The key step.</strong> FS-TT splits the generator as $\mathcal{L}=\sum_{k=1}^d \mathcal{L}_k + \tfrac12\,\mathcal{A}^2$, separating per-asset one-dimensional operators $\mathcal{L}_k$ from the square of a <em>common-factor operator</em> $\mathcal{A}$. Each one-dimensional piece is propagated exactly by its matrix exponential $e^{\Delta t\,\mathcal{L}_k}$. The awkward $e^{\frac{\Delta t}{2}\mathcal{A}^2}$ is rewritten with the <strong>Hubbard–Stratonovich identity</strong>:</p>
+<p>$$e^{\frac{a}{2}\mathcal{A}^2} \;=\; \frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty} e^{-z^2/2}\,e^{\sqrt{a}\,z\,\mathcal{A}}\,dz,$$</p>
+<p>turning one entangled operator into a <em>Gaussian average</em> of simple exponentials $e^{\sqrt{a}z\mathcal{A}}$, each of which factorizes across assets. Here $a=\Delta t$ is the time step, $z$ the auxiliary Gaussian variable, and $\mathcal{A}$ the common-factor operator. A <strong>three-point Gauss–Hermite quadrature</strong> approximates the integral by three nodes, so the propagator becomes a matrix-product operator of rank at most 3.</p>
+<p><strong>The method.</strong> Backward induction in pure TT format: apply the exponential propagators date by date; at each observation date the worst-of knock-out multiplies by a rank-one indicator mask, keeping ranks bounded. Repeated TT-rounding (an SVD-based truncation) stops ranks from creeping up.</p>
+<p><strong>Results with numbers.</strong> Fitted convergence rate 3.0–4.9× that of GPU Monte Carlo; FS-TT overtakes MC below relative errors of $2.7\times10^{-4}$ to $7.5\times10^{-4}$. At $10^{-4}$ relative accuracy, FS-TT on one CPU core is 10.4–24.3× faster than multilevel GPU MC. With Richardson extrapolation, convergence-rate advantage rises to 3.0–13.7×, with model-based speedups of 19–58× at a $7\times10^{-5}$ target.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Autocallable</strong> — a structured note that redeems early (and pays a coupon) if underlying assets stay above a barrier, with downside tied to the worst performer.</li>
+<li><strong>Local volatility</strong> — a model where volatility is a deterministic function of price and time, calibrated to match observed option prices.</li>
+<li><strong>Tensor train</strong> — a compressed representation of a high-dimensional array as a chain of small matrices, cheap to store when hidden "rank" is low.</li>
+<li><strong>Matrix exponential</strong> — $e^{tM}$, the operator that advances a linear system $\dot{u}=Mu$ exactly by time $t$.</li>
+<li><strong>Hubbard–Stratonovich identity</strong> — a formula rewriting the exponential of a squared operator as a Gaussian-weighted average of simpler exponentials.</li>
+<li><strong>Gauss–Hermite quadrature</strong> — a rule that approximates a Gaussian-weighted integral by a weighted sum at a few optimally chosen points.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The headline speedups rely on genuinely low-rank structure, which holds for one-factor local volatility but may degrade under richer stochastic-volatility or many-factor models where ranks can balloon. It is tested up to five assets; whether it scales to the dozen-plus baskets some desks trade, or survives discontinuous barrier features, is unproven. Still, for the specific and commercially important worst-of autocallable, a single-core method beating GPU Monte Carlo is a result a quant desk would take seriously today.</p>
+<h3>Bottom Line</h3>
+<p>Compress the curse of dimensionality into a short chain of matrices and one CPU core can out-price a GPU.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Back-running in the continuous-time Kyle-Back model: equilibrium breakdown and recovery</h2>
+  <p class="meta">Shuoqing Deng, Xihao He, Zhichao Luo, Jixin Wang<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-11 &middot; <a href="http://arxiv.org/abs/2612.18024v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.18024v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>In a market where one trader secretly knows the true value and another secretly spies on the first trader's orders, the continuous-time version of the classic insider-trading model simply breaks — and the paper shows exactly why, then two ways to fix it.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Picture a stock whose true value only one person — the <em>insider</em> — knows. The insider wants to trade on that secret without tipping their hand, so they bleed their information into the market slowly, hidden among the noise of ordinary traders. This is the famous Kyle model of how private information gets baked into prices. Now add a predator: a <strong>back-runner</strong> who can't see the true value but <em>can</em> partially observe the insider's order flow — like a rival watching your shopping cart to guess what you know. Does the market still settle into a tidy equilibrium? This matters because real markets are full of order-flow surveillance: high-frequency firms, brokers seeing client flow, and now AI systems that infer others' intentions from the tape.</p>
+<p><strong>The idea.</strong> The original work (Yang and Zhu, 2020) answered this in a crude two-period, discrete-time setting. These authors ask what happens in continuous time — the natural, mathematically clean limit where trading happens at every instant. The surprise: the obvious continuous-time version has <strong>no sensible equilibrium at all</strong>, no matter how fuzzy the spy's signal. The reason is almost paradoxical. Rational pricing forces the back-runner into a bind where their best move is to trade <em>against their own best guess</em> of the insider's position. That self-defeating behavior either locks in guaranteed losses or sends their trades and wealth spiraling to infinity as the clock runs out. The neat, well-behaved "everyone plays a linear strategy" solution that works in Kyle's world evaporates.</p>
+<p><strong>What they found.</strong> Having diagnosed the breakdown, they rebuild. First, they construct an explicit <strong>profit-sharing equilibrium</strong>: an active back-runner can coexist with full information getting revealed, but only if you allow the trading rates to blow up in a controlled, integrable way near the final moment. Second, they show that adding realistic <strong>quadratic trading costs</strong> — a penalty that grows with how aggressively you trade — tames the instability by making the problem strictly concave, so a well-defined optimum reappears. In short: frictionless theory is pathological here; a dose of friction restores order.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> On a filtered probability space, the fundamental value is a random variable $v$ observed by the insider. The price is set by a competitive, risk-neutral market maker who sees only aggregate order flow. Over $t\in[0,1]$ the insider trades at rate $\beta_t$ and the back-runner at rate $\gamma_t$; noise traders contribute a Brownian motion $Z_t$. Total order flow and the pricing rule are</p>
+<p>$$dY_t = \big(\beta_t(v-P_t) + \gamma_t\,\hat{\theta}_t\big)\,dt + \sigma_Z\,dZ_t, \qquad P_t = \mathbb{E}[\,v \mid \mathcal{F}^Y_t\,],$$</p>
+<p>where $Y_t$ is cumulative order flow, $P_t$ the quoted price, $\mathcal{F}^Y_t$ the market maker's information (the history of order flow), $\hat\theta_t$ the back-runner's estimate of the insider's holdings, and $\sigma_Z$ the noise intensity. The back-runner privately observes a noisy signal $dS_t = dX_t + \text{noise}$ of the insider's order $dX_t$.</p>
+<p><strong>The breakdown.</strong> A linear-Gaussian equilibrium posits $\beta_t,\gamma_t$ deterministic and all conditional distributions Gaussian. The back-runner maximizes expected terminal profit $\mathbb{E}\!\left[\int_0^1 (v-P_t)\,d\theta_t^{BR}\right]$. The authors show the first-order (optimality) conditions combined with rational pricing force</p>
+<p>$$\gamma_t \,\propto\, -\,\hat{\theta}_t,$$</p>
+<p>i.e. the back-runner must trade <em>opposite</em> its own position estimate. Plugging back in yields either negative expected profit or a variance of orders that diverges, $\int_0^1 \gamma_t^2\,dt = \infty$ — no admissible equilibrium exists.</p>
+<p><strong>The method.</strong> The analysis is a filtering-plus-stochastic-control argument: Kalman–Bucy filtering tracks the conditional means and variances, and a variational (first-order condition) analysis of the players' objectives tests for a fixed point. For the recovery, the <strong>profit-sharing equilibrium</strong> admits singular rates near maturity under a time-weighted integrability condition $\int_0^1 w(t)\,\gamma_t^2\,dt < \infty$ for a suitable weight $w$. For the second fix, a quadratic cost $\tfrac{\kappa}{2}\int_0^1 (d\theta_t/dt)^2\,dt$ adds strict concavity in the trading rate, restoring a unique interior optimum.</p>
+<p><strong>Results.</strong> The central results are structural rather than numerical: a no-go theorem (no linear-Gaussian equilibrium under the naive extension, for any signal noise level), an explicit constructed equilibrium with full information revelation, and a demonstration that quadratic costs reinstate well-posedness.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Kyle model</strong> — a canonical model of insider trading where a market maker sets prices from order flow and an informed trader hides their information in that flow.</li>
+<li><strong>Back-runner</strong> — a trader who observes a noisy signal of another's orders and tries to profit by trading in anticipation.</li>
+<li><strong>Linear-Gaussian equilibrium</strong> — a solution where strategies are linear and all relevant quantities stay jointly normal, making everything analytically tractable.</li>
+<li><strong>Filtration</strong> $\mathcal{F}^Y_t$ — the information set available at time $t$, here the market maker's observed order-flow history.</li>
+<li><strong>Kalman–Bucy filter</strong> — the continuous-time recipe for optimally estimating a hidden Gaussian state from noisy observations.</li>
+<li><strong>Strict concavity</strong> — a curvature property of the objective guaranteeing a unique, well-behaved maximizer.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a theory paper; its payoff is conceptual clarity, not a trading signal. The linear-Gaussian framework and risk-neutral competitive market maker are idealizations, and the "fix" involving singular trading rates near maturity is mathematically elegant but physically strange. The quadratic-cost remedy is the realistic one and suggests the practical lesson: frictionless models of order-flow prediction can be fundamentally ill-posed, so friction is not a nuisance but the stabilizer.</p>
+<h3>Bottom Line</h3>
+<p>Let a predator watch the insider's orders in continuous time and the textbook equilibrium self-destructs — unless friction holds it together.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Hyperbolic Geometry of Correlation</h2>
+  <p class="meta">Egor S. Galkin<br>
+    <span class="cat">q-fin.ST</span> &middot; 2026-12-12 &middot; <a href="http://arxiv.org/abs/2612.20289v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.20289v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>The mysterious "correlation" knob in a workhorse volatility model turns out to be, literally, a distance in a curved (hyperbolic) geometry — the same geometry that measures distances between covariance matrices.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Options traders live and die by the <em>volatility smile</em> — the fact that options at different strike prices imply different volatilities. The industry-standard tool for fitting that smile is the <strong>SABR model</strong>, which has a parameter called <em>correlation</em> ($\rho$) that tilts the smile. Traders calibrate $\rho$ daily but it has always been a somewhat opaque dial: you turn it until the curve fits, without a clean geometric picture of what it <em>is</em>. Separately, anyone managing a portfolio deals with correlation matrices, and there's a well-developed branch of math about measuring "distance" between such matrices on a curved surface (a manifold). The question: are these two notions of correlation secretly the same object?</p>
+<p><strong>The idea.</strong> The author shows that the correlation in SABR is <em>exactly</em> a <strong>hyperbolic distance</strong> — a way of measuring separation on a saddle-shaped, negatively curved surface, the same geometry Escher drew and relativity uses. In this picture a line of fixed option strike becomes a specific curve (an "equidistant curve" of a vertical geodesic — think of the shortest path on the curved surface and a track running parallel to it). The upshot is that the famous Hagan smile formula factors cleanly, and changing $\rho$ is just sliding along a rigid motion (an <em>isometry</em>) of the hyperbolic plane. The punchline: this identical "absolute correlation = hyperbolic distance" relationship <em>also</em> governs 2×2 covariance matrices. One geometry, two financial worlds.</p>
+<p><strong>What they found.</strong> Beyond the elegant unification, the paper puts the geometry to work on real data. It identifies SABR as the <em>unique</em> model in a whole family that has constant nonzero curvature — a strong structural distinction. Empirically, across 65,100 FX volatility smiles, the much-fought-over SABR exponent $\beta$ turns out to be <em>not identifiable</em> at tradable precision: the data can't tell different $\beta$ values apart unless you measure to sub-basis-point accuracy. The data actually prefer a volatility elasticity near zero over both SABR's usual settings and the popular 3/2 model, and the way skew changes with maturity looks more like a power law than the standard "mean-reversion" story.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The SABR model is the system</p>
+<p>$$dF_t = \alpha_t\,F_t^{\beta}\,dW_t^1, \qquad d\alpha_t = \nu\,\alpha_t\,dW_t^2, \qquad d\langle W^1,W^2\rangle_t = \rho\,dt,$$</p>
+<p>where $F_t$ is the forward price, $\alpha_t$ the stochastic volatility, $\beta$ the elasticity exponent, $\nu$ the vol-of-vol, $\rho$ the correlation, and $W^1,W^2$ correlated Brownian motions. The state $(F,\alpha)$ lives on the upper half-plane, which the author equips with a hyperbolic metric.</p>
+<p><strong>The key relation.</strong> The central identification is</p>
+<p>$$|\rho| \;=\; \tanh\!\big(d_{\mathbb{H}}(\cdot,\cdot)\big),$$</p>
+<p>relating the absolute correlation $|\rho|$ to the hyperbolic distance $d_{\mathbb{H}}$ on the relevant manifold (equivalently, $d_{\mathbb{H}} = \operatorname{artanh}|\rho|$). The same formula holds for the space of $2\times2$ symmetric positive-definite covariance matrices $\Sigma$ under its natural affine-invariant metric. For a power-law family of volatility diffusions $d\alpha_t = \nu\,\alpha_t^{p}\,dW_t^2$, the author computes the <strong>Gaussian curvature</strong> $K(p)$ of the induced geometry and shows $K$ is a nonzero constant <em>only</em> for the SABR case.</p>
+<p><strong>The method.</strong> The tools are Riemannian geometry (geodesics, isometries, curvature) applied to the state-space of the model, plus an exact decomposition of Hagan's asymptotic implied-volatility function into a geodesic/equidistant-curve structure. Calibration experiments compare <strong>geodesic averaging</strong> of covariance matrices against arithmetic averaging, and optimization via <strong>Levenberg–Marquardt</strong> versus <strong>natural gradient</strong> descent. A companion <strong>Lean formalization</strong> machine-verifies the core claims.</p>
+<p><strong>Results with numbers.</strong> Geodesic averaging of covariance matrices <em>understates</em> realized risk. Levenberg–Marquardt converges in fewer iterations than natural gradient. Across 65,100 FX smiles, $\beta$ is unidentified at tradable tolerances; the data favor volatility elasticity near zero over SABR and the flat 3/2 model, but only at sub-basis-point precision; and the maturity structure of skew resembles a power law more than mean reversion.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Volatility smile</strong> — the pattern where implied volatility varies with an option's strike price instead of being flat.</li>
+<li><strong>SABR model</strong> — a stochastic-volatility model (Stochastic Alpha Beta Rho) widely used to interpolate and extrapolate the smile.</li>
+<li><strong>Hyperbolic distance</strong> — distance on a constant-negative-curvature (saddle-shaped) surface, where parallel lines diverge.</li>
+<li><strong>Geodesic</strong> — the shortest path between two points on a curved surface, the curved analogue of a straight line.</li>
+<li><strong>Isometry</strong> — a transformation that preserves all distances; here, changing correlation is such a rigid motion.</li>
+<li><strong>Gaussian curvature</strong> — a number measuring how a surface bends; zero is flat, negative is saddle-shaped.</li>
+<li><strong>Levenberg–Marquardt</strong> — a standard optimization algorithm blending gradient descent and Gauss–Newton steps.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The geometric unification is beautiful and gives genuine intuition, but the headline empirical claim — that $\beta$ is unidentifiable — is well known folklore that the paper sharpens rather than overturns. The FX-smile results are suggestive, not a trading edge, and "constant curvature characterizes SABR" is a mathematical nicety whose practical consequence for hedging is unclear. A desk already fitting SABR gains understanding here, probably not a new P&amp;L source.</p>
+<h3>Bottom Line</h3>
+<p>SABR's correlation dial is a distance in hyperbolic space — and the same ruler measures the geometry of covariance matrices.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Quantum Estimation of Feynman-Kac Functionals</h2>
+  <p class="meta">Eyal Neuman<br>
+    <span class="cat">quant-ph</span> &middot; 2026-12-12 &middot; <a href="http://arxiv.org/abs/2612.20143v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.20143v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A quantum algorithm estimates a broad class of expectation values — and prices Asian options — with roughly the square-root of the work a classical computer needs, and the paper proves this speedup is the best possible.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A huge amount of quantitative finance boils down to computing an <em>average</em> over random outcomes: the fair price of an option is the expected (discounted) payoff over all the ways the market might move. Classically you estimate such averages by <strong>Monte Carlo</strong> — draw many random samples and average them. The iron law of Monte Carlo is painful: to cut your error in half you need <em>four times</em> as many samples. Formally, hitting error $\varepsilon$ costs about $1/\varepsilon^2$ samples. For a derivative desk repricing thousands of contracts, that quadratic cost is the bottleneck.</p>
+<p><strong>The idea.</strong> Quantum computers have a known superpower here: <em>amplitude estimation</em> can estimate a mean with error $\varepsilon$ using only about $1/\varepsilon$ operations — a genuine quadratic speedup, halving the error for merely double the work. The twist in this paper is that many finance quantities aren't plain averages; they're <strong>Feynman–Kac functionals</strong>, which are expectations with a <em>weight</em> attached to each path (think: discount factors, or survival probabilities that depend on the whole trajectory), and crucially the total weight — the <em>normalizing constant</em> — is itself unknown. Dividing one noisy estimate by another normally destroys the speedup. The author builds a quantum estimator that handles this self-normalizing structure cleanly, preserving the square-root advantage, and — unusually — <em>proves a matching lower bound</em>, meaning no quantum algorithm can do better.</p>
+<p><strong>What they found.</strong> For a concrete, financially important target — pricing arithmetic <strong>Asian options</strong> (whose payoff depends on the <em>average</em> price over the option's life) in the normal SABR model — the quantum method needs about $1/\varepsilon$ gates versus about $1/\varepsilon^2$ classical operations. And for an explicit family of simple Markov chains the author nails the exact optimal complexity: $\Theta(1/\varepsilon)$ quantum, $\Theta(1/\varepsilon^2)$ classical, with nothing hidden in the constants.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let $(X_k)_{k=0}^n$ be a finite-state Markov chain. A <strong>normalized Feynman–Kac functional</strong> has the form</p>
+<p>$$\Phi \;=\; \frac{\mathbb{E}\!\left[\, f(X_n)\,\prod_{k=0}^{n-1} g(X_k)\,\right]}{\mathbb{E}\!\left[\,\prod_{k=0}^{n-1} g(X_k)\,\right]},$$</p>
+<p>where $f$ is a terminal payoff function, $g\ge 0$ is a per-step weight (a "potential"), and the denominator $Z=\mathbb{E}[\prod_k g(X_k)]$ is the unknown <strong>normalizing constant</strong>. Classically, $\Phi$ is estimated by <strong>self-normalized importance sampling</strong>: average $f\cdot\prod g$ and divide by the average of $\prod g$.</p>
+<p><strong>The key result.</strong> The author constructs a quantum estimator $\widehat{\Phi}$ satisfying</p>
+<p>$$\big|\widehat{\Phi}-\Phi\big|\le \varepsilon \quad\text{using}\quad \widetilde{O}(\varepsilon^{-1})\ \text{quantum queries},$$</p>
+<p>versus the classical requirement of $O(\varepsilon^{-2})$ samples, where $\widetilde{O}$ hides logarithmic factors. For an explicit family of one-step chains the logs are removed and matching <strong>lower bounds</strong> are proved:</p>
+<p>$$\Theta(\varepsilon^{-1})\ \text{(quantum)}, \qquad \Theta(\varepsilon^{-2})\ \text{(randomized classical)},$$</p>
+<p>establishing optimality on both sides.</p>
+<p><strong>The method.</strong> The engine is <strong>quantum mean estimation</strong> (amplitude-estimation-based), which replaces the $1/\varepsilon^2$ sampling law with $1/\varepsilon$. The novelty is combining two mean estimates (numerator and denominator) without losing the speedup when $Z$ is unknown. For the Asian-option application the author composes quantum mean estimation with <strong>conditional Gaussian integration</strong> (integrating out the Gaussian part analytically) and <strong>multilevel Monte Carlo</strong> (a variance-reduction hierarchy of coarse-to-fine approximations). Lower bounds come from quantum query-complexity arguments (reductions to problems with known hardness).</p>
+<p><strong>Results with numbers.</strong> Pricing arithmetic Asian calls in the normal SABR model to error $\varepsilon$ uses $\widetilde{O}(\varepsilon^{-1})$ gates quantumly versus $\widetilde{O}(\varepsilon^{-2})$ operations for the corresponding classical multilevel algorithm. On the one-step family, the constants are pinned down exactly: $\Theta(\varepsilon^{-1})$ vs $\Theta(\varepsilon^{-2})$.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Feynman–Kac functional</strong> — an expected value over random paths with a multiplicative weight along each path, linking stochastic processes to PDE solutions.</li>
+<li><strong>Normalizing constant</strong> — the total weight you must divide by so the weighted average is a proper mean; here it is unknown and must be estimated too.</li>
+<li><strong>Amplitude / quantum mean estimation</strong> — a quantum routine estimating an expectation with error $\varepsilon$ in $\sim 1/\varepsilon$ steps, beating classical $\sim 1/\varepsilon^2$.</li>
+<li><strong>Self-normalized importance sampling</strong> — the classical trick of estimating numerator and denominator by sampling and dividing.</li>
+<li><strong>Asian option</strong> — an option whose payoff depends on the average underlying price over a period, not just the final price.</li>
+<li><strong>Multilevel Monte Carlo</strong> — a variance-reduction method that combines cheap coarse simulations with a few expensive fine ones.</li>
+<li><strong>Query complexity</strong> — how many calls to an input oracle an algorithm needs, the standard yardstick for proving quantum speedups and their limits.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The speedup is asymptotic and theoretical: it assumes fault-tolerant quantum hardware that does not yet exist at the scale needed, and the $\widetilde{O}$ hides logarithmic and constant overheads that matter in practice. The results are rigorous and the lower bounds genuinely valuable — they tell you the ceiling — but no desk is pricing Asian options on a quantum computer in 2026. This is a precise map of where quantum advantage lives for a real finance problem, not a product.</p>
+<h3>Bottom Line</h3>
+<p>For self-normalized expectations and Asian-option pricing, quantum computing delivers a provably optimal square-root speedup — once the hardware arrives.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Optimal consumption and trading with CRRA utility and proportional costs on two stocks</h2>
+  <p class="meta">Junkee Jeon, Takwon Kim, Jehan Oh<br>
+    <span class="cat">math.OC</span> &middot; 2026-12-14 &middot; <a href="http://arxiv.org/abs/2612.21309v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.21309v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>With two correlated stocks and realistic trading costs, the "do-nothing zone" where it's optimal to leave your portfolio alone becomes a precisely shaped four-sided region, and the paper proves exactly when its corners are smooth and when they are sharp.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Suppose you're investing for the long haul across two stocks and want to consume some wealth along the way. Every trade costs a fraction of its size — a bid-ask spread. In a frictionless world you'd constantly rebalance to the perfect mix, but with costs, constant rebalancing bleeds you dry. So the optimal strategy defines a <strong>no-trade region</strong> — a comfort zone of portfolio weights where you sit tight — and trades only when holdings drift to the boundary, nudging them back just enough. The real-world question: with <em>two</em> correlated stocks, what does that comfort zone look like, and can we trust that a clean, unique optimal strategy even exists?</p>
+<p><strong>The idea.</strong> The authors treat this as a problem in <strong>stochastic control</strong>. The value of being in any portfolio state obeys a master equation (the Bellman equation), which here becomes a <strong>variational inequality</strong> — a kind of equation that switches between "keep still" and "trade now" depending on where you are. With two stocks and both buy/sell directions, there are <em>four</em> ways you might want to trade, so the comfort zone is a four-sided region in a plane, bounded by four trading thresholds. The hard part is proving this region is genuinely well-behaved: that an optimal plan exists, is unique, and that the thresholds don't do anything pathological. The authors do this <em>without assuming the value function is smooth</em> in advance — they earn the smoothness as a result. The elegant device is a <strong>shadow price</strong>: they show there's a fictitious frictionless market whose prices sit inside the bid-ask spread and reproduce your optimal behavior, which converts a messy problem into a cleaner one.</p>
+<p><strong>What they found.</strong> Under a sharp, explicit condition on the discount rate, a unique optimal consumption-and-trading plan exists. Away from degenerate cases the no-trade region's edges are smooth (globally Lipschitz) and the value function has the best regularity you could hope for. The real subtlety is at the <strong>corners</strong>, where two trading decisions become active at once: there the authors zoom in with a "cubic rescaling" and show the corner is smooth only if two specific coefficients are positive — and they verify this holds for a whole explicit family of markets using an exact integer-arithmetic check. Numerically, they show how widening the spread on <em>one</em> stock changes the trading decisions for <em>both</em>.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Over an infinite horizon, wealth is split between two correlated stocks carrying proportional transaction costs. The investor maximizes expected discounted <strong>CRRA utility</strong> of consumption. Each stock $i$ has a bid price and an ask price; trading is modeled by increasing/decreasing processes with costs. The value function $V$ of the normalized position solves a Hamilton–Jacobi–Bellman <strong>variational inequality</strong> with four gradient constraints — one per trading direction:</p>
+<p>$$\min\Big\{ \,-\mathcal{L}V - U'\text{-terms},\ \ \partial_{1}V - a_1,\ \ b_1 - \partial_1 V,\ \ \partial_2 V - a_2,\ \ b_2 - \partial_2 V \,\Big\} = 0,$$</p>
+<p>where $\mathcal{L}$ is the diffusion generator, $\partial_i V$ the marginal value of stock $i$, and $[b_i,a_i]$ the bid-ask interval for stock $i$. The problem is reduced to a <strong>free boundary problem</strong> in the plane for a convex function whose gradient is confined to the rectangle $[b_1,a_1]\times[b_2,a_2]$, with the four trading thresholds as free boundaries.</p>
+<p><strong>The key ideas.</strong> Well-posedness holds under a <strong>sharp discount condition</strong> (the discount rate must exceed an explicit threshold so the infinite-horizon value is finite). A <strong>shadow price</strong> market — frictionless prices $\tilde{S}_i\in[b_i,a_i]$ — supports the optimal plan. When normalized positions stay away from zero, the reduced PDE is <strong>uniformly elliptic</strong>, giving globally Lipschitz thresholds and <em>locally Lipschitz second derivatives</em> of $V$ (the optimal regularity). Arcs of the free boundary with a single active constraint are <strong>analytic</strong>. At a <strong>vertex</strong> of the no-trade region (two constraints active), the cubic rescaling</p>
+<p>$$V(x_0 + \epsilon\,\xi) \;=\; V(x_0) + \dots + \epsilon^3\big(c_1\,p_1(\xi_1) + c_2\,p_2(\xi_2)\big) + o(\epsilon^3)$$</p>
+<p>converges to a sum of two one-dimensional cubics $p_1,p_2$; the thresholds have <strong>Hölder-continuous derivatives</strong> precisely when both cubic coefficients $c_1,c_2>0$.</p>
+<p><strong>The method and results.</strong> Viscosity-solution and free-boundary PDE techniques establish existence, uniqueness and regularity without presupposing differentiability. The positivity of the cubic coefficients is certified for an explicit family of markets via a <strong>Brownian stopping test</strong> plus a <strong>polynomial check in exact integer arithmetic</strong>, so the result is rigorous, not merely numerical. The payoffs: existence and uniqueness under the sharp discount condition, optimal $C^{2,1}_{loc}$ regularity, analytic single-constraint boundary arcs, Hölder-$C^1$ thresholds at vertices under the verified positivity, and numerics showing a one-sided spread change shifts both stocks' trading decisions and welfare.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Proportional transaction cost</strong> — a fee charged in proportion to the size of each trade, i.e. a bid-ask spread.</li>
+<li><strong>No-trade region</strong> — the set of portfolio states where it is optimal to not trade at all.</li>
+<li><strong>Variational inequality</strong> — an equation that holds with slack, switching between "equality" and "inequality" regimes; the natural form of control with constraints.</li>
+<li><strong>Free boundary</strong> — an unknown curve, solved for as part of the problem, separating "act" from "wait" regions.</li>
+<li><strong>Shadow price</strong> — a fictitious frictionless price inside the bid-ask spread that reproduces the optimal strategy.</li>
+<li><strong>CRRA utility</strong> — "constant relative risk aversion" preferences, $U(c)=c^{1-\gamma}/(1-\gamma)$, standard for modeling consumption choice.</li>
+<li><strong>Uniformly elliptic</strong> — a PDE whose second-order (diffusion) part is non-degenerate everywhere, guaranteeing good smoothness.</li>
+<li><strong>Hölder continuity</strong> — a quantitative continuity stronger than plain continuity but possibly weaker than differentiability.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is deep stochastic-analysis — its contribution is rigor (existence, uniqueness, and exactly how smooth the trading boundaries are), not a plug-and-play strategy. Two stocks with constant parameters and proportional-only costs is still a stylized world; real desks face many assets, time-varying spreads, market impact and fixed costs, none of which are here. But the structural insight — that one stock's spread reshapes <em>both</em> stocks' trade triggers, and that corners of the no-trade region can be genuinely non-smooth — is a real lesson for anyone building multi-asset rebalancing rules.</p>
+<h3>Bottom Line</h3>
+<p>With two stocks and real spreads, the optimal "leave it alone" zone is a four-cornered region whose corners can be razor-sharp — and now we know exactly when.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
