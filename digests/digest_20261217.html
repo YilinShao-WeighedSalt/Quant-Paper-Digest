@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 17, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 17, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Sharp upper bounds for Bermudan puts from European option smiles</h2>
+  <p class="meta">Sven Karbach<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-16 &middot; <a href="http://arxiv.org/abs/2612.26498v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.26498v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Even without knowing how a stock will wiggle between now and expiry, the option prices quoted today pin down the single highest price an early-exercise put could possibly be worth.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Imagine an insurance contract on a stock that you are allowed to cash in early — but only on a handful of fixed dates (say the first of each of the next three months). That is a <em>Bermudan put</em>: it pays you the shortfall if the stock falls below an agreed level USD K, and you get to choose, each date, whether to claim now or wait for a possibly better payout later. To put a price tag on it, banks normally build a mathematical model of how the stock bounces around between those dates. The trouble is that two perfectly reasonable models, both agreeing with every option price you can see in the market, can still disagree on what the Bermudan is worth. So which number do you trust? This paper refuses to pick a model at all and instead asks: across <em>every</em> model the market data permits, what is the largest the price could possibly be? That ceiling is a safety number — a bank that charges it can never be caught out by a model it failed to imagine.</p>
+<p><strong>The idea.</strong> The only things we truly observe are the prices of ordinary European options (exercisable only on the final date) expiring on each of the exercise dates. Those prices secretly encode the market's belief about where the stock might land on each date — a probability distribution per date, called the <em>smile</em>. The author's trick is to stop thinking about the stock's path and think only about the <em>exercise decision</em>: on each date, what fraction of the possible futures do we cash in? Once you fix those fractions, there is an obviously greedy best move — cash in exactly the paths where the stock has fallen the most, since those give the juiciest put payout. He proves this greedy rule, stitched across all the dates, squeezes the remaining uncertainty as tightly as it can be squeezed, and that the whole hunt for the worst-case model collapses into maximizing a simple, nicely-curved (concave) function of just a few numbers — the cumulative chances of having exercised by each date.</p>
+<p><strong>What they found.</strong> The maximum price can be reached exactly, and — the elegant part — you only need the forward price plus a <em>finite, bounded</em> number of European call prices to compute it, where the bound depends only on how many exercise dates there are. He also builds a concrete hedging recipe costing exactly that ceiling price, so the bound is not just abstract: a trader can actually realize it.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Fix exercise dates $t_1 < \dots < t_n$. The European smiles pin down, for each date $t_k$, a probability law (marginal) $\mu_k$ for the stock price $S_{t_k}$. We consider all martingale models $(S_{t_k})_{k=1}^n$ with $S_{t_k}\sim\mu_k$ and $\mathbb{E}[S_{t_{k+1}}\mid \mathcal F_{t_k}]=S_{t_k}$ (no-arbitrage), together with all stopping rules $\tau$ taking values in $\{t_1,\dots,t_n\}$. The upper price is
+$$\bar P \;=\; \sup_{(S),\,\tau}\ \mathbb{E}\big[(K-S_\tau)^+\big],$$
+where $(K-S_\tau)^+=\max(K-S_\tau,0)$ is the put payoff, $K$ the strike, and the supremum runs over every admissible model and exercise policy.</p>
+<p><strong>The key construction.</strong> Let $p_k\in[0,1]$ be the cumulative probability of having exercised on or before date $t_k$, so $0\le p_1\le\dots\le p_{n-1}\le 1$. Karbach shows $\bar P$ equals the maximum of a <em>concave</em> function $\Phi(p_1,\dots,p_{n-1})$ of these $n-1$ numbers. Given the $p_k$, the optimal rule exercises the surviving paths carrying the <em>lowest</em> prices, and the law of the stock on the not-yet-exercised paths is obtained by taking the <strong>shadow</strong> of the already-exercised mass in the next marginal $\mu_{k+1}$. The resulting stock law is minimal in the <strong>increasing convex order</strong> $\preceq_{\mathrm{icx}}$ simultaneously at every date: for every increasing convex test function $g$,
+$$\mathbb{E}[g(S_{t_k}^{\star})]\ \le\ \mathbb{E}[g(S_{t_k})]\quad\text{for all admissible models with the same }p_k .$$
+Since the put payoff is a decreasing convex function, pushing the law down in this order is exactly what maximizes its expectation.</p>
+<p><strong>The method.</strong> This is <strong>martingale optimal transport</strong>: the marginals are fixed and the martingale constraint links the dates, so the problem is a linear program over couplings, here solved semi-analytically through shadow couplings and a finite-dimensional concave maximization over the $p_k$. Duality supplies a matching <strong>semi-static superhedge</strong> — a static basket of European calls bought today plus dynamic stock trading that switches on only <em>after</em> exercise — whose cost equals $\bar P$, certifying the bound from above.</p>
+<p><strong>Results with numbers.</strong> The headline is structural rather than a single percentage: for integrable marginals the forward and <em>finitely many</em> European calls recover $\bar P$ exactly, and the number of distinct strikes required is bounded purely in terms of the number of exercise dates $n$ — it does not blow up with the fineness of the price grid.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Martingale</strong> — a model of a fair game where today's price is the best forecast of tomorrow's, required by absence of arbitrage.</li>
+<li><strong>Marginal distribution</strong> — the probability spread of the stock price on one fixed date, read off from that date's option smile.</li>
+<li><strong>Increasing convex order</strong> — a way of saying one random payoff is "more spread out toward the upside" than another, consistently for all increasing convex tests.</li>
+<li><strong>Shadow (coupling)</strong> — the measure-theoretic recipe that moves a chunk of probability into the next date's law while disturbing it as little as possible in convex order.</li>
+<li><strong>Semi-static hedge</strong> — a hedge that buys a fixed bundle of options once and trades the stock only occasionally, not continuously.</li>
+<li><strong>Bermudan option</strong> — an option exercisable early, but only on a prescribed finite set of dates.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a worst-case ceiling, not a trading price: real desks want a specific calibrated model, and the bound can be far above a plausible mid-market value, so it serves as a risk-limit sanity check more than a quote. It also assumes the smiles are perfectly observable and arbitrage-free at each date, which ragged real quotes only approximate, and it ignores transaction costs in the superhedge. Still, having a provably sharp, finitely-computable bound is genuinely useful for model risk.</p>
+<h3>Bottom Line</h3>
+<p>Fix what the market shows you and optimize over everything it doesn't — and the hardest-to-price early-exercise put suddenly has a clean, computable ceiling.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Oligopolistic Kyle Models: Discrete-Time Limits and Continuous-Time Admissibility</h2>
+  <p class="meta">Seongjin Kim, Jin Hyuk Choi, Byung Hwa Lim<br>
+    <span class="cat">q-fin.TR</span> &middot; 2026-12-16 &middot; <a href="http://arxiv.org/abs/2612.25661v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.25661v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>When a handful of market makers quote prices with real bargaining power rather than pure competition, an insider's secret information is worth less — and the profit quietly migrates into the market makers' pockets.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Picture someone who knows, before anyone else, that a company's earnings will be great. They want to buy the stock before the news breaks, but if they buy too eagerly the price jumps and gives the game away. On the other side sit <em>market makers</em> — the dealers who stand ready to buy and sell — trying to guess from the flow of orders whether a given trade is from this informed insider or from random "noise" traders shuffling cash around. The classic 1985 Kyle model answers how prices form in this cat-and-mouse game, but it assumes the market makers are so fiercely competitive they earn exactly zero. In reality only a few big dealers make markets in any instrument, and they have pricing power. This paper redoes the whole analysis for that oligopoly case.</p>
+<p><strong>The idea.</strong> Think of the insider as someone trying to sip a milkshake without making noise, while a small cartel of waiters watches the straw. With one perfectly competitive waiter, the insider can bleed information out gradually and keep almost all the surplus. With a few waiters who collude imperfectly — each wanting a cut — the "price of trading" they quote is marked up. The authors work out the exact equilibrium of this game, first in a world chopped into discrete trading rounds, then in the smooth continuous-time limit. A subtle snag appears in continuous time: the price process becomes mathematically ill-defined, so instead of tracking the price directly they track the market makers' evolving <em>belief</em> about the true value, which stays well-behaved.</p>
+<p><strong>What they found.</strong> Imperfect competition creates two realistic effects absent from the textbook model: a <em>temporary</em> price impact (prices overshoot on a trade, then partly snap back) and <em>negative autocorrelation</em> in order flow (a buy tends to be followed by a sell). Crucially, the mathematical restriction one usually imposes on the insider's strategy turns out to correspond exactly to whether the insider can observe the noise trades — giving a clean informational meaning to an otherwise technical assumption. And the economic punchline: under imperfect competition, profits shift from the informed trader toward the market makers.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> A fundamental value $v\sim\mathcal N(0,\Sigma_0)$ is known to the informed trader. Over periods $i=1,\dots,N$ (length $\Delta t=T/N$), noise traders submit order $u_i\sim\mathcal N(0,\sigma_u^2\Delta t)$ and the insider submits $x_i$. Aggregate order flow is $y_i=x_i+u_i$. Each of $M$ market makers quotes a price; under imperfect (oligopolistic) competition the cleared price is
+$$p_i \;=\; p_{i-1} + \lambda_i\, y_i,$$
+where $p_i$ is the post-trade price, $\lambda_i>0$ is Kyle's <strong>price-impact (illiquidity) coefficient</strong>, and $y_i$ the net order flow. The insider maximizes expected profit
+$$\max_{(x_i)}\ \mathbb{E}\Big[\sum_{i=1}^N (v-p_i)\,x_i \,\Big|\, v\Big],$$
+with $(v-p_i)$ the per-share edge and $x_i$ the shares traded.</p>
+<p><strong>The key equations.</strong> A <em>linear equilibrium</em> posits an insider rule $x_i=\beta_i\,(v-p_{i-1})\,\Delta t$ and a market-maker belief update of Kalman-filter form,
+$$\lambda_i=\frac{\beta_i\,\Sigma_{i-1}}{\sigma_u^2 + \beta_i^2\Sigma_{i-1}\Delta t},\qquad \Sigma_i=\Sigma_{i-1}\big(1-\lambda_i\beta_i\Delta t\big),$$
+where $\beta_i$ is the insider's <strong>trading intensity</strong>, $\Sigma_i=\mathrm{Var}(v\mid y_{1:i})$ the market makers' residual uncertainty, and $\sigma_u^2$ the noise variance rate. Under $M<\infty$ competitors a market-power markup multiplies $\lambda_i$, breaking the zero-profit condition. In continuous time the authors replace the ill-posed $p_t$ with a <strong>belief process</strong> and obtain two equilibria: a <em>finite-variation</em> one (insider trades at bounded rate) and an <em>unrestricted</em> one carrying an extra martingale component $dM_t$.</p>
+<p><strong>The method.</strong> Existence and uniqueness of the linear equilibrium come from solving the coupled recursions above as a fixed point (dynamic-programming / backward induction on the insider's value function), with explicit <strong>convergence rates</strong> as $N\to\infty$ pinning the continuous-time limit. The finite-variation-versus-martingale dichotomy is resolved by showing each arises as the precise limit of the discrete game depending on whether noise is observable.</p>
+<p><strong>Results with numbers.</strong> The results are closed-form and asymptotic rather than a single statistic: explicit algebraic convergence rates in the number of periods $N$, a proven unique linear equilibrium in both information regimes, and the qualitative shifts — temporary impact, negative order-flow autocorrelation, and a redistribution of expected profit from informed trader to market makers — all emerging directly from the market-power parameter.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Kyle model</strong> — the canonical model of how a strategic insider's trades leak into prices through a dealer who can't tell informed from noise flow.</li>
+<li><strong>Market maker</strong> — a dealer who continuously quotes buy and sell prices and absorbs incoming order flow.</li>
+<li><strong>Price impact ($\lambda$)</strong> — how much the price moves per unit of net order flow; the market's illiquidity.</li>
+<li><strong>Linear equilibrium</strong> — a self-consistent solution where the insider trades proportionally to their edge and prices respond linearly to flow.</li>
+<li><strong>Finite-variation strategy</strong> — a trading path smooth enough to have bounded total movement, excluding wild Brownian-type jitter.</li>
+<li><strong>Martingale component</strong> — an unpredictable, fair-game part of a process, here an extra source of randomness in the unrestricted equilibrium.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The Gaussian-linear scaffolding that makes everything solvable is also its limit: real order flow is fat-tailed, strategic, and bursty, not normally distributed, and genuine dealers hold inventory and hedge in ways the model abstracts away. The "number of competitors" is a stylized stand-in for messy real competition. But as a clean theory of how imperfect competition redistributes informational rents, it sharpens exactly the right intuition for microstructure researchers.</p>
+<h3>Bottom Line</h3>
+<p>Give the dealers market power and the insider's secret quietly loses its value — the edge doesn't vanish, it changes hands.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Field theory and intrinsic metric of the implied volatility surface</h2>
+  <p class="meta">Victor Le Coz, Pavel Ioselevich, Jean-Philippe Bouchaud<br>
+    <span class="cat">q-fin.ST</span> &middot; 2026-12-15 &middot; <a href="http://arxiv.org/abs/2612.25552v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.25552v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>The entire tangle of how an option's implied volatilities move together can be reproduced by treating the volatility surface as a stretched elastic membrane described by just five numbers.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> For a single stock there isn't one option but a whole grid of them — different strike prices, different expiry dates — and each has its own <em>implied volatility</em>, the market's guess at how jumpy the stock will be. Stack those into a surface. Every day the whole surface shifts, and the shifts are correlated: a wobble in one-month options near today's price tends to come with a wobble in three-month options too. Risk managers desperately need the structure of these co-movements, because it tells them which option positions are genuinely risky and which cancel out. The honest object describing it is enormous — a four-index tensor giving the correlation between every pair of (strike, maturity) points. The usual fix, factor models, boils it down to a few "risk factors," but that leaves certain option combinations looking perfectly riskless, which is dangerous nonsense.</p>
+<p><strong>The idea.</strong> Borrowing from physics, the authors stop listing correlations and instead write down a <em>field</em>: imagine the daily change of the volatility surface as the shape of a thin rubber sheet pinned over the (maturity, strike) grid and kicked randomly all over by tiny independent hammer taps. The sheet resists being bent — it has <em>stiffness</em> — more along the maturity direction than the strike direction, perhaps, and its natural axes might be tilted. Once you specify how stiff it is and how its coordinates are stretched and tilted, <em>all</em> the correlations follow automatically, the way the vibration pattern of a drum follows from its shape and tension. No combination of options comes out riskless, fixing the factor-model flaw.</p>
+<p><strong>What they found.</strong> Astonishingly, five numbers do the job. Calibrated on fourteen heavily-traded underlyings from 2012 to 2026, the model reproduces all 11,628 distinct pairwise correlations of a 153-point surface to about 1.3% — roughly the noise floor of the data itself. Natural gas, with its seasonal quirks, is the one holdout at 3.6%. The same five numbers also reproduce, with no extra tuning, three well-known "stylized facts" of vol surfaces, and the parameters are remarkably stable over time and nearly universal across different assets.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let $\phi(\tau,k)$ denote the daily increment of the implied-volatility surface at maturity $\tau$ and volatility-normalized log-moneyness $k=\ln(K/F)/(\sigma\sqrt\tau)$, with $K$ the strike and $F$ the forward. Model $\phi$ as a zero-mean <strong>Gaussian random field</strong> driven by spatial white noise $\eta$, defined by a quadratic "energy" (action)
+$$\mathcal S[\phi]=\tfrac12\int \phi\,(\mathcal O\,\phi)\,d\tau\,dk,$$
+where $\mathcal O$ is a local second-order differential operator encoding stiffness. The correlation between two points is then the <strong>propagator</strong> (Green's function) of this operator,
+$$C\big((\tau,k),(\tau',k')\big)=\big(\mathcal O^{-1}\big)\big((\tau,k),(\tau',k')\big),$$
+i.e. the inverse of $\mathcal O$ evaluated between the two grid nodes.</p>
+<p><strong>The key equation.</strong> The operator carries five parameters:
+$$\mathcal O = \kappa_\tau\,\partial_\tau^2 + \kappa_k\,\partial_k^2 + 2\,\gamma\,\partial_\tau\partial_k + (\text{time-distortion scale } s,\ \text{strike deformation } a),$$
+where $\kappa_\tau,\kappa_k$ are the <strong>stiffnesses</strong> penalizing deformation along maturity and strike, $\gamma$ fixes the <strong>angle</strong> between the maturity and strike axes, $s$ sets a time-distortion scale, and $a$ deforms the strike coordinate. Unlike an interest-rate forward curve, whose short end is pinned to the spot rate, this field carries <strong>no boundary condition at the short-maturity end</strong>.</p>
+<p><strong>The method.</strong> This is textbook <strong>Gaussian field theory</strong> / <strong>statistical mechanics</strong>: specify the quadratic action, and every correlation is the inverse (propagator) of its kernel operator; the five parameters are fit by matching the model propagator to the empirical correlation matrix. Because $\mathcal O$ is local, the full rank-four correlation tensor is generated from these five numbers with no per-pair freedom.</p>
+<p><strong>Results with numbers.</strong> Across fourteen underlyings over 2012–2026, the model reproduces the <strong>11,628</strong> distinct pairwise correlations of a <strong>153-node</strong> surface with a typical error of <strong>1.3%</strong>, near the data's sampling noise; natural gas is the outlier at <strong>3.6%</strong>, lifting the fourteen-asset mean to <strong>1.5%</strong>. With no further adjustment it recovers three stylized facts — membrane-like principal modes, power-law decay of eigenvalues with rank, and power-law curvature of the diagonal ridge in maturity and strike. Parameters are stable to <strong>17–25%</strong> across three-year windows and nearly universal, varying across assets by factors of only <strong>1.8</strong> (maturity) and <strong>1.5</strong> (strike).</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Implied volatility surface</strong> — the grid of volatilities the market attributes to options across strikes and maturities.</li>
+<li><strong>Correlation tensor (rank four)</strong> — the object giving the co-movement between every pair of surface points, two coordinates per point.</li>
+<li><strong>Gaussian random field</strong> — a random "landscape" where every linear readout is normally distributed, specified by its mean and covariance.</li>
+<li><strong>Action / stiffness</strong> — the quadratic energy penalizing how sharply the field bends; higher stiffness means smoother, more correlated moves.</li>
+<li><strong>Propagator (Green's function)</strong> — the inverse of the field's operator, which literally equals the correlation between two points.</li>
+<li><strong>Log-moneyness</strong> — a rescaled strike coordinate measuring how far an option is in- or out-of-the-money.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>It is a model of <em>daily increments' correlations</em>, not of the level or the fat-tailed, jumpy distribution of returns, so it won't by itself price anything or capture crash dynamics. Natural gas already breaks the universality the paper leans on, hinting that strongly seasonal or supply-driven assets need extra structure. But as a compact, physically-motivated covariance model it is a striking improvement over factor models for risk aggregation.</p>
+<h3>Bottom Line</h3>
+<p>Treat the volatility surface as an elastic sheet and five stiffness numbers explain almost everything about how it trembles.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> An Analytical Smile-Based Approximation to Volatility Swaps under Local Volatility</h2>
+  <p class="meta">Frido Rolloos<br>
+    <span class="cat">q-fin.PR</span> &middot; 2026-12-14 &middot; <a href="http://arxiv.org/abs/2612.21867v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.21867v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>The fair price of a contract on a stock's future volatility can be read off almost exactly from just three features of today's option smile — its level, its tilt, and its curve.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Some investors want to bet directly on how <em>turbulent</em> a stock will be, not on its direction. A <em>volatility swap</em> does exactly that: at expiry it pays the realized volatility (how much the stock actually bounced around) minus a strike agreed today, times a dollar amount. The whole game is setting that strike fairly. The honest answer depends on the full dynamics of volatility, which nobody observes and which requires picking and calibrating a complicated model. Traders would love a shortcut: a formula that spits out the fair strike from quantities they can read straight off the screen.</p>
+<p><strong>The idea.</strong> There's a known clever approximation — the "zero-vanna" trick. Among all the options on the stock, pick the one whose price is, in a technical sense, least sensitive to the very volatility-of-volatility that makes the problem hard; its implied volatility is a good first guess at the fair swap strike. This note sharpens that guess. The author shows that, for short-dated swaps, the small gap between the zero-vanna guess and the true fair strike can be written down explicitly — and remarkably, it depends only on three numbers describing the smile right at the money: how high it sits (level), how steeply it slopes (skew), and how much it bends (curvature). You never need to know the underlying volatility function at all. Add this little correction and the leftover error nearly vanishes.</p>
+<p><strong>What they found.</strong> In Monte Carlo tests with realistic equity-like skews at one- and three-month maturities, bolting the correction onto the zero-vanna value removes most of the approximation error. As a bonus, the author proves that the local-volatility strike is an upper bound for the fair strike in the richer local-<em>stochastic</em>-volatility models that match the same vanilla option prices — a clean ordering result that tells you which way the simpler model errs.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Under a local volatility model the stock solves
+$$dS_t = \sigma(S_t,t)\,S_t\,dW_t,$$
+with $S_t$ the price, $\sigma(\cdot)$ the (unknown) local volatility function, and $W_t$ a Brownian motion. Realized variance over $[0,T]$ is $V=\frac1T\int_0^T \sigma(S_t,t)^2\,dt$, and the fair <strong>volatility-swap strike</strong> is $K_{\mathrm{vol}}=\mathbb{E}\big[\sqrt{V}\big]$ — the expectation of the square root makes it genuinely harder than a variance swap.</p>
+<p><strong>The key result.</strong> Let $I(k)$ be the implied-volatility smile as a function of log-moneyness $k$, with at-the-money level $I_0=I(0)$, slope $I_0'$, and curvature $I_0''$. Let $\sigma_{\mathrm{zv}}$ be the <strong>zero-vanna implied volatility</strong> (the implied vol at the strike where the option's vanna vanishes). The paper shows that to first order in maturity $T$,
+$$K_{\mathrm{vol}} \;=\; \sigma_{\mathrm{zv}} \;-\; C\big(I_0,\,I_0',\,I_0''\big)\,T \;+\; o(T),$$
+where the correction $C$ is an explicit algebraic expression in the at-the-money level, slope and curvature <strong>only</strong>, with no reference to the local volatility function $\sigma(\cdot)$. Every symbol: $K_{\mathrm{vol}}$ the fair strike, $\sigma_{\mathrm{zv}}$ the zero-vanna implied vol, $I_0,I_0',I_0''$ the smile's ATM level/slope/curvature, $T$ time to maturity.</p>
+<p><strong>The method.</strong> A short-maturity (small-$T$) asymptotic expansion of $\mathbb{E}[\sqrt V]$, combined with the Rolloos–Arslan zero-vanna representation, isolates the leading correction term; the ordering result uses a convexity/Jensen argument comparing local-volatility and local-stochastic-volatility dynamics calibrated to the same vanilla prices. Accuracy is checked by <strong>Monte Carlo</strong> simulation.</p>
+<p><strong>Results with numbers.</strong> Using quadratic local-volatility smiles tuned to a realistic equity skew, at maturities of <strong>one and three months</strong>, adding the correction to the zero-vanna implied vol removes most of the residual approximation error relative to the Monte-Carlo-computed fair strike. The paper further establishes, to first order in $T$, that the local-volatility strike is an <strong>upper bound</strong> for the volatility-swap strike in any local-stochastic-volatility model reproducing the same vanilla option prices.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Volatility swap</strong> — a contract paying realized volatility minus a fixed strike, a direct bet on turbulence.</li>
+<li><strong>Local volatility model</strong> — a model where instantaneous volatility is a deterministic function of the current price and time.</li>
+<li><strong>Realized variance/volatility</strong> — the actual measured amount a stock moved, averaged over the life of the contract.</li>
+<li><strong>Implied volatility smile</strong> — the curve of option-implied volatilities plotted against strike, usually U-shaped.</li>
+<li><strong>Vanna</strong> — the sensitivity of an option's delta to volatility (equivalently of its vega to spot); "zero-vanna" picks the strike where this cancels.</li>
+<li><strong>Log-moneyness</strong> — a rescaled strike coordinate, zero at the money and signed by in/out-of-the-money.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is explicitly a <em>short-maturity, first-order</em> result, so its accuracy degrades for longer-dated swaps where the square-root and vol-of-vol effects bite harder, and the tests use stylized quadratic smiles rather than messy real quotes. It also lives inside local volatility, which notoriously mis-describes how real smiles move. Within those bounds it is exactly the kind of fast, interpretable formula a volatility desk can actually use for a quick, model-light strike.</p>
+<h3>Bottom Line</h3>
+<p>For a short-dated volatility swap, three numbers off today's smile — level, slope, curve — get you almost all the way to the fair price.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Factor-splitting tensor trains for high-accuracy pricing of worst-of autocallables</h2>
+  <p class="meta">Xiaotian Xu, Zihao Tang, Yewei Yuan, Junpeng Hu<br>
+    <span class="cat">q-fin.CP</span> &middot; 2026-12-12 &middot; <a href="http://arxiv.org/abs/2612.20293v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.20293v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>By storing a multi-asset option's value as a compressed "tensor train," you can price exotic worst-of autocallables on one laptop core faster and more accurately than a Monte-Carlo engine running on a GPU.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Banks sell structured notes called <em>worst-of autocallables</em>: a product tied to several stocks at once that pays fat coupons and automatically redeems early if conditions are met, but whose payoff keys off the <em>worst</em>-performing of the basket. Pricing one means solving for an option value that lives in as many dimensions as there are stocks. With five underlyings, a naive grid with 100 points per axis already has ten billion cells — the infamous <em>curse of dimensionality</em>. The industry workaround is Monte Carlo, simulating millions of random price paths, but Monte Carlo converges painfully slowly: to halve the error you must quadruple the work, so squeezing out high accuracy is brutally expensive even on fast GPUs.</p>
+<p><strong>The idea.</strong> The authors represent the high-dimensional value function as a <em>tensor train</em> — picture a sprawling multidimensional array factored into a chain of small, linked building blocks, like expressing a giant multiplication table as a short product of skinny matrices. If the value function is "nice" (low-rank), this compression is almost lossless yet astronomically smaller. They then evolve this compressed object backwards in time. The clever engineering is keeping the chain short at every step: they split the pricing operator into simple one-dimensional pieces plus one shared "common-factor" piece, and rewrite that shared piece — using a classic physics identity — as an average over a Gaussian, which a three-point quadrature rule turns into a sum of just three separable pieces. The early-redemption (knock-out) condition, applied on each observation date, acts as a simple one-dimensional mask that doesn't inflate the chain. So the whole computation stays lean from start to finish.</p>
+<p><strong>What they found.</strong> On the coupon leg of worst-of autocallables with two to five underlyings, their method (FS-TT) on a <em>single CPU core</em> converges several times faster than an optimized <em>GPU</em> Monte Carlo, and at high-accuracy targets it is tens of times faster overall — up to 24 times faster than even a multilevel GPU Monte Carlo at one-in-ten-thousand accuracy, and up to 58 times once both methods use convergence acceleration.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Under a one-factor local-volatility model the option value $u(\mathbf x,t)$ on $d$ assets $\mathbf x=(x_1,\dots,x_d)$ solves a backward Kolmogorov PDE $\partial_t u + \mathcal L u = 0$ with terminal/knock-out conditions, where $\mathcal L$ is the spatially-discretized generator. The value is stored in <strong>tensor-train (TT) format</strong>
+$$u(i_1,\dots,i_d)\approx \sum_{\alpha_0,\dots,\alpha_d} G_1[\alpha_0,i_1,\alpha_1]\,G_2[\alpha_1,i_2,\alpha_2]\cdots G_d[\alpha_{d-1},i_d,\alpha_d],$$
+where each $i_k$ indexes the grid for asset $k$, the $G_k$ are the small 3-index <strong>TT cores</strong>, and the $\alpha_k$ are the bond (rank) indices whose sizes control the compression.</p>
+<p><strong>The key step.</strong> FS-TT splits the generator as $\mathcal L=\sum_{k=1}^d \mathcal L_k + \tfrac12\,\mathcal C^2$, a sum of one-dimensional operators $\mathcal L_k$ plus the square of a common-factor operator $\mathcal C$. Each $\mathcal L_k$ is propagated by its <strong>matrix exponential</strong> $e^{\Delta t\,\mathcal L_k}$. The common-factor propagator is linearized by the <strong>Hubbard–Stratonovich identity</strong>
+$$e^{\frac12\Delta t\,\mathcal C^2}=\frac{1}{\sqrt{2\pi}}\int_{\mathbb R} e^{-z^2/2}\,e^{\sqrt{\Delta t}\,z\,\mathcal C}\,dz,$$
+with $z$ the auxiliary Gaussian variable; a three-point <strong>Gauss–Hermite quadrature</strong> collapses the integral to a sum of three separable propagators, giving a <strong>matrix product operator of rank at most three</strong>. The knock-out indicator at each observation date is a <strong>rank-one mask</strong>, so TT ranks stay bounded throughout.</p>
+<p><strong>The method.</strong> A time-stepped backward propagation of the value function entirely in TT format: operator splitting + matrix exponentials for the 1-D parts, Hubbard–Stratonovich + Gauss–Hermite for the coupling, all kept low-rank by the structure of the problem — effectively a tensor-network PDE solver rather than a path simulator.</p>
+<p><strong>Results with numbers.</strong> Against an optimized GPU Euler Monte Carlo for $d=2$ to $5$ assets, FS-TT's fitted convergence rate is <strong>3.0–4.9×</strong> that of GPU MC, and FS-TT becomes faster once relative errors drop below <strong>$2.7\times10^{-4}$ to $7.5\times10^{-4}$</strong>. At a $10^{-4}$ accuracy target FS-TT on one CPU core runs <strong>10.4–24.3×</strong> faster than multilevel GPU MC. With Richardson extrapolation for both, FS-TT's convergence rate is <strong>3.0–13.7×</strong> higher, with speedups of <strong>19–58×</strong> at a $7\times10^{-5}$ relative-error target.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Autocallable (worst-of)</strong> — a structured note paying coupons and redeeming early based on the worst performer among several underlying assets.</li>
+<li><strong>Curse of dimensionality</strong> — the explosion of grid size, hence cost, as the number of dimensions (assets) grows.</li>
+<li><strong>Tensor train (TT)</strong> — a factorization of a huge multidimensional array into a chain of small 3-index cores, compressing low-rank structure.</li>
+<li><strong>Matrix exponential</strong> — the operator $e^{tA}$ that advances a linear differential equation exactly over a time step.</li>
+<li><strong>Hubbard–Stratonovich identity</strong> — a trick rewriting the exponential of a squared operator as a Gaussian average over a linear one.</li>
+<li><strong>Gauss–Hermite quadrature</strong> — a rule approximating a Gaussian-weighted integral by a weighted sum at a few optimal points.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The method's edge hinges on the value function staying genuinely low-rank, which the <em>one-factor</em> local-volatility setting and smooth coupon leg favor; richer multi-factor or stochastic-volatility dynamics, path-dependent features, or rougher payoffs could inflate the TT ranks and erode the speedup. The benchmark is also the coupon leg specifically, not the full product with all its barriers and funding legs. Still, for the dimensions where Monte Carlo hurts most, a deterministic, high-accuracy, single-core alternative is a real and practical win.</p>
+<h3>Bottom Line</h3>
+<p>Compress the value function instead of simulating paths, and a laptop core can out-price a GPU on five-asset exotics.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
