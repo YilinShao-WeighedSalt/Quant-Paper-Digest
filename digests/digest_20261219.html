@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 19, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 19, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Calibrating Local Rough Volatility Models: A Lifted Optimal-Transport Formulation Solved by Neural Operators</h2>
+  <p class="meta">Liexin Cheng, Xue Cheng, Shuaiqiang Liu<br>
+    <span class="cat">q-fin.CP</span> &middot; 2026-12-17 &middot; <a href="http://arxiv.org/abs/2612.28139v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.28139v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>They teach a neural network, once and offline, to re-calibrate a cutting-edge "rough" volatility model to fresh option prices in a blink instead of re-running a slow optimizer every time quotes move.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Every option-trading desk needs a mathematical model of how a stock's "jitteriness" (its volatility) behaves, because that jitteriness is what an option is really a bet on. But the market constantly quotes prices for hundreds of options, and those prices keep changing second by second. The desk's model has to be <em>calibrated</em> — its internal dials tuned — so that the model reproduces the prices actually being quoted. The painful part is that this tuning is a slow optimization you must redo from scratch every time the quotes change. Imagine having to re-tune a whole piano every time someone opens a window and the temperature shifts a degree.</p>
+<p><strong>The idea.</strong> A recent and empirically very successful family of models is "rough volatility," where volatility is extraordinarily spiky — rougher than ordinary random motion. These models fit the market beautifully but are notoriously expensive to compute. The authors do two clever things. First, they approximate the "rough" part by a handful of ordinary, better-behaved factors, turning an infinite-memory process into a finite one a computer can handle. Second, they reframe calibration as an <em>optimal transport</em> problem: find the cheapest way to nudge a trusted reference model until it matches today's quoted prices, where "cheapest" means staying as close to the reference as possible. Then — the key move — they train a neural network to learn the <em>entire family</em> of solutions to this nudging problem in advance. Once trained, re-calibrating to a new set of quotes is just evaluating the network and taking a derivative, which is nearly instant.</p>
+<p><strong>What they found.</strong> On synthetic quotes generated from several rough-Heston-style models (including versions with three and five factors), the recovered models reproduce the target option prices well across many parameter regimes. The win is architectural: the heavy lifting happens once, offline, and every subsequent re-calibration is cheap and reusable as quotes change — exactly the bottleneck real desks face.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The stock price $S_t$ has stochastic variance $V_t$. In rough Heston the variance is driven by a fractional kernel with memory, which is not Markovian. The authors replace it with a finite-factor Markovian approximation: $V_t = \sum_{i=1}^{n} w_i Y^i_t$, where each factor $Y^i_t$ follows an ordinary mean-reverting diffusion and the weights $w_i$ and mean-reversion speeds are chosen so the sum mimics the rough kernel. The state is then the finite vector $(S_t, Y^1_t,\dots,Y^n_t)$ on a standard filtered probability space.</p>
+<p><strong>The key equations.</strong> Calibration is posed as a semimartingale optimal transport problem: among all models whose dynamics are perturbations of a reference model, minimize a cost penalizing deviation from the reference, subject to matching observed option prices as equality constraints,
+$$\min_{\mathbb{Q}}\ \mathbb{E}^{\mathbb{Q}}\!\left[\int_0^T L(t, \alpha_t)\,dt\right]\quad\text{s.t.}\quad \mathbb{E}^{\mathbb{Q}}[\phi_j(S_T)] = c_j,\ j=1,\dots,m,$$
+where $\mathbb{Q}$ is the candidate pricing measure, $\alpha_t$ is the controlled drift/characteristics of the variance factors, $L$ is a convex running cost measuring how far $\alpha_t$ strays from the reference characteristics, $\phi_j$ is the payoff of the $j$-th calibration option (e.g. a call), and $c_j$ is its quoted price. Dualizing the price constraints with multipliers $\lambda = (\lambda_1,\dots,\lambda_m)$ yields a Hamilton–Jacobi–Bellman (HJB) equation for a value function $u(t,x;\lambda)$, and an <strong>explicit feedback formula</strong> for the optimal spot variance control,
+$$\alpha^*(t,x;\lambda) = \nabla_p H\big(t,x,\nabla_x u(t,x;\lambda)\big),$$
+with $H$ the Hamiltonian (the convex conjugate of $L$) and $\nabla_x u$ the gradient of the value function in the state.</p>
+<p><strong>The method.</strong> Rather than solving the HJB equation anew for each quote vector, a <strong>physics-informed DeepONet</strong> (a neural <em>operator</em> that maps functions to functions) learns the whole solution family $\lambda \mapsto u(\cdot,\cdot;\lambda)$ offline, trained so the network's output satisfies the HJB equation (the "physics-informed" loss). Differentiating the learned operator with respect to the dual variables $\lambda$ then produces a pricing map that is reused directly as market quotes change — no re-optimization.</p>
+<p><strong>Results with numbers.</strong> Tested on model-generated quotes for local Heston and three- and five-factor local lifted Heston models, independent Monte-Carlo simulations of the <em>recovered</em> models show good agreement with the target option prices across a range of parameter regimes, demonstrating that the offline-learned operator generalizes across calibration instances rather than memorizing one.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Volatility</strong> — a number measuring how wildly a price swings; higher volatility makes options more valuable.</li>
+<li><strong>Rough volatility</strong> — a model where volatility is even spikier than ordinary random motion, matching real markets strikingly well.</li>
+<li><strong>Calibration</strong> — tuning a model's parameters so it reproduces the option prices the market is actually quoting.</li>
+<li><strong>Optimal transport</strong> — the mathematics of moving mass (here, probability) from one configuration to another at least cost.</li>
+<li><strong>HJB equation</strong> — the partial differential equation whose solution gives the value of an optimal-control problem.</li>
+<li><strong>Neural operator / DeepONet</strong> — a neural network that learns a mapping between whole functions, not just between numbers.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>Everything is tested on <em>synthetic</em> quotes generated by the same model family, so robustness to genuine, noisy, arbitrage-violating market data is unproven. The finite-factor approximation trades some of rough volatility's fidelity for tractability, and the offline training must plausibly cover the range of market conditions the desk will later see — out-of-distribution regimes (a crisis) could break the learned operator. Still, the "amortize the hard solve once, reuse cheaply" philosophy is exactly what production calibration needs.</p>
+<h3>Bottom Line</h3>
+<p>Calibration becomes a lookup instead of a re-solve: train the operator once, re-fit the model to live quotes almost for free.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Quantum Estimation of Feynman-Kac Functionals</h2>
+  <p class="meta">Eyal Neuman<br>
+    <span class="cat">quant-ph</span> &middot; 2026-12-12 &middot; <a href="http://arxiv.org/abs/2612.20143v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.20143v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A quantum computer can estimate certain weighted averages — the kind underlying option prices — with quadratically fewer steps than any classical sampler, and this paper proves it, down to matching upper and lower bounds.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A huge amount of finance comes down to computing an expected value: average a payoff over all the ways the future might unfold, weighted by how likely each path is. Pricing an option, valuing an insurance claim, measuring risk — all are averages over random scenarios. Classically you do this by Monte Carlo: simulate thousands of random futures and average. The catch is accuracy is expensive — to halve your error you must roughly <em>quadruple</em> the number of simulations. For high-accuracy pricing of complicated products, that cost becomes brutal.</p>
+<p><strong>The idea.</strong> Quantum computers have a known trick called quantum amplitude estimation that computes averages with a <em>quadratic</em> speedup: to halve the error you only double the work, not quadruple it. But there's a wrinkle in finance: often the weighting of each scenario is only known up to an unknown overall scaling factor (a "normalizing constant"). That breaks the clean quantum recipe. The author builds a quantum estimator that handles exactly this case — a "normalized" average where the denominator is itself unknown and must be estimated too — and shows it keeps the quadratic speedup. He then plugs it into a realistic job: pricing an Asian option (whose payoff depends on the <em>average</em> stock price over time) in a standard volatility model.</p>
+<p><strong>What they found.</strong> The quantum method hits a target accuracy using a number of operations that scales like one-over-the-error, versus one-over-the-error-squared classically — the full quadratic speedup, preserved even with the unknown normalization. Crucially, he doesn't just claim the speedup; he proves matching <em>lower</em> bounds, meaning no cleverer quantum algorithm can do better for this problem. That's a rare, clean optimality result.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Consider a finite-state Markov chain $(X_k)_{k\ge 0}$ and a Feynman–Kac functional of the form
+$$\pi(f) = \frac{\mathbb{E}\!\left[f(X_n)\prod_{k=0}^{n-1} g(X_k)\right]}{\mathbb{E}\!\left[\prod_{k=0}^{n-1} g(X_k)\right]},$$
+where $f$ is the function whose weighted average we want, $g\ge 0$ is a nonnegative weight ("potential") applied at each step, $n$ is the number of steps, and the denominator is the unknown normalizing constant $Z = \mathbb{E}[\prod_k g(X_k)]$. Classically this is estimated by self-normalized importance sampling.</p>
+<p><strong>The key result.</strong> The target error is $\varepsilon$. The quantum estimator achieves
+$$\big|\hat\pi(f) - \pi(f)\big| \le \varepsilon \quad\text{using}\quad \widetilde{O}(\varepsilon^{-1})\ \text{quantum queries},$$
+compared with the classical requirement of $O(\varepsilon^{-2})$ samples. Here $\widetilde{O}$ hides logarithmic factors, a "query" is one call to the quantum oracle encoding the chain and weights, and $\varepsilon$ is the additive error. For an explicit family of one-step chains the author sharpens this to remove the logarithms and proves matching lower bounds, establishing the <strong>optimal query complexities</strong>
+$$\Theta(\varepsilon^{-1})\ \text{(quantum)}\qquad\text{and}\qquad \Theta(\varepsilon^{-2})\ \text{(randomized classical)},$$
+where $\Theta$ means the bound is tight from both above and below.</p>
+<p><strong>The method.</strong> The core engine is quantum mean estimation (quantum amplitude estimation), which gives the quadratic speedup for computing expectations. The unknown normalizer $Z$ is handled by estimating numerator and denominator consistently and controlling the error of their ratio. For the financial application, he prices an arithmetic Asian call in the normal SABR model by combining quantum mean estimation with conditional Gaussian integration (integrating out the parts that are exactly Gaussian) and multilevel Monte Carlo (a variance-reduction scheme that mixes cheap-coarse and expensive-fine simulations).</p>
+<p><strong>Results with numbers.</strong> For pricing error $\varepsilon$, the quantum algorithm uses $\widetilde{O}(\varepsilon^{-1})$ gates, versus $\widetilde{O}(\varepsilon^{-2})$ operations for the corresponding classical multilevel algorithm — a quadratic improvement in the error dependence carried all the way through to a concrete option price.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Feynman–Kac functional</strong> — a weighted average over the paths of a random process, the mathematical form behind many option prices.</li>
+<li><strong>Normalizing constant</strong> — the overall denominator that turns raw weights into a proper probability; here it is unknown and must be estimated.</li>
+<li><strong>Quantum amplitude estimation</strong> — the quantum subroutine that computes an expectation with error shrinking twice as fast per unit work as classical sampling.</li>
+<li><strong>Query complexity</strong> — how many calls to the problem's oracle an algorithm needs; the natural way to compare quantum and classical cost.</li>
+<li><strong>Multilevel Monte Carlo</strong> — a simulation scheme that combines many cheap coarse runs with few expensive fine runs to cut variance.</li>
+<li><strong>SABR model</strong> — a widely used model of how volatility itself moves randomly; the "normal" variant is a specific tractable case.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a theory paper: the speedups are in query/gate complexity on idealized, fault-tolerant quantum hardware that does not yet exist at useful scale, so no desk prices options this way today. The results assume oracle access to the chain and weights, and loading real market data into such an oracle can itself be costly. What makes it valuable is the rigor — matching lower bounds mean the quantum advantage here is real and optimal, not an artifact of a weak classical comparison.</p>
+<h3>Bottom Line</h3>
+<p>When quantum machines mature, the expectations at finance's core get a provably optimal quadratic speedup — even when the weights aren't normalized.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Optimal consumption and trading with CRRA utility and proportional costs on two stocks</h2>
+  <p class="meta">Junkee Jeon, Takwon Kim, Jehan Oh<br>
+    <span class="cat">math.OC</span> &middot; 2026-12-14 &middot; <a href="http://arxiv.org/abs/2612.21309v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.21309v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>When buying and selling two correlated stocks costs you a fee every time, the mathematically optimal strategy is to do nothing inside a fixed "no-trade" zone and only trade at its edges — and this paper proves exactly what that zone looks like.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Classic investment theory says keep your portfolio continuously rebalanced to ideal proportions. But in reality every trade costs money — commissions, bid-ask spreads. If you literally rebalanced continuously, fees would eat you alive. So how should a long-horizon investor who both <em>consumes</em> (spends money to live) and <em>invests</em> actually trade when every transaction is taxed, and when there are two risky stocks whose prices move together? This is one of the hardest and most practically important problems in mathematical finance, and the two-stock case is notoriously harder than one.</p>
+<p><strong>The idea.</strong> The answer, intuitively, is a region of <em>inaction</em>. Picture your holdings of the two stocks as a point on a map. There's a region — roughly a rectangle with curved sides — inside which you simply leave your portfolio alone, because the fee to improve it outweighs the benefit. Only when random price moves push you to the <em>boundary</em> of this region do you trade, and only just enough to stay on the edge. The authors pin down this region precisely: its four sides are four "trading thresholds" (buy stock 1, sell stock 1, buy stock 2, sell stock 2), and they are curves that must be found as part of the solution — you don't know where they are until you've solved the whole problem.</p>
+<p><strong>What they found.</strong> They prove the problem is well-posed (it has a sensible, unique answer) under a sharp condition on the investor's impatience, and that an optimal plan exists and is unique. They also establish exactly how smooth the solution is — including a delicate analysis at the <em>corners</em> of the no-trade region, where two trading decisions become active at once, which is where earlier work struggled. This upgrades the subject from "we believe this is the shape" to "we have proven this is the shape."</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Over an infinite horizon, wealth is held in cash and two correlated stocks with prices following geometric Brownian motions. The investor has CRRA (constant relative risk aversion) utility of consumption and discounts the future at rate $\rho$. Trading in each stock incurs proportional transaction costs, so buying costs the ask price and selling returns the (lower) bid price. The value function $V$ depends on the holdings in the two stocks.</p>
+<p><strong>The key equations.</strong> The Bellman equation is a variational inequality with <strong>four gradient constraints</strong> — one per trading direction:
+$$\min\Big\{\ -\mathcal{L}V - U_c^\*(\cdot),\ \ (1+\lambda_1)V_{x_1}-V_{c},\ \ V_{c}-(1-\mu_1)V_{x_1},\ \ (1+\lambda_2)V_{x_2}-V_{c},\ \ V_{c}-(1-\mu_2)V_{x_2}\ \Big\}=0,$$
+where $\mathcal{L}$ is the diffusion generator of the two stocks, $U_c^\*$ is the (Legendre-transformed) consumption utility, $V_{x_i}$ is the marginal value of holding stock $i$, $V_c$ the marginal value of cash, and $\lambda_i,\mu_i$ are the proportional buy/sell cost rates for stock $i$. Inside the no-trade region the first term (the PDE) is active; on each boundary one of the gradient constraints binds. The authors reduce this to a <strong>free boundary problem</strong> in the plane for a convex function whose gradient is confined to the rectangle $[\,1-\mu_1,\,1+\lambda_1\,]\times[\,1-\mu_2,\,1+\lambda_2\,]$ of bid and ask prices, with four trading thresholds as the free boundaries.</p>
+<p><strong>The method.</strong> Without assuming the value function is differentiable, they prove well-posedness under a <strong>sharp discount condition</strong> (a precise inequality on $\rho$ ensuring finite value), existence and uniqueness of an optimal plan, and that every pair of supporting prices selects a unique portfolio in the closed no-trade region — i.e. a <em>shadow-price</em> market supports the optimum. Where normalized positions stay away from zero the reduced equation is uniformly elliptic; then the thresholds are globally Lipschitz and $V$ has locally Lipschitz second derivatives (the optimal regularity). Arcs of the free boundary with a single active constraint are analytic, and at a vertex where two constraints are active, a cubic rescaling of the function converges to a sum of two one-dimensional cubic profiles.</p>
+<p><strong>Results with numbers.</strong> This is a proof-driven paper, so the "results" are theorems rather than Sharpe ratios: existence, uniqueness, the sharp discount condition, global Lipschitz free boundaries, locally Lipschitz second derivatives (optimal regularity), analyticity of single-constraint arcs, and an explicit cubic-rescaling limit at the two-constraint vertices.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Proportional transaction cost</strong> — a fee that is a fixed fraction of each trade's size, like a percentage commission.</li>
+<li><strong>No-trade region</strong> — the set of portfolio holdings where the optimal action is to do nothing.</li>
+<li><strong>Variational inequality</strong> — an equation that holds with equality in some region and as an inequality elsewhere, natural for "act or wait" problems.</li>
+<li><strong>Free boundary</strong> — an unknown curve, found as part of the solution, separating where you act from where you wait.</li>
+<li><strong>CRRA utility</strong> — a standard way to model an investor whose aversion to risk stays constant as wealth scales.</li>
+<li><strong>Shadow price</strong> — a fictitious frictionless price that reproduces the optimal behavior of the market-with-costs.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is pure existence-and-regularity theory: it proves the optimal strategy has a clean structure but does not hand a practitioner tuned numbers or a plug-and-play algorithm, and geometric Brownian motion with constant costs is a stylized market. Still, rigorous two-stock results with correct corner behavior are genuinely hard and have been missing, so this solidifies the foundation that numerical and trading methods build on.</p>
+<h3>Bottom Line</h3>
+<p>With fees on two stocks, optimal investing means drawing a precise do-nothing box and only ever trading at its walls — now proven, corners and all.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Probabilistic mid-price forecasting with relative order book representations</h2>
+  <p class="meta">Peiguang Zhang, Heping Fang, Peng Yang<br>
+    <span class="cat">q-fin.TR</span> &middot; 2026-12-14 &middot; <a href="http://arxiv.org/abs/2612.21695v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.21695v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>To forecast a stock's next tiny price move across many different stocks at once, describe the order book in <em>relative</em> terms rather than raw prices — and most of the gain comes from better judging <em>when</em> the price will move, not which way.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Market makers and high-frequency traders live and die by predicting the mid-price — the midpoint between the best buy and sell offers — a fraction of a second into the future. The raw material is the <em>limit order book</em>: the stack of outstanding buy and sell orders at each price level. The trouble is that different stocks live on wildly different scales. One trades at a few dollars with a one-cent tick; another at hundreds of dollars with deep books and rapid quotes. A model trained on one stock's raw numbers transfers badly to another, and the usual fix (rescaling everything with z-scores) tends to squash the very spread information that matters.</p>
+<p><strong>The idea.</strong> Instead of feeding the model absolute prices, describe everything <em>relative</em> — positions and depths measured against the current state of the book, so the representation looks similar whether the stock is cheap or expensive. The model, called RelaLOB, pairs these relative coordinates with "window attention" (a mechanism that lets the model focus on the relevant recent slice of order-book history) and a dedicated bid-ask branch that keeps the buy side and sell side from getting tangled together. And rather than predicting a single number, it produces a <em>probabilistic</em> forecast — a distribution over where the price will go, which is what you actually need to manage risk.</p>
+<p><strong>What they found.</strong> Across six panels of Shanghai stocks over 33 days, RelaLOB beats both the z-score approach and strong individual benchmarks — and careful ablations reveal <em>why</em>: most of the improvement comes from better <em>calibrating movement activity</em>, i.e. judging how likely the price is to move at all, rather than from calling the direction. On contrasting NASDAQ regimes they map the limits: when books are static and one tick wide, a simple linear model does just as well; RelaLOB's machinery pays off when spreads are wider and the clock is slower. The honest conclusion is to match model complexity to the market's quote dynamics.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> At each event time the limit order book is a vector of prices and volumes at $K$ levels on each side: best bid/ask and the depth behind them. The target is the distribution of the future mid-price change $\Delta m_{t+h}$ over horizon $h$. The core modeling choice is a change of coordinates from absolute prices $p$ to <strong>relative coordinates</strong>, e.g. offsets from the mid normalized by a book-derived scale $s_t$, so inputs become $\tilde p = (p - m_t)/s_t$, removing cross-stock unit mismatch without collapsing the spread.</p>
+<p><strong>The key equation(s).</strong> The forecast is probabilistic, so the model outputs a conditional distribution rather than a point. Schematically,
+$$P\big(\Delta m_{t+h}\,\big|\,\mathcal{B}_t\big) = f_\theta\big(\text{RelCoord}(\mathcal{B}_t),\ \text{WindowAttn},\ \text{BidAskBranch}\big),$$
+where $\mathcal{B}_t$ is the order-book state (history) up to time $t$, $\text{RelCoord}$ is the relative-coordinate transform, $\text{WindowAttn}$ is a windowed self-attention over recent events, $\text{BidAskBranch}$ processes the two sides separately before fusion, and $\theta$ are the learned parameters. Training minimizes a proper scoring rule for distributional forecasts (a negative log-likelihood / probabilistic loss), which the authors then <strong>decompose</strong> to separate a <em>movement-activity</em> term (will it move?) from a <em>direction</em> term (which way?).</p>
+<p><strong>The method.</strong> A neural sequence model with window attention and a two-branch (bid/ask) architecture, trained end-to-end on tick data with a probabilistic loss, evaluated by controlled ablations (turning components on and off) and by score decompositions that attribute the gain to its sources.</p>
+<p><strong>Results with numbers.</strong> Across six Shanghai panels over 33 days, RelaLOB outperforms z-score normalization and individual benchmarks, with the score decomposition attributing the bulk of the improvement to better-calibrated movement activity rather than direction; depth shares remain informative on static quotes, and the bid-ask branch helps most on training stocks and quieter sessions. On NASDAQ, static one-tick books favor a linear logit model while wider spreads and slower clocks are where RelaLOB's calibration of activity earns its keep — bounding where the extra complexity is and isn't worth it.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Limit order book</strong> — the live list of all resting buy and sell orders at each price, the raw state of a market.</li>
+<li><strong>Mid-price</strong> — the average of the best available buy and sell prices; the standard reference for "the" price.</li>
+<li><strong>Relative coordinates</strong> — describing the book as offsets and ratios from its current state rather than in absolute currency units.</li>
+<li><strong>Window attention</strong> — a neural mechanism that weighs a bounded recent slice of history to decide what matters now.</li>
+<li><strong>Probabilistic forecast / calibration</strong> — predicting a full distribution of outcomes, and being "calibrated" when stated probabilities match realized frequencies.</li>
+<li><strong>Ablation</strong> — removing one component at a time to measure how much each contributes.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The evidence is 33 days on two markets — short for microstructure, where regimes shift — and the honest headline is sobering: in many conditions (static, one-tick books) a plain linear model matches the fancy one, so the architecture is not universally worth its cost. The gains are also mostly in predicting <em>whether</em> price moves, not <em>which way</em>, which limits direct directional-trading use. It is a careful, non-hyped study that tells you when to bother.</p>
+<h3>Bottom Line</h3>
+<p>Forecast order books in relative terms, and remember the hard part isn't the direction — it's knowing when the price will move at all.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Pareto Optimality for Distortion Risk Measures Beyond Risk Aversion</h2>
+  <p class="meta">Mario Ghossoub, Qinghua Ren, Ruodu Wang<br>
+    <span class="cat">q-fin.RM</span> &middot; 2026-12-15 &middot; <a href="http://arxiv.org/abs/2612.25119v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.25119v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>When two parties split a risky loss and at least one of them is a risk-<em>seeker</em> rather than risk-averse, the clean rule for finding every "no-one-can-do-better-without-someone-doing-worse" split can break — and this paper maps exactly when it survives and when it fails.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Risk sharing is everywhere: an insurer and a policyholder split a potential loss, two firms pool a joint risk, a reinsurer takes part of an insurer's book. The gold standard for a "good" split is <em>Pareto optimality</em>: an arrangement where you cannot make one party better off without making the other worse off. For decades the theory assumed everyone is risk-<em>averse</em> (dislikes uncertainty), which makes the math well-behaved — in particular, every Pareto-optimal split can be found by simply minimizing a weighted sum of the parties' risk assessments. But real agents aren't always risk-averse: some are risk-<em>seeking</em> in certain ranges (think of a lottery buyer, or a trader chasing upside). Does the clean theory still hold?</p>
+<p><strong>The idea.</strong> The authors work with <em>distortion risk measures</em> — a flexible, widely used family (it includes Value-at-Risk, the regulator's favorite) that lets an agent reweight probabilities, overweighting bad tails if risk-averse or good tails if risk-seeking. They ask: beyond universal risk aversion, when can every Pareto-optimal allocation still be recovered by weighted-sum minimization? They give general conditions for this, develop a cleaner two-agent formulation using constrained optimization, and zero in on a geometric property — <em>convexity of the efficient frontier</em> — that turns out to be the linchpin.</p>
+<p><strong>What they found.</strong> They identify when weighted-sum optimization still captures all Pareto-optimal splits even with risk-seeking agents, and when imposing "both agents assess their share equally" doesn't cost anything (that's where frontier convexity matters). They give explicit answers for the important VaR case and for simple "win or lose" (Bernoulli) risks. Crucially, they also supply a clean counterexample: even when <em>both</em> agents use the same smooth, strictly increasing distortion, the frontier can fail to be convex — a warning that intuition from the risk-averse world does not automatically transfer.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Two (or more) agents share an aggregate loss $X$ by choosing allocations $X_1,\dots,X_n$ with $\sum_i X_i = X$. Each agent $i$ evaluates risk with a <strong>distortion risk measure</strong>
+$$\rho_{h_i}(X_i) = \int_0^1 \mathrm{VaR}_u(X_i)\,dh_i(u),$$
+where $\mathrm{VaR}_u$ is the $u$-quantile of the loss and $h_i:[0,1]\to[0,1]$ is the agent's distortion function (increasing, with $h_i(0)=0,\ h_i(1)=1$). A <em>concave</em> $h_i$ encodes risk aversion; the paper deliberately allows <strong>non-concave</strong> $h_i$ (risk-seeking). An allocation is <strong>Pareto optimal</strong> if no other feasible split makes some agent's risk strictly lower without raising another's.</p>
+<p><strong>The key results.</strong> The central question is when Pareto-optimal allocations coincide with solutions of the <strong>weighted-sum problem</strong>
+$$\min_{\sum_i X_i = X}\ \sum_{i=1}^{n} \alpha_i\,\rho_{h_i}(X_i),\qquad \alpha_i \ge 0,$$
+with $\alpha_i$ the weight on agent $i$. The authors give conditions, valid for risk-averse <em>and</em> risk-seeking agents, under which every Pareto-optimal allocation is supported by some weight vector $\alpha$. For two agents they recast the problem via constrained optimization and show that <strong>convexity of the Pareto frontier</strong> guarantees that imposing equality of individual risk assessments, $\rho_{h_1}(X_1)=\rho_{h_2}(X_2)$, does not increase the infimum of the sum $\rho_{h_1}(X_1)+\rho_{h_2}(X_2)$. They characterize settings where convexity holds beyond standard risk-aversion assumptions, with explicit results for Value-at-Risk and for Bernoulli aggregate risks, and give an <strong>analytical counterexample</strong> in which convexity fails even though both agents share the same smooth, strictly increasing distortion $h$.</p>
+<p><strong>The method.</strong> Convex-analytic duality and quantile-based (comonotone) representations of distortion risk measures, combined with constrained-optimization arguments to connect Pareto optimality, weighted-sum support, and frontier geometry.</p>
+<p><strong>Results with numbers.</strong> As a theory paper the deliverables are characterizations rather than empirical metrics: explicit conditions for weighted-sum support with non-risk-averse agents, an explicit VaR characterization, an explicit treatment of Bernoulli aggregate risks, and a concrete counterexample establishing that frontier convexity — and hence the standard theory — can fail under identical smooth strictly increasing distortions.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Pareto optimal</strong> — an arrangement you cannot improve for one party without hurting another.</li>
+<li><strong>Distortion risk measure</strong> — a risk score computed by reweighting the probabilities of outcomes, emphasizing tails chosen by the agent.</li>
+<li><strong>Value-at-Risk (VaR)</strong> — the loss level a portfolio will not exceed with a given high probability; a distortion measure and a regulatory staple.</li>
+<li><strong>Risk aversion vs risk seeking</strong> — disliking uncertainty (concave distortion) versus being drawn to it (non-concave distortion).</li>
+<li><strong>Pareto frontier</strong> — the set of all Pareto-optimal trade-offs between the agents' risk levels.</li>
+<li><strong>Weighted-sum optimization</strong> — finding efficient allocations by minimizing a weighted total of the agents' risk assessments.</li>
+<li><strong>Comonotone / quantile representation</strong> — writing a distortion measure as an average of quantiles, the technical backbone of the analysis.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This stays in idealized territory — two agents, no information or incentive frictions, no transaction costs — so it is foundational guidance rather than a tool a reinsurance desk runs tomorrow. Its real service is a caution: the counterexample shows that the comfortable weighted-sum machinery can silently fail once agents stop being uniformly risk-averse, which matters for anyone modeling real appetites that include a taste for upside. Treat universal-risk-aversion shortcuts with suspicion.</p>
+<h3>Bottom Line</h3>
+<p>Drop the assumption that everyone fears risk, and the standard recipe for fair risk-sharing can quietly break — so check the frontier's shape before you trust it.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
