@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 23, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 23, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Additive Mixtures for Fast S&amp;P 500/VIX Joint Calibration</h2>
+  <p class="meta">Michele Azzone, Jean-Baptiste Moulierac, Gabriele Sbaiz<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-22 &middot; <a href="http://arxiv.org/abs/2612.37581v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.37581v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>By writing the price of a stock index as a blend of several simple "random jumps," you can make a model that nails both the S&amp;P 500 and VIX option smiles at once — in closed form, and more than ten times faster than the competition.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Banks sell options — contracts that pay off depending on where a stock index ends up. To price them, they need a model of how the index moves. The trouble is that there are <em>two</em> markets to satisfy simultaneously: options on the S&amp;P 500 itself, and options on the VIX, the "fear index" that measures how jittery the S&amp;P is expected to be. Matching one is easy; matching both at the same time is notoriously hard, because they constrain each other. A model that fits S&amp;P options but mis-prices VIX options will quote inconsistent numbers that a competitor can arbitrage. This is the single most stubborn calibration problem in equity derivatives, and for a decade the fashionable solutions have been slow and fiddly.</p>
+<p><strong>The idea.</strong> Think of the index's daily-to-monthly movement not as one bell curve, but as a <em>mixture</em> of a few different bell-curve-like shapes — some wide, some narrow, some skewed — picked at random with certain probabilities, like drawing from several differently-loaded dice and reading whichever one comes up. Each component is an "infinitely divisible" building block (the kind of randomness you can chop into arbitrarily fine time-slices and still have the same type of randomness — exactly what you need for a process that unfolds continuously in time). By letting these building blocks change from one option-expiry date to the next, and mixing them, you get a surprisingly flexible description of the index that still has tidy formulas.</p>
+<p><strong>What they found.</strong> Because every ingredient has a known formula for its characteristic function, both S&amp;P <em>and</em> VIX option prices come out in closed form — no slow simulation. The payoff: compared with the well-regarded "quintic Ornstein–Uhlenbeck" model, their mixtures cut overall calibration error by 25–50% and the VIX error by about 60%, while calibrating more than ten times faster. Even a stripped-down version where the mixing touches only a single parameter works well, and the fitted mixing law stays stable day to day — a sign the model isn't just overfitting noise.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The log-price of the index is modeled as an <em>additive process</em> $X_t = \log S_t$: a process with independent but not necessarily stationary increments. Fix the grid of S&amp;P and VIX maturity dates $0 = t_0 < t_1 < \dots < t_n$. On each interval the increment $\Delta X_k = X_{t_k} - X_{t_{k-1}}$ is a <strong>mixture of infinitely divisible random variables</strong>: with probability $w_{k,j}$ the increment is drawn from component $j$, whose law is infinitely divisible (e.g. Normal Inverse Gaussian or CGMY).</p>
+<p><strong>The key equations.</strong> A mixture's characteristic function is the probability-weighted average of the components',
+$$\varphi_{\Delta X_k}(u) = \sum_{j=1}^{m} w_{k,j}\,\varphi_j(u;\theta_{k,j}), \qquad \sum_j w_{k,j}=1,\ w_{k,j}\ge 0,$$
+where $u$ is the Fourier argument, $w_{k,j}$ the mixing weight of component $j$ on interval $k$, and $\theta_{k,j}$ its parameters. For independent increments the index's characteristic function to maturity $t_k$ is the product
+$$\varphi_{X_{t_k}}(u) = \prod_{\ell=1}^{k} \varphi_{\Delta X_\ell}(u).$$
+A representative component, the NIG log-characteristic exponent, is
+$$\psi_{\mathrm{NIG}}(u) = i u \mu + \delta\Big(\sqrt{\alpha^2-\beta^2} - \sqrt{\alpha^2-(\beta+iu)^2}\Big),$$
+with $\mu$ a location (drift) term, $\delta>0$ a scale, $\alpha$ controlling tail heaviness, and $\beta$ the skew ($|\beta|<\alpha$).</p>
+<p><strong>The method.</strong> Option prices follow by <strong>Fourier pricing</strong> (Carr–Madan / COS): once you have $\varphi_{X_{t_k}}$, a single numerical integral or cosine series returns the call price, so pricing is essentially instantaneous. VIX is a function of the model's forward variance over the next month, which under this additive structure is also available analytically, so VIX options price in closed form too. Calibration then minimizes squared pricing error over the weights and component parameters by standard least-squares/optimization — fast because every evaluation is a formula, not a Monte-Carlo run.</p>
+<p><strong>Results with numbers.</strong> Against Heston, Bates, and the quintic OU benchmark, the additive NIG and CGMY mixtures fit both smiles better; versus the quintic model specifically, overall error drops 25–50%, VIX error about 60%, and calibration runs 10×+ faster. The calibrated law of the mixed parameter stays stable across consecutive trading days.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Implied volatility smile</strong> — the pattern you get when you plot each option's implied volatility against its strike price; it curves rather than being flat.</li>
+<li><strong>Infinitely divisible distribution</strong> — a probability law you can split into any number of independent identically-shaped pieces, the mathematical requirement for a well-defined continuous-time jump process.</li>
+<li><strong>Characteristic function</strong> — the Fourier transform of a probability distribution; for independent sums it simply multiplies, which is why it's the workhorse of fast option pricing.</li>
+<li><strong>Additive process</strong> — a process with independent increments that may depend on time (a Lévy process is the special time-homogeneous case).</li>
+<li><strong>NIG / CGMY</strong> — two popular families of jump distributions whose characteristic functions are known in closed form, used here as the mixture ingredients.</li>
+<li><strong>VIX</strong> — an index derived from S&amp;P 500 option prices that quantifies the market's expected 30-day volatility.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>Closed-form joint calibration is a genuine practical win, but the mixture is fit to a fixed grid of maturities and says nothing directly about the <em>dynamics</em> between them, so hedging and exotic-path pricing need extra care. Stability "across consecutive trading days" is reassuring but is not a stress test through a real volatility shock. A desk could plausibly adopt this for fast daily vanilla recalibration; whether it governs the risk of path-dependent books is a separate question the paper doesn't settle.</p>
+<h3>Bottom Line</h3>
+<p>Blend a few simple jumps in the right proportions and the S&amp;P and VIX smiles fall into line — fast, in closed form, and without the usual calibration headache.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Optimal Variance Swaps</h2>
+  <p class="meta">Emanuele Luzzi, Paul Schneider, Rohan Sen<br>
+    <span class="cat">stat.ML</span> &middot; 2026-12-21 &middot; <a href="http://arxiv.org/abs/2612.33918v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.33918v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Instead of guessing the shape of a variance-trading contract, let the data choose the one payoff that historically delivered the best risk-adjusted return — and it beats the standard VIX trade handily.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A "variance swap" lets you bet on how bumpy a stock will be, independent of which direction it moves. It pays the difference between realized volatility and a price agreed up front — a pure volatility bet, widely used by hedge funds and option desks. The classic version (the one the VIX is built on) weights the ingredient options in a very specific, fixed way derived from theory. But is that weighting actually the <em>best</em> bet to put on? Maybe variance exposure is worth paying for in some price ranges and not others, and a cleverer, data-chosen contract would earn more per unit of risk.</p>
+<p><strong>The idea.</strong> Picture all the volatility contracts you could possibly build as points filling a room. The "best" one is the point in that room whose historical return-to-risk ratio (its Sharpe ratio) is highest. The authors find it by <em>projection</em>: drop a perpendicular from an idealized target onto the set of achievable contracts, like finding the closest reachable spot to where you'd ideally like to be. Crucially they don't assume a formula for the contract's shape — they let a flexible, data-driven function describe how much variance exposure to take at each price level, with one mild rule (the shape must be convex, which keeps it a legitimate variance-type payoff). The same function sets both the recipe of options to hold and how much of the underlying to trade to stay direction-neutral.</p>
+<p><strong>What they found.</strong> On S&amp;P 500 options from 1997 to 2023, the data-optimal monthly contract earned an annualized out-of-sample Sharpe ratio of <strong>0.81</strong>, versus <strong>−0.41</strong> for the standard VIX-style contract — a swing from losing money per unit of risk to solidly making it. The gains, they note, accrue to the <em>buyer</em> of variance, which is the opposite of the famous "sell vol and collect premium" folklore and worth dwelling on.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Work on a market with a forward $F$ and a continuum of European options across strikes $K$. Any twice-differentiable payoff $g(F_T)$ can be replicated (Carr–Madan) by a position in the forward plus a strip of options weighted by $g''(K)$. A <em>generalized variance swap</em> is parameterized by a single convex <strong>contract function</strong> $g$: its second derivative gives the option weights and its first derivative gives the delta hedge in the forward. Returns $R(g)$ of such swaps form a closed convex cone $\mathcal{C}$ (scaling or adding attainable swaps stays attainable).</p>
+<p><strong>The key equations.</strong> The investment problem is to find the swap with maximal Sharpe ratio, equivalently the $L^2$-projection of the unit payoff onto the cone:
+$$g^\star = \arg\min_{g\in\mathcal{C}} \; \big\lVert \mathbf{1} - R(g) \big\rVert_{2}^{2},$$
+where $\mathbf{1}$ is the constant unit payoff (a normalization target), $R(g)$ the swap's excess return, and $\lVert\cdot\rVert_2$ the $L^2$ norm under the data's measure. The contract function lives in a <strong>reproducing kernel Hilbert space</strong> (RKHS) $\mathcal{H}$ with kernel $k(\cdot,\cdot)$, so
+$$g(x) = \sum_{i} \alpha_i\, k(x_i, x), \qquad g \in \mathcal{H},$$
+with $x_i$ representer points (strikes/returns) and $\alpha_i$ coefficients the optimizer chooses, subject to convexity imposed on a finite grid.</p>
+<p><strong>The method.</strong> Estimation is a <strong>nonparametric convex projection</strong> solved as a finite-dimensional quadratic program: minimize the squared error over the $\alpha_i$ with linear convexity constraints at grid points. Because it's a Hilbert-space projection onto a convex cone, the solution exists and is unique even when no contract function exactly attains the theoretical optimum. The authors prove the estimated payoff and its Sharpe ratio are <strong>consistent</strong> — they converge to the truth as data grows — and derive <strong>finite-sample bounds valid under temporal dependence</strong> (not assuming independent months), which is the technically hard part.</p>
+<p><strong>Results with numbers.</strong> On S&amp;P 500 index options, 1997–2023, the monthly long optimal contract earns an out-of-sample annualized Sharpe ratio of 0.81, against −0.41 for the VIX-style contract; the gains accrue to the buyer of variance.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Variance swap</strong> — a contract paying the gap between a stock's realized variance and a fixed strike, a direct bet on volatility.</li>
+<li><strong>Sharpe ratio</strong> — average excess return divided by its standard deviation; return per unit of risk.</li>
+<li><strong>Convex cone</strong> — a set closed under adding its members and scaling them by positive numbers; the natural home for attainable swap returns.</li>
+<li><strong>$L^2$ projection</strong> — finding the member of a set closest (in mean-square distance) to a target point.</li>
+<li><strong>Reproducing kernel Hilbert space (RKHS)</strong> — a flexible function space where fitting smooth functions reduces to linear algebra with a kernel, enabling nonparametric estimation.</li>
+<li><strong>Out-of-sample</strong> — measured on data not used to fit the model, the honest test of whether a strategy actually works.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>A Sharpe of 0.81 over 25 years is strong, but the contract is estimated with hindsight on a single index and the finding that buyers win contradicts a large literature on the variance risk premium — so some of the edge may reflect the specific sample window or transaction-cost assumptions. Convexity on a finite grid is mild, yet real option strips are coarse and illiquid in the wings, which can erode the theoretical payoff. A sophisticated desk could implement this, but should treat the 0.81 as an upper bound before trading costs and liquidity.</p>
+<h3>Bottom Line</h3>
+<p>Let the market data, not a textbook formula, design your variance bet, and the optimal contract flips a money-losing trade into a money-making one.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Learning to Filter and Control: A Deep FBSDE Approach to Partial Information</h2>
+  <p class="meta">Bilal Saleh Husain, Sebastian Jaimungal<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-19 &middot; <a href="http://arxiv.org/abs/2612.32551v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.32551v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>When a trader can't directly see the hidden forces moving the market, train one neural network to <em>estimate</em> those forces and a second to <em>act</em> on the estimate — and the pair comes close to the unreachable optimal strategy, even with fifty assets.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Many financial decisions are made half-blind. A trader liquidating a big position doesn't know the market's true "state" — how much hidden demand there is, where the fair price really sits — they only see noisy prices ticking by. Classic theory can solve such problems when everything is simple and low-dimensional, but real portfolios have dozens of assets and the "best guess of the hidden state" often has no clean formula. Two hard problems stack on top of each other: <em>filtering</em> (inferring the hidden state from noisy observations) and <em>control</em> (choosing the optimal action given your beliefs). Solve them jointly and the math explodes in high dimensions.</p>
+<p><strong>The idea.</strong> Split the job between two learners that train on simulated histories. First, a <em>recurrent</em> neural network — one that reads a sequence step by step and carries a memory — watches simulated streams of observations and learns to reconstruct the hidden factor, i.e. it learns the filter. Then, feeding that learned estimate in place of the (unavailable) exact one, a second procedure solves the control problem by a "deep Picard iteration": repeatedly improving a guess of the optimal strategy the way you'd refine an approximation by plugging it back into itself until it stops changing. The whole thing is cast as a <em>forward–backward stochastic differential equation</em>, the equation that characterizes optimal control under uncertainty, and the networks learn its solution.</p>
+<p><strong>What they found.</strong> Tested on multi-asset optimal execution (with both easy linear filters and hard nonlinear ones) and on portfolio selection, the learned policies come close to optimal — and, crucially, the method keeps working as the number of assets grows to <strong>50</strong>, where traditional grid-based solvers are hopeless. It also handles cases where no closed-form filter exists at all, which is exactly where older methods give up.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> On a filtered probability space, a latent factor $Y_t$ drives observable dynamics but is not seen directly; the agent observes a process $O_t$ (e.g. prices/fills) generating the filtration $\mathcal{F}^O_t$. The controlled state $X_t$ (inventory, wealth) evolves with control $\alpha_t$, which must be $\mathcal{F}^O_t$-measurable — you may only act on what you can see. The agent maximizes
+$$\sup_{\alpha}\ \mathbb{E}\!\left[\int_0^T f(X_t,\alpha_t)\,dt + g(X_T)\right],$$
+with $f$ a running reward (minus trading cost), $g$ a terminal reward, and $T$ the horizon.</p>
+<p><strong>The key equations.</strong> Optimality is encoded by a <strong>forward–backward SDE</strong>: forward for the state, backward for the value/adjoint,
+$$dX_t = b(X_t,\hat Y_t,\alpha_t)\,dt + \sigma\,dW_t, \qquad dY^{BSDE}_t = -h(X_t,\hat Y_t,Z_t)\,dt + Z_t\,dW_t,$$
+where $\hat Y_t = \mathbb{E}[Y_t\mid \mathcal{F}^O_t]$ is the <strong>filter</strong> (conditional expectation of the latent factor), $b$ the drift, $\sigma$ the volatility, $W_t$ a Brownian motion, $Y^{BSDE}_t$ the backward value process, $Z_t$ its control/gradient component, and $h$ the driver derived from the Hamiltonian. The optimal control is the pointwise maximizer $\alpha_t^\star = \arg\max_a H(X_t,\hat Y_t, Z_t, a)$.</p>
+<p><strong>The method.</strong> Two learned pieces. (1) A <strong>recurrent neural network filter</strong>: trained on simulated $(Y,O)$ paths to output $\hat Y_t$ from the observation history, replacing the exact conditional expectation when none exists in closed form. (2) A <strong>deep Picard iteration</strong> for the FBSDE: parameterize $Z_t$ (and the control) by neural networks and iterate $u^{(k+1)} = \Phi(u^{(k)})$, each step a fixed-point update that propagates the backward equation, until convergence — a learning analogue of successive approximation. The learned filter is plugged in wherever the true filter would appear.</p>
+<p><strong>Results with numbers.</strong> On optimal execution with linear and nonlinear filters and on portfolio selection, with up to 50 assets, the learned policies are shown numerically to be close to the optimal controls (and to the exact-filter benchmark where one exists), demonstrating scalability where grid-based dynamic programming fails.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Filtering</strong> — estimating a hidden state in real time from noisy observations (the Kalman filter is the classic linear case).</li>
+<li><strong>Stochastic control</strong> — choosing actions over time to optimize an expected objective when the system is random.</li>
+<li><strong>FBSDE (forward–backward SDE)</strong> — a coupled pair of stochastic equations whose solution encodes an optimal control problem.</li>
+<li><strong>Recurrent neural network</strong> — a network that processes a sequence while maintaining an internal memory, suited to time series.</li>
+<li><strong>Picard iteration</strong> — solving a fixed-point equation by repeatedly substituting the current guess until it stabilizes.</li>
+<li><strong>Optimal execution</strong> — the problem of buying or selling a large position over time to minimize price impact and cost.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The method is trained and tested on <em>simulated</em> dynamics the authors specify, so "close to optimal" is relative to their own model — real markets may violate those dynamics, and a mis-specified simulator trains a confidently wrong policy. Neural control strategies are also hard to audit and can behave unpredictably off the training distribution, a serious concern for live execution. As a research tool for high-dimensional partial-information problems it's genuinely useful; deploying it on real order flow would demand heavy validation first.</p>
+<h3>Bottom Line</h3>
+<p>Two neural networks — one to see through the noise, one to act on what it sees — can steer high-dimensional trading problems that classical methods simply can't reach.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Simple dynamic hedging in the rough Heston model</h2>
+  <p class="meta">Saad Souilmi, Mathieu Rosenbaum, Emmanuel Gnabeyeu, Giulia Nuzzo<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-18 &middot; <a href="http://arxiv.org/abs/2612.31558v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.31558v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Even though "rough" volatility models have no memoryless structure, you can still hedge an option perfectly with just the stock and one other option — you only have to compute the hedge the rough way, not the textbook way.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> To sell an option safely, a desk "hedges" it — holds offsetting positions that cancel the option's risk as the market moves. In the standard volatility models, a comforting fact holds: the stock price today tells you everything you need, and the hedge is a tidy derivative called a "Greek." But recent evidence says real volatility is <em>rough</em> — it wiggles far more erratically than classical models allow, with a long memory of its past path. Rough models fit the market beautifully, but they're <em>non-Markovian</em>: today's price alone isn't enough, the whole history matters. That raised a worry — would hedging in a rough world be hopelessly complicated?</p>
+<p><strong>The idea.</strong> The reassuring answer: no. The authors show that in the rough Heston model you can still eliminate <em>all</em> risk using just two instruments — the stock and one liquid option. The catch is that the hedge ratios (how much of each to hold) are <em>not</em> the familiar Greeks you'd read off a Black–Scholes-style formula. They must be computed according to the "rough volatility paradigm," which accounts for the model's memory. Think of it like steering a car with a delayed response: the controls still work, but you have to anticipate differently than in a car that responds instantly. They also examine what happens when you can only rebalance the hedge at discrete moments (as in real life), and — pointedly — what goes wrong if you stubbornly use a conventional, <em>misspecified</em> model and just re-calibrate it often.</p>
+<p><strong>What they found.</strong> A two-instrument hedge fully neutralizes risk in the rough Heston model, and it's "as easy to build" as in conventional models once you use the right quantities. Hedging accuracy degrades gracefully as you rebalance less often. But the warning is the memorable part: frequently re-calibrating a <em>wrong</em> (conventional) model to patch over its misspecification can produce <strong>significant hedging errors</strong> — a quantified caution against a very common industry habit.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The rough Heston model has price $S_t$ and variance $V_t$ with the variance driven by a <em>fractional</em> kernel. In Volterra form,
+$$dS_t = S_t\sqrt{V_t}\,dW_t, \qquad V_t = V_0 + \int_0^t K(t-s)\,\lambda(\theta - V_s)\,ds + \int_0^t K(t-s)\,\nu\sqrt{V_s}\,dB_s,$$
+where $W,B$ are Brownian motions with correlation $\rho$, $\lambda$ the mean-reversion speed, $\theta$ the long-run variance, $\nu$ the vol-of-vol, and the <strong>rough kernel</strong> $K(t)=t^{H-1/2}/\Gamma(H+1/2)$ with <strong>Hurst parameter</strong> $H\in(0,1/2)$. The power-law kernel is what makes $V_t$ non-Markovian: its value depends on the full past.</p>
+<p><strong>The key equations.</strong> Despite non-Markovianity, option prices admit a representation in terms of the <strong>forward variance curve</strong> $\xi_t(u)=\mathbb{E}[V_u\mid\mathcal{F}_t]$, an infinite-dimensional but tractable state. A self-financing hedge of a target option with price $P_t$ holds $\Delta_t$ in the stock and $\phi_t$ in a liquid hedging option $C_t$ so that
+$$dP_t = \Delta_t\,dS_t + \phi_t\,dC_t,$$
+with $\Delta_t$ and $\phi_t$ chosen to cancel the two risk drivers (the spot shock $dW_t$ and the volatility shock $dB_t$). Because there are two independent risks and two instruments, exact replication is possible; the ratios are obtained from sensitivities of $P$ and $C$ to $S$ and to the forward-variance curve — <strong>not</strong> from standard constant-vol Greeks.</p>
+<p><strong>The method.</strong> Prices and the required sensitivities are computed via the <strong>characteristic function / affine Volterra</strong> machinery of rough Heston (a fractional Riccati equation), then the two hedge weights solve a small linear system at each instant. The authors run a <strong>discretization-error analysis</strong> (hedge rebalanced on a finite time grid) and a <strong>misspecification experiment</strong>: hedge the rough market using a conventional stochastic-vol model that is re-calibrated frequently, and measure the residual risk.</p>
+<p><strong>Results with numbers.</strong> The paper reports that the two-instrument strategy eliminates all sources of risk in the continuous limit; hedging error scales with the rebalancing interval (finer grids → smaller error); and frequently recalibrating a misspecified conventional model leads to significant hedging errors relative to the correct rough hedge — quantified in their numerical experiments.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Hedging</strong> — holding offsetting positions so a portfolio's value is insensitive to market moves.</li>
+<li><strong>Markovian / non-Markovian</strong> — Markovian means the present state alone determines the future; non-Markovian means the past path still matters.</li>
+<li><strong>Rough volatility</strong> — a model where volatility is far more jagged than Brownian motion, matching observed market behavior.</li>
+<li><strong>Hurst parameter ($H$)</strong> — a number measuring a process's roughness; $H<1/2$ means rough with long memory.</li>
+<li><strong>Forward variance curve</strong> — today's expectation of future instantaneous variance at each horizon, the natural state variable for rough models.</li>
+<li><strong>Greeks</strong> — sensitivities of an option's price to inputs (e.g. delta to the stock); the standard but here-inadequate hedge ratios.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The clean "two instruments cancel all risk" result is a continuous-time idealization; in practice you rebalance discretely, the hedging option has bid-ask cost and finite liquidity, and the model's own parameters ($H$, $\nu$) are estimated with error. The real value is less the perfect hedge and more the quantified warning that papering over a wrong model with constant re-calibration is dangerous. A desk already running rough Heston for pricing could adopt these hedges; one wedded to classical models gets a concrete reason to worry.</p>
+<h3>Bottom Line</h3>
+<p>Rough volatility doesn't break hedging — it just means you must hedge the rough way, and quietly re-fitting the old model instead will cost you.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Oligopolistic Kyle Models: Discrete-Time Limits and Continuous-Time Admissibility</h2>
+  <p class="meta">Seongjin Kim, Jin Hyuk Choi, Byung Hwa Lim<br>
+    <span class="cat">q-fin.TR</span> &middot; 2026-12-16 &middot; <a href="http://arxiv.org/abs/2612.25661v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.25661v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>When a few market makers compete imperfectly to trade against an informed insider, the math of who profits — and how prices move — can be pinned down exactly, and the continuous-time version turns out to be the honest limit of the step-by-step one.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Markets have insiders — traders who know something others don't — and market makers who quote prices and absorb orders. The famous Kyle model explains how an insider slyly trades to avoid revealing their information and how prices gradually leak it. But the classic setup assumes market makers are a perfectly competitive crowd that makes zero profit. Reality is messier: often only a handful of dealers quote, and they have market power. How does <em>imperfect competition</em> among market makers change who earns the money, and how prices respond to trades? And a subtler math puzzle: the clean continuous-time version of these models is mathematically ill-posed (prices can misbehave), so how do you even define an equilibrium properly?</p>
+<p><strong>The idea.</strong> The authors study Kyle-type models with a fixed, finite number of competing market makers — an <em>oligopoly</em>. In discrete time (trading happens in rounds) they prove there's exactly one sensible <em>linear</em> equilibrium, in two flavors: one where the insider can see the random "noise" orders of other traders, and one where they can't. Then they tackle continuous time by reformulating everything in terms of a <em>belief process</em> — tracking what the market makers collectively believe the true value is — which sidesteps the ill-posedness. They show these continuous-time equilibria aren't arbitrary: they emerge as the precise limits of the discrete ones as trading rounds become infinitely frequent, like a movie emerging from faster and faster frames.</p>
+<p><strong>What they found.</strong> Imperfect competition produces effects absent from the classic model: <strong>temporary price impact</strong> (a trade pushes the price, which then partly rebounds) and <strong>negative autocorrelation</strong> in price changes (an up-tick tends to be followed by a pull-back). And the money moves: market power <strong>shifts profits from the informed trader to the market makers</strong>. They also give explicit convergence rates and, elegantly, show that the technical "finite-variation" restriction often imposed on the insider's strategy actually has an <em>informational</em> meaning — it corresponds to whether the insider can observe noise trades.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> A single risk-neutral informed trader knows the asset's liquidation value $v$ (with prior variance $\Sigma_0$). There are $N$ competing market makers. Noise traders submit random order flow $u$. In discrete time over periods $k=1,\dots,n$, the insider submits $\Delta x_k$ and market makers set prices from observed aggregate order flow $\Delta y_k = \Delta x_k + \Delta u_k$.</p>
+<p><strong>The key equations.</strong> A <em>linear equilibrium</em> posits insider trading proportional to mispricing and a pricing rule linear in order flow,
+$$\Delta x_k = \beta_k\,(v - p_{k-1})\,\Delta t, \qquad \Delta p_k = \lambda_k\,\Delta y_k,$$
+where $p_{k-1}$ is the pre-trade price, $\beta_k$ the insider's trading intensity, $\lambda_k$ <strong>Kyle's lambda</strong> (price impact per unit order flow), and $\Delta t$ the period length. Under imperfect competition the $N$ market makers' first-order conditions modify the classic rule to
+$$\lambda_k = \frac{1}{\,c(N)\,}\cdot\frac{\sqrt{\Sigma_k}}{\sigma_u}\quad\text{(schematically)},$$
+with $\Sigma_k$ the posterior variance of $v$ after round $k$, $\sigma_u$ the noise-trade volatility, and $c(N)$ a competition factor that recovers the Kyle benchmark as $N\to\infty$. In continuous time the authors replace prices with a <strong>belief process</strong> $\pi_t = \mathbb{E}[v\mid\mathcal{F}^{MM}_t]$ (the market makers' conditional expectation), whose dynamics are well-posed where the raw price dynamics are not.</p>
+<p><strong>The method.</strong> In discrete time they prove <strong>existence and uniqueness</strong> of the linear equilibrium by solving the coupled backward recursions for $(\beta_k,\lambda_k,\Sigma_k)$ via dynamic programming / fixed-point arguments, separately for observable and unobservable noise. For continuous time they take the <strong>discrete-to-continuous limit</strong>, proving convergence (with explicit rates in the number of periods) of the belief-process equilibria. <strong>Admissibility</strong> splits into the finite-variation restriction on the insider's strategy versus an unrestricted class with a martingale component, and they show the former is justified exactly when noise is observable.</p>
+<p><strong>Results with numbers.</strong> The headline deliverables are structural rather than empirical: explicit convergence rates as $n\to\infty$; existence/uniqueness in both information regimes; and qualitative predictions — temporary (mean-reverting) price impact and negative return autocorrelation under imperfect competition, with profits shifting from the insider to the $N$ market makers as competition weakens.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Kyle model</strong> — a canonical model of how an informed trader's orders move prices and reveal information over time.</li>
+<li><strong>Market maker</strong> — a dealer who continuously quotes buy/sell prices and absorbs order flow.</li>
+<li><strong>Oligopoly / imperfect competition</strong> — a market with few enough sellers that each has price-setting power.</li>
+<li><strong>Kyle's lambda ($\lambda$)</strong> — the price impact coefficient: how much the price moves per unit of net order flow; the inverse of liquidity.</li>
+<li><strong>Belief process</strong> — the market makers' running conditional expectation of the true value, used as a well-posed state variable.</li>
+<li><strong>Finite-variation strategy</strong> — a trading path smooth enough not to have a random "wiggle" (martingale) component; here tied to observing noise trades.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is equilibrium theory, not a tradeable recipe — it clarifies <em>mechanisms</em> (who profits, why price impact is temporary) rather than fitting data, and its predictions (negative autocorrelation, profit shift) would need careful empirical testing on real order books. The linear-equilibrium and risk-neutrality assumptions are strong, and real market making involves inventory risk and fleeting competition the model abstracts away. For researchers and exchange designers it sharpens intuition about liquidity and insider rents; a trading desk won't run it directly.</p>
+<h3>Bottom Line</h3>
+<p>Give market makers real bargaining power and the Kyle world changes shape — prices rebound, profits migrate to the dealers, and the slippery continuous-time story becomes the clean limit of the discrete one.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
