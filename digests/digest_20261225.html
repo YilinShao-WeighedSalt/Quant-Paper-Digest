@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 25, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 25, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> The Price of Being Right: A Quantitative Theory of the Limits of Market Efficiency</h2>
+  <p class="meta">Sebastian Sonntag<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-24 &middot; <a href="http://arxiv.org/abs/2612.40434v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.40434v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>If gathering information costs money, prices can never be perfectly right — and this paper measures, in hard numbers, exactly how wrong they must stay.</p>
+<h3>Plain English</h3>
+<p>Imagine a stock whose "true" value nobody can see directly. Some traders could dig up the truth — read the filings, build the models — but that work costs real money. Here is the catch that has haunted economics since the 1980s (the Grossman–Stiglitz paradox): if the market price already reflected everything the diggers know, then nobody would bother paying to dig, because they could just read the free price. But if nobody digs, the price reflects nothing. So a perfectly informative price is self-defeating. The price <em>must</em> stay a little wrong, precisely so that digging still pays off.</p>
+<p>Everyone accepts that story qualitatively. What this monograph does is turn it into an accounting identity: it treats the leftover wrongness in prices as a <em>budget</em> that the market is forced to spend, and it itemizes the bill. Part of the budget is paid to information (the cost of research), part to trading capacity (you can only push so much money through a market), and part to verification (making sure claims are true). The author then proves four "laws" that bound how big each line item has to be.</p>
+<p>The flavor of the results: in a competitive market, the total risk appetite of all investors, multiplied by the squared "quality" of the mispricing, can never fall below twice what society spends on information. In a market cornered by a single informed insider, a full one-third of the uncertainty about value survives all the way to the announcement — the insider rations out their edge to keep profiting. And in a market with fixed trading fees, price discovery doesn't fade away gently as fees rise; it snaps off abruptly at a critical fee level.</p>
+<p>What is genuinely new here is not that prices are imperfect — it's the move from "prices are imperfect" to "here is the sharp constant, proven, and machine-checked." Several of the core inequalities were verified in the proof assistant Lean 4, so the algebra is checked by a computer rather than trusted to a referee.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> There is a risky asset with an unobserved fundamental value $v$. The market clears at a price $p$, and the object of study is the <em>price error</em> $e = p - v$. Agents have preferences summarized by a <em>risk tolerance</em> $\tau$ (the reciprocal of risk aversion), and information can be acquired at a cost. The model is posed as a <em>conditional equilibrium</em>: given what information is purchased, prices and allocations form an equilibrium, and the analysis derives lower bounds on $e$ that hold across whole classes of economies.</p>
+<p><strong>The key equations.</strong> Law (I), under the instrumental-value hypothesis in a price-taking economy, states
+$$ T \cdot \mathrm{SR}^2(e) \;\ge\; 2K, $$
+where $T$ is aggregate risk tolerance (summed over agents), $\mathrm{SR}(e)$ is the Sharpe ratio of the price error (its mean divided by its standard deviation, measuring how "systematic" the mispricing is), and $K$ is total information expenditure. The reading: you cannot drive the mispricing's quality down unless you are willing to spend on information, and the trade-off is exactly linear with a constant of $2$.</p>
+<p>Law (III) concerns a strategic insider. With Gaussian fundamentals, an observable entry window, and affine-Markov continuation play, every pure-strategy equilibrium leaves
+$$ \frac{\operatorname{Var}(v \mid \text{price history})}{\operatorname{Var}(v)} \;\ge\; \tfrac{1}{3}, $$
+with equality only under the normal law. So at the moment the truth is announced, a third of the prior variance is still unresolved — the single insider deliberately leaks slowly.</p>
+<p><strong>The method.</strong> The lower bounds are established by <em>verification theorems</em>: one guesses the equilibrium value function, proves it satisfies the relevant optimality (Bellman / first-order) conditions, and thereby certifies optimality rather than searching for it. The strategic-trading laws use the Kyle–Back continuous-auction framework with affine Markov strategies. Crucially, the "algebraic and finite-state cores" — the exact constants like the $2$ and the $1/3$ — are formalized in <strong>Lean 4</strong>, and selected numerical bounds use <em>outward-rounded interval arithmetic</em> so that rounding never makes a false claim look true.</p>
+<p><strong>Results with numbers.</strong> The sharp finite-state log-utility constant in Law (I) is proved under a public-covariance normalization. Law (III) pins the residual-variance ratio at exactly $1/3$ in the Gaussian case (and $\ge 1/3$ otherwise). Law (IV) shows price discovery terminating discontinuously at a maximal sustainable charge, with a committed-capacity floor of $2k$. A joint-budget theorem rules out profitable round trips for $N \ge 2$ informed traders on a moving fundamental.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Grossman–Stiglitz paradox</strong> — the impossibility of a price that is both perfectly informative and worth anyone's cost to inform.</li>
+<li><strong>Risk tolerance</strong> — how much risk an investor will shoulder for a given expected reward; the inverse of risk aversion.</li>
+<li><strong>Sharpe ratio</strong> — a reward-to-variability measure, here applied to the price <em>error</em> rather than to returns.</li>
+<li><strong>Verification theorem</strong> — a proof technique that confirms a candidate strategy is optimal by checking it solves the optimality conditions.</li>
+<li><strong>Kyle–Back model</strong> — the canonical continuous-time model of how an informed insider trades against market makers and noise traders.</li>
+<li><strong>Lean 4</strong> — a proof-assistant language in which theorems are written so a computer mechanically checks every logical step.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a monograph of equilibrium <em>bounds</em>, not a trading tool: the sharp constants lean on strong structural assumptions (price-taking or a single Gaussian insider, affine strategies, specific utility forms) that real markets violate in messy ways. The instrumental-value hypothesis is derived only "where possible," and its documented failures matter. What a practitioner gains is intuition and sanity checks — a sense of the irreducible floor on mispricing — rather than a number to plug into a desk model.</p>
+<h3>Bottom Line</h3>
+<p>Market efficiency isn't free, and this paper writes out the invoice — constant by constant, theorem by machine-checked theorem.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Arbitrage-free Bachelier SSVI surfaces and their connection to Normal SABR</h2>
+  <p class="meta">Fabien Le Floc&#x27;h<br>
+    <span class="cat">q-fin.PR</span> &middot; 2026-12-21 &middot; <a href="http://arxiv.org/abs/2612.34912v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.34912v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A clean, arbitrage-proof recipe for drawing the "volatility smile" of interest-rate options — one that, unlike the industry-standard formula, never accidentally implies a negative probability.</p>
+<h3>Plain English</h3>
+<p>An option is a contract to buy or sell something later at a price fixed today. Its market value depends on how much the underlying thing is expected to wobble — its <em>volatility</em>. Traders don't quote volatility as a single number; they quote a whole curve of it, one value per strike price, and that curve is famously not flat. Plotted, it bends into a smile or a smirk. A bank needs a smooth mathematical <em>surface</em> that passes through the handful of volatilities actually traded and fills in the gaps — so it can price the contracts nobody quoted.</p>
+<p>There's a trap. A badly drawn surface can imply something impossible: a negative probability for some future price. That's "arbitrage" — free money — and any surface that permits it is garbage. For ordinary stock options there's a popular, well-behaved surface formula called SSVI. But interest rates have a quirk: they can go <em>negative</em>, so the stock-market math (which assumes prices stay positive and move in percentage terms) doesn't fit. Rates desks instead use the <em>Bachelier</em>, or "normal," model, where the thing moves in absolute dollar steps rather than percentage steps.</p>
+<p>This paper builds the SSVI idea <em>inside</em> the normal world. It works out exactly when the resulting surface is arbitrage-free (the safe region turns out to be wider than the stock-market version allows), and it hands traders simple closed formulas connecting it to SABR — the model desks already use. The payoff: a formula that is simpler than the long-trusted "Hagan" approximation, more accurate in several regimes, and — the headline — one that <em>never</em> produces a negative probability density, a failure Hagan's expansion is notorious for near low strikes.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> In the Bachelier (normal) model the forward rate $F_t$ follows arithmetic Brownian motion,
+$$ dF_t = \sigma \, dW_t, $$
+where $\sigma$ is the (absolute) normal volatility and $W_t$ is a Brownian motion — contrast this with Black–Scholes' geometric $dF_t = \sigma F_t\, dW_t$, which forbids negative rates. The object being parameterized is the <em>normal total implied variance</em> $w(k) = \sigma_N(k)^2\, T$ as a function of (absolute) moneyness $k = K - F$, strike minus forward, over maturity $T$.</p>
+<p><strong>The key equations.</strong> The SSVI shape expresses total variance through a single smooth, hyperbola-like curve,
+$$ w(k,\theta) = \frac{\theta}{2}\Big( 1 + \rho\,\varphi(\theta)\,k + \sqrt{\big(\varphi(\theta)\,k + \rho\big)^2 + 1 - \rho^2}\,\Big), $$
+where $\theta$ is the at-the-money total variance level, $\rho \in (-1,1)$ controls the skew (the tilt of the smile), and $\varphi(\theta)$ is a curvature function setting how sharply the wings steepen. The no-arbitrage requirement comes from the Breeden–Litzenberger fact that the risk-neutral density is the second strike-derivative of the call price,
+$$ q(K) = \frac{\partial^2 C}{\partial K^2} \;\ge\; 0, $$
+which translates into a <em>butterfly</em> condition on $w$ and its derivatives; the paper shows this condition is laxer in the normal model (a wider admissible region) than in Black–Scholes.</p>
+<p><strong>The method.</strong> The authors derive the surface as the <em>large-maturity limit of the Normal Heston model</em>, which produces the SSVI hyperbola in normal total variance, and then establish closed-form no-arbitrage bounds (linear wings give a defective density, so they characterize the moment formulas tying wing slopes to the tails of the underlying). They supply explicit maps from Normal SABR parameters into the surface, giving an analytic alternative to Hagan's asymptotic expansion.</p>
+<p><strong>Results with numbers.</strong> A scale-invariant "backbone" version is proved free of static arbitrage <em>at all maturities</em>. The closed-form map from Normal SABR is reported as simpler than Hagan's formula, more accurate in several regimes, and — unlike Hagan's — never negative in the density. The construction is demonstrated by calibrating to EUR and GBP swaption surfaces.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Implied volatility surface</strong> — the full map of option-implied volatilities across strikes and maturities.</li>
+<li><strong>Bachelier / normal model</strong> — an option model where the underlying moves in absolute steps, allowing negative values (vital for rates).</li>
+<li><strong>SSVI</strong> — "Surface Stochastic Volatility Inspired," a compact parameterization of the whole volatility surface designed to avoid arbitrage.</li>
+<li><strong>Static arbitrage</strong> — a riskless profit extractable today from the quoted prices alone; a valid surface must permit none.</li>
+<li><strong>Breeden–Litzenberger</strong> — the result that the second derivative of call price with respect to strike equals the risk-neutral probability density.</li>
+<li><strong>SABR / Hagan formula</strong> — a widely used stochastic-volatility model and the asymptotic volatility approximation (by Hagan and coauthors) that desks rely on.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a well-scoped, practical advance rather than a revolution: it fixes a known, embarrassing defect (negative densities) in the rates-desk toolkit and gives cleaner closed forms. The main caveats are that it inherits the normal model's own limitations and the Heston large-maturity motivation, and that "more accurate in several regimes" means not uniformly everywhere. For a swaptions quant, though, an arbitrage-free, density-positive, SABR-compatible surface is immediately usable.</p>
+<h3>Bottom Line</h3>
+<p>It gives interest-rate desks the smile-fitting workhorse they already love, with the one bug that has always bitten them — impossible negative probabilities — finally removed.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Neural De-Americanisation for Implied Volatility</h2>
+  <p class="meta">Ruben Wiedemann, Antoine Jacquier, Lukas Gonon<br>
+    <span class="cat">q-fin.CP</span> &middot; 2026-12-22 &middot; <a href="http://arxiv.org/abs/2612.37692v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.37692v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A neural network that, in one pass, strips the "you can exercise early" premium out of American option prices — a chore that used to require slow, repeated numerical pricing contract by contract.</p>
+<h3>Plain English</h3>
+<p>Most options come in two flavors. A <em>European</em> option can only be cashed in on one fixed date; an <em>American</em> option can be cashed in any time up to expiry. That early-exercise freedom is worth something, so an American option costs a bit more — it carries an "early-exercise premium" baked into its market price. The trouble is that almost all the clean, fast mathematics of options was built for the European kind. So when a desk wants to read the market's volatility expectations off real traded options — most of which are American — it first has to <em>subtract out</em> that early-exercise premium to recover what the equivalent European price would have been. That step is called de-Americanisation.</p>
+<p>The old way is clumsy. For every single contract you guess a volatility, run a slow numerical American-option pricer, check whether it matches the quote, adjust, and repeat — then do it all again inside a loop that also estimates the cost of carrying the stock. Multiply that by a whole option chain and you've burned serious compute, and you've assumed each contract lives in its own little constant-volatility world, which is physically wrong.</p>
+<p>This paper trains a <em>transformer</em> — the same architecture behind modern language models — to do the whole job at once. Instead of fitting each contract separately, it learns the entire map from "here is a messy American option chain" straight to "here are the equivalent European implied volatilities (plus the leftover carry)." The clever move is that all the expensive numerical pricing happens <em>once</em>, offline, to manufacture training examples; after that, a real option chain is converted in a single forward pass. The result keeps the honest assumption of one shared local-volatility function across the whole chain, which the old per-contract method couldn't afford.</p>
+<p>On 2025 data it never saw during training, across nineteen US stocks, more than 99% of contracts land back inside the bid-ask spread — and it runs over ten times faster on an ordinary CPU.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> An American option value decomposes as
+$$ V^{\mathrm{Am}} = V^{\mathrm{Eu}} + \mathrm{EEP}, $$
+where $V^{\mathrm{Eu}}$ is the matching European value and $\mathrm{EEP} \ge 0$ is the early-exercise premium. The underlying is assumed to follow a single <em>local volatility</em> surface $\sigma_{\mathrm{loc}}(S,t)$ — volatility that depends on price $S$ and time $t$ — so one consistent dynamics must explain the whole smile and term structure simultaneously, rather than a separate constant per contract. The targets are the pseudo-European implied volatilities and a residual carry curve (the net cost, interest rate $r$ minus dividend yield $q$, of holding the stock).</p>
+<p><strong>The key idea, as inference.</strong> Rather than inverting the coupled, ill-conditioned calibration directly, the authors treat de-Americanisation as <em>amortized Bayesian inference</em>. They specify a prior over plausible American chains — a generative volatility-surface model learned from historical data, combined with samplers for interest-rate and carry curves, discrete dividends, and bid–ask quotes — and draw many synthetic (chain, truth) pairs. A transformer $f_\phi$ with weights $\phi$ is trained to approximate the <em>marginal posterior quantiles</em> of the implied volatility and carry given an input chain $x$:
+$$ f_\phi(x) \;\approx\; Q_\tau\!\big(\text{IV}, \text{carry} \mid x\big), $$
+where $Q_\tau$ is the $\tau$-quantile of the posterior. Training minimizes the <em>pinball (quantile) loss</em>
+$$ \rho_\tau(u) = u\big(\tau - \mathbf{1}\{u < 0\}\big), $$
+summed over target quantiles $\tau$, with $u$ the residual between prediction and truth — this is the standard loss whose minimizer is the conditional quantile.</p>
+<p><strong>The method.</strong> This is <em>simulation-based / amortized inference</em>: the costly numerical American pricing is pushed entirely into generating the training set, so that at run time the network replaces an iterative calibration loop with one forward pass. Prices are linked to densities throughout via the usual Breeden–Litzenberger relationship underlying implied-volatility construction.</p>
+<p><strong>Results with numbers.</strong> On out-of-sample 2025 chains across nineteen US equities, over <strong>99%</strong> of contracts reprice <em>inside the quoted bid–ask spread</em>. On the hardest subset — near-the-money puts beyond three months, where the constant-volatility assumption injects the most bias — the network hits <strong>98%</strong>, versus <strong>88%</strong> for the classical per-contract procedure. Inference on CPU is <strong>more than an order of magnitude</strong> faster, because the numerical American pricing was moved offline.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>De-Americanisation</strong> — removing the early-exercise premium from an American option's price to recover an equivalent European price.</li>
+<li><strong>Early-exercise premium</strong> — the extra value an American option carries from the right to be exercised before expiry.</li>
+<li><strong>Local volatility</strong> — a volatility that is a deterministic function of the current price and time, consistent across the whole surface.</li>
+<li><strong>Amortized inference</strong> — paying a one-time offline training cost so that every later query is answered in a single cheap pass.</li>
+<li><strong>Pinball (quantile) loss</strong> — an asymmetric loss function whose minimizer is a chosen quantile of the target distribution.</li>
+<li><strong>Transformer</strong> — an attention-based neural network that ingests a whole set (here, an option chain) and outputs predictions jointly.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The 99% figure is impressive but rests on a learned prior; if live markets drift outside the historical regimes the generative model was trained on, calibration confidence can quietly degrade, and the network gives quantiles rather than a guaranteed arbitrage-free surface. It also assumes the local-volatility picture is the right physics, which skips stochastic-volatility and jump effects. Still, as a fast, batched preprocessing step for surface construction, this looks genuinely deployable.</p>
+<h3>Bottom Line</h3>
+<p>Teach a transformer the slow math once, and it does an afternoon's worth of American-option de-Americanisation in a single blink.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Loss-Versus-Rebalancing for Proprietary AMMs: A Local-Time Comparison with Constant-Function Market Makers</h2>
+  <p class="meta">Santiago Di Paolo, Agustín Muñoz González, Juan Pablo Pinasco<br>
+    <span class="cat">q-fin.TR</span> &middot; 2026-12-23 &middot; <a href="http://arxiv.org/abs/2612.39489v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.39489v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>It pins down exactly how much money a crypto liquidity pool bleeds to faster traders — and shows a pool repriced by its own operator can cut that bleed to a tidy option-like fee instead of a constant drip.</p>
+<h3>Plain English</h3>
+<p>On a crypto exchange built as an <em>automated market maker</em> (AMM), there's no traditional order book. Instead, a pool of two assets quotes prices from a fixed formula, and anyone can trade against it. The best-known kind, a <em>constant-function</em> market maker like Uniswap, follows a rigid curve: the more you buy, the worse your price gets, in a shape set in stone.</p>
+<p>Here's the problem for the people who fund these pools (the "liquidity providers"). The pool's quotes don't update instantly when the real market price moves. So when, say, the price of the asset jumps on a fast exchange, an arbitrageur swoops in and trades against the pool's now-stale price, pocketing the difference. That steady leakage has a name: <em>loss-versus-rebalancing</em> (LVR) — the gap between how the pool actually performs and how a nimble trader who simply rebalanced a matching portfolio would have done. It is the toll the pool pays for being slow.</p>
+<p>This paper studies a newer design, the <em>proprietary</em> AMM, where a single operator actively re-prices the pool around its own best guess of fair value — more like a real market maker quoting a bid and an ask. The question: does active repricing change the toll? The answer is yes, and in an elegant way. For the old rigid pool, the toll is a <em>constant rate</em> of bleeding, like a leaky faucet that drips at the same speed no matter what. For the repriced pool, the toll turns into a <em>per-update charge</em> that looks exactly like the price of a little option — specifically a "strangle" bet — and that charge shrinks the faster the operator can update. The upshot: speed of <em>information</em> (how fresh your fair-value estimate is), not speed of <em>trading</em>, is what actually saves the liquidity provider money. And under the right timing on Ethereum, the gross toll can even hit zero.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let the market price be a continuous process $P_t$; for the clean results it is a Brownian motion with volatility $\sigma$. A market maker's quotes are described by a <em>depth measure</em> $\mu$ — how much liquidity sits at each price level — which for a smooth curve is a density and for a quote ladder is a sum of point masses. The central object is the pool's loss-versus-rebalancing.</p>
+<p><strong>The key equations.</strong> The paper's organizing identity expresses LVR through the price's <em>local time</em>: LVR is
+$$ \mathrm{LVR} = \tfrac{1}{2}\int L_T^{x}\, \mu(dx), $$
+i.e. half the price's local time integrated against the depth measure, where $L_T^{x}$ is the amount of "time" (in the local-time sense of Tanaka's formula) the price $P$ spends near level $x$ up to horizon $T$, and $\mu(dx)$ is the depth the pool offers there. For a constant-function market maker under Brownian price, this reduces to the classical rate
+$$ \mathrm{LVR\ rate} = \frac{\sigma^2}{8}. $$
+For the proprietary AMM, when the quote is re-centred at fair value, the information lag is $L$, and one informed taker trades at the end of each window, the expected charge net of the half-spread $h$ is a <strong>Bachelier strangle</strong>:
+$$ 2\sigma\sqrt{L}\;\psi\!\left(\frac{h}{\sigma\sqrt{L}}\right), \qquad \psi(z) = \varphi(z) - z\big(1 - \Phi(z)\big), $$
+where $\sigma$ is volatility, $L$ the information lag, $h$ the half-spread, and $\varphi,\Phi$ are the standard normal density and cumulative distribution. The function $\psi$ is exactly the normalized value of a Bachelier (normal-model) option — the charge is the expected cost of being picked off, $\mathbb{E}[(|X| - h)^+]$ with $X \sim \mathcal{N}(0,\sigma^2 L)$.</p>
+<p><strong>The method.</strong> The authors prove the local-time identity for atomic depth measures and then show, by a limiting argument, that a fixed quote ladder never re-centred <em>converges</em> to the smooth curve's LVR as the spacing between rungs shrinks to zero — tying the discrete on-chain reality to the continuous theory. Re-centring at every update is what converts the constant rate into the per-window option charge.</p>
+<p><strong>Results with numbers.</strong> Shortening the <em>block time</em> leaves a CFMM's LVR of $\sigma^2/8$ unchanged — it merely reshuffles it between fees collected and arbitrage lost. Shortening the <em>information lag</em> $L$, by contrast, genuinely lowers the proprietary AMM's charge (the strangle shrinks with $\sqrt{L}$). On Ethereum, builder-side ordering supplies one sufficient condition for <strong>zero gross LVR</strong>: equal latency for maker and taker, each submitting the instant it receives its information.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Automated market maker (AMM)</strong> — an exchange that quotes prices from a formula and a pooled inventory instead of an order book.</li>
+<li><strong>Constant-function market maker (CFMM)</strong> — an AMM whose reserves must always satisfy a fixed equation (e.g. $x\cdot y = k$), giving a rigid price curve.</li>
+<li><strong>Loss-versus-rebalancing (LVR)</strong> — the systematic loss a pool suffers relative to a trader who continuously rebalances the same holdings.</li>
+<li><strong>Local time</strong> — a measure of how much time a stochastic process spends in the immediate vicinity of a given level.</li>
+<li><strong>Depth measure</strong> — the distribution describing how much liquidity a market maker offers at each price.</li>
+<li><strong>Bachelier strangle</strong> — the value, under the normal option model, of a bet that pays when the price moves far in either direction beyond a band.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The cleanest results assume a Brownian price and a single informed taker trading once per window — real order flow is lumpier, with many takers, jumps, and gas costs the model abstracts away. The "zero gross LVR" condition leans on favorable Ethereum block-building timing that a liquidity provider does not control. Still, the local-time framing is a genuinely useful lens, and the message — that fresher information, not faster trading, protects providers — is actionable for anyone designing on-chain market makers.</p>
+<h3>Bottom Line</h3>
+<p>A liquidity pool's losses are just an option it keeps writing to arbitrageurs — and repricing fast enough shrinks that option toward nothing.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Online portfolio selection with regret $O(d \log T)$ in memory and time per round independent of $T$</h2>
+  <p class="meta">Vincent Jouanne, Maria Laura Santoni, Matthew L. Scullin<br>
+    <span class="cat">q-fin.ST</span> &middot; 2026-12-22 &middot; <a href="http://arxiv.org/abs/2612.38058v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.38058v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A rebalancing rule that keeps pace with the best fixed portfolio seen only in hindsight — using a fixed-size memory and a fixed cost per day, no matter how many years it runs.</p>
+<h3>Plain English</h3>
+<p>Suppose every day you split your money across the same handful of stocks, see how they did, and rebalance for tomorrow. A natural benchmark is the single <em>fixed</em> split that would have been best in hindsight — if, knowing the whole future, you had picked one allocation and stuck to it (rebalancing back to it daily). You can't know that split in advance, of course. The question online-learning theorists ask is: how close can a rule that sees the data only one day at a time get to that hindsight-best allocation?</p>
+<p>A famous answer from the 1990s — Cover's "universal portfolio" — gets remarkably close: the shortfall in log-wealth grows only like the logarithm of the number of days, which is provably the best possible. The catch has always been cost. The algorithms that achieve this best-possible closeness have to remember <em>every day that ever happened</em> and do more work each passing day. Run one for years and both its memory and its daily compute balloon without limit — a dealbreaker for anything real-time.</p>
+<p>This paper closes that gap. It presents an algorithm that achieves the same best-possible closeness to the hindsight portfolio, yet whose memory and daily computation are <em>bounded forever</em> — they depend only on how many assets you trade, not on how long you've been running. It also never needs to be told the time horizon in advance. The trick is a bit of bookkeeping: it replaces each past day's exact contribution with a cheap stand-in function, bundles all the "boring" low-leverage days into a single running matrix, keeps only a bounded number of the genuinely informative days in full, gently forgets the bundle over time, and takes a few fast gradient steps instead of solving a fresh optimization each day. Remarkably, the authors had the whole proof <em>machine-checked</em> in Lean 4 — including an explicit count of memory registers and operations.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> There are $d$ assets and $T$ rounds. On round $t$ the learner picks a portfolio $b_t$ from the probability simplex $\Delta^{d-1} = \{b \in \mathbb{R}^d : b_i \ge 0, \sum_i b_i = 1\}$, then observes a gross-return vector $x_t \in \mathbb{R}^d_{+}$ (each coordinate is one plus that asset's return). Wealth is multiplied by $b_t \cdot x_t$, so cumulative log-wealth is $\sum_{t} \log(b_t \cdot x_t)$. The benchmark is the best <em>constantly rebalanced portfolio</em> (CRP) in hindsight, $b^\star = \arg\max_{b \in \Delta^{d-1}} \sum_t \log(b \cdot x_t)$.</p>
+<p><strong>The key quantity.</strong> Performance is measured by <em>regret</em>,
+$$ R_T \;=\; \max_{b \in \Delta^{d-1}} \sum_{t=1}^{T} \log(b \cdot x_t) \;-\; \sum_{t=1}^{T} \log(b_t \cdot x_t), $$
+the hindsight-best log-wealth minus what the online rule earned. Cover's universal portfolio attains $R_T = O(d \log T)$, which is optimal. The paper's main theorem gives, for <em>every</em> return sequence and every $T \ge 2$,
+$$ R_T \;\le\; \big(200\,d + 9(d-1)\big)\log T \;+\; (\text{a term independent of } T), $$
+with per-round memory and arithmetic bounded by polynomials in $d$ alone.</p>
+<p><strong>The method.</strong> Each past round's log-loss is replaced by a convex surrogate that is <em>quadratic below a threshold and logarithmic above it</em> (a Huber-like blend) — cheap to carry yet faithful where it matters. Low-leverage rounds are merged into a single matrix (a second-moment summary), discounted by "soft restarts" so old data fades, while a bounded number of high-impact rounds are kept individually. Rather than exactly minimizing each round, the learner moves by <em>twelve steps of a scaled gradient iteration</em> (a Newton-like update). The entire argument — and the resource counts — are verified in <strong>Lean 4</strong> on an idealized real-register machine.</p>
+<p><strong>Results with numbers.</strong> The verified bounds: at most $10^{20}(d-1)^{14}$ instructions per round (worst case), $2.5\times 10^{14}(d-1)^{10}$ on average, and at most $7\times 10^{6}(d-1)^{5}$ registers — enormous constants, but all <em>independent of $T$</em>, which is the point. Two variants keep the $O(d\log T)$ regret: one stores at most $57{,}000\,(d-1)^2$ rounds at $O(d^5)$ ops per round. A simpler scheme using only $d^2 + 2d$ numbers and $O(d^3)$ ops per round achieves the slightly weaker $O(d^2 \log T)$.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Online portfolio selection</strong> — choosing allocations sequentially, reacting to returns one round at a time without seeing the future.</li>
+<li><strong>Constantly rebalanced portfolio (CRP)</strong> — a fixed set of weights restored every period; the hindsight-best one is the benchmark.</li>
+<li><strong>Regret</strong> — the shortfall of an online rule versus the best fixed choice in hindsight, here measured in log-wealth.</li>
+<li><strong>Probability simplex</strong> — the set of nonnegative weights that sum to one, i.e. all valid fully-invested portfolios.</li>
+<li><strong>Scaled gradient / Newton step</strong> — an update that moves in the gradient direction rescaled by curvature information, converging fast.</li>
+<li><strong>Lean 4</strong> — a proof assistant in which both the theorem and the explicit resource counts are mechanically verified.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a theory result about <em>orders of growth</em>: the verified constants ($10^{20}$ operations) are astronomically larger than anything you'd run, so it is a proof of possibility, not a drop-in trading engine. It also assumes frictionless rebalancing with no transaction costs and compares only to fixed-weight benchmarks, not to adaptive strategies. The practical nugget is the simpler $O(d^2\log T)$, $O(d^3)$-per-round variant, which is genuinely lightweight.</p>
+<h3>Bottom Line</h3>
+<p>You can finally chase the hindsight-best portfolio forever on a fixed budget of memory and compute — proved down to the last register by a machine.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
