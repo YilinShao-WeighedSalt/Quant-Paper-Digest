@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 27, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 27, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> What is a robust stochastic volatility model? Measure changes, martingality and a common pricing method</h2>
+  <p class="meta">Artur Sepp, Parviz Rakhmonov<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-22 &middot; <a href="http://arxiv.org/abs/2612.36323v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.36323v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Of seven popular ways to let volatility wobble randomly, only one stays mathematically consistent when you switch from "what really happens" to "what prices imply" — and conveniently, a single pricing engine handles all seven.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Option prices depend on how much a stock is expected to jiggle between now and expiry — its volatility. But volatility is not a fixed number; it itself moves around randomly. So quants build "stochastic volatility" models: little equations that say both the stock price and its volatility are random, pushed about by chance. Here is the catch that this paper is really about. You fit (calibrate) such a model to the way the world has actually behaved — the so-called physical or real-world view. But to price an option you must switch to a different lens, the "risk-neutral" lens, which reweights outcomes to account for how much investors dislike risk. Switching lenses is a mathematical operation (a change of probability measure), and it is not free: a model that looks perfectly healthy in the real-world view can quietly break under the pricing lens. The worst failure is that the stock price stops behaving like a fair game — technically, it stops being a "true martingale" — which means the model secretly assumes a free lunch, a bubble, and your prices become nonsense.</p>
+<p><strong>The idea.</strong> The authors act like quality inspectors. They line up seven standard one-factor volatility models and ask of each: when I put on the pricing lens, does everything still hold together? Does volatility stay positive? Does it settle into a stable long-run distribution? And crucially, does the stock price remain a fair game? The reason this is subtle is that the "price of volatility risk" — the extra reward investors demand for volatility uncertainty — grows with volatility itself. That makes the mathematical object governing the lens-change (the Girsanov kernel) unbounded, and unbounded things are exactly where good behaviour goes to die. They sort these kernels into three flavours — proportional, deterministic, and inverse — and check closure under each.</p>
+<p><strong>What they found.</strong> Only one model survives all three flavours cleanly: lognormal volatility paired with a specific "quadratic drift" pull and a return–volatility coupling. For this one, they pin down the exact condition under which the stock price stays a fair game. And to show the practical point lands, they build one pricing engine that handles all seven models, calibrate every one to 38 real option surfaces across four asset classes, and find the surviving model is also the most accurate on 24 of them. The message: you can pick your model by whether it is mathematically admissible, because accuracy and consistency point the same way, and one engine prices them all.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Work on a filtered probability space with the stock price $S_t$ and its instantaneous volatility $\sigma_t$. Under the physical measure $\mathbb{P}$ the pair follows a two-dimensional diffusion, schematically
+$$dS_t = \mu(\sigma_t)S_t\,dt + \sigma_t S_t\,dW_t^{(1)}, \qquad d\sigma_t = b(\sigma_t)\,dt + a(\sigma_t)\,dW_t^{(2)},$$
+with $\mathrm{corr}(dW_t^{(1)}, dW_t^{(2)}) = \rho$. Here $\mu$ is the drift, $b$ the drift of volatility, $a$ its diffusion coefficient, and $W^{(1)},W^{(2)}$ correlated Brownian motions. To price, you move to an equivalent martingale measure $\mathbb{Q}$ via Girsanov's theorem, which multiplies the density by an exponential of a stochastic integral of the <em>market price of risk</em> $\theta_t$.</p>
+<p><strong>The key equations.</strong> The market price of volatility risk is taken proportional to volatility, $\theta_t = \lambda\,\sigma_t$, so the Girsanov kernel is unbounded in $\sigma_t$. Under $\mathbb{Q}$ the drift of $\sigma_t$ shifts, and the authors reduce each polynomial-drift family to a single exponent per kernel type. The surviving specification is lognormal volatility with quadratic drift
+$$d\sigma_t = \big(A + B\,\sigma_t - C\,\sigma_t^2\big)\,dt + \eta\,\sigma_t\,dW_t^{(2)},$$
+with return loading $\beta$ coupling returns to volatility. Here $A$ is a constant push, $B$ a linear mean-reversion term, $C$ the quadratic damping that keeps volatility from exploding, $\eta$ the vol-of-vol, and $\beta$ the strength of the return–volatility link. Their martingale theorem states: $S_t$ is a true $\mathbb{Q}$-martingale <strong>iff</strong> $C \ge \beta$, and only the proportional part of the kernel shifts $C$.</p>
+<p><strong>The method.</strong> Admissibility is checked by classifying Girsanov kernels and testing closure of the drift family together with the martingale property (so no strict local-martingale "bubble"). Pricing uses a <em>spectral semi-analytic method</em>: expand the pricing operator in eigenfunctions so European option values come from a transform rather than brute-force simulation, giving one engine for all seven specifications. Calibration is least-squares fitting to observed implied-volatility surfaces.</p>
+<p><strong>Results with numbers.</strong> Across seven one-factor specifications, only quadratic-drift lognormal volatility is closed under all three kernel types with a true-martingale asset price even under positive return–volatility dependence. Calibrated on 38 option surfaces spanning four asset classes, among the six specifications with a positive volatility state it attains the lowest root-mean-square implied-volatility error on 24 of those surfaces.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Stochastic volatility</strong> — a model where the amount a price jiggles is itself a random, moving quantity.</li>
+<li><strong>Change of measure (Girsanov)</strong> — the mathematical recipe for re-weighting probabilities to switch from the real-world view to the pricing view.</li>
+<li><strong>True martingale</strong> — a process that is a genuine fair game (expected future value equals today's), as opposed to a strict local martingale that secretly leaks value like a bubble.</li>
+<li><strong>Market price of risk</strong> — the extra expected return investors demand per unit of risk borne.</li>
+<li><strong>Spectral semi-analytic method</strong> — pricing by decomposing the problem into eigen-pieces so option values follow from a transform instead of heavy simulation.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is strictly a one-factor world; real markets often need two or more volatility factors and jumps, and the clean verdict may not survive those extensions. The analysis also leans on a specific proportional form for the price of volatility risk — plausible but an assumption. Still, for a desk already using one-factor stochastic vol, the practical payoff is concrete: pick the admissible specification and reuse one pricing engine.</p>
+<h3>Bottom Line</h3>
+<p>When you switch to the pricing lens, most volatility models quietly fall apart — pick the one that doesn't.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Online Queue-Position Estimation from Level-2 Order Books Using Level-3 Supervision</h2>
+  <p class="meta">Nick Firoozye, Philip Treleaven<br>
+    <span class="cat">q-fin.TR</span> &middot; 2026-12-22 &middot; <a href="http://arxiv.org/abs/2612.36065v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.36065v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>When you place a cheap order in a queue, you can't see how many orders are ahead of you — but by learning which cancellations were really fleeting bluffs, a computer can guess your place in line more than twice as accurately as the usual rules of thumb.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Imagine a bakery that sells bread at a fixed price, with a single line of customers waiting to buy. If you join the line, how soon you get served depends entirely on how many people are ahead of you. Stock exchanges work like this: when you post a "passive" buy order at a given price, you join a queue of other buy orders at that same price, and trades are filled first-come-first-served (FIFO). Your spot in that queue decides whether, and when, your order executes. The trouble is that the data most traders can afford — "Level-2" feeds — only tell you the <em>total</em> volume sitting at each price, like being told "40 loaves' worth of people are in line" without seeing the individual people. You can't tell whether the person who just left was ahead of you or behind you. Expensive "Level-3" feeds show every individual order, but most backtests and execution engines don't have them, so they fall back on crude guesses.</p>
+<p><strong>The idea.</strong> The authors treat "where am I in the queue?" as a live guessing game that improves with practice. They train a model on rich Level-3 data (where the true answer is known) but let it only <em>use</em> the cheap Level-2 signals, so it learns to infer the hidden truth from what's cheaply visible. The clever observation is about cancellations. When someone cancels, is it a trader ahead of you giving up (which moves you forward) or a "fleeting" order — a quote flashed and yanked almost instantly, usually sitting at the back? They find a single tell-tale sign: match the size of each cancellation against orders that were <em>recently added</em> at that price. A cancel that matches a recent addition is probably one of those back-of-line bluffs and shouldn't move your position estimate. That one signal does most of the work.</p>
+<p><strong>What they found.</strong> This simple, learnable rule roughly halves the error. Across 71 US stocks, the typical error in estimating your queue position dropped from about 6.6% (best old rule) to about 3.0%. They also warn about two traps that make backtests lie: only seeing the top few price levels can fake the appearance of unfair, out-of-order fills, and "coalescing" snapshots every few milliseconds blurs the cancellation signal they rely on.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> At a fixed price level, let $Q$ be the total resting volume (observable in L2) and let $s$ be your own order's size. Your true queue position is the volume resting <em>ahead</em> of you, a hidden state the L3 feed reveals exactly. Each market event (add, cancel, trade) updates the level. The goal is an online estimator $\hat{p}_t$ of your position that consumes only L2-observable features yet matches L3 ground truth, under an $O(1)$ per-event, sub-microsecond latency budget.</p>
+<p><strong>The key idea as a learning problem.</strong> This is cast as <em>sequential imitation learning</em> via DAgger (Dataset Aggregation): a policy $\pi_\phi$ with parameters $\phi$ maps L2 features to a position update, trained to imitate an expert that sees L3. DAgger iterates — roll out the current policy, collect the states it actually visits, label them with the expert's correct action, and retrain — so the model is corrected on its own mistakes rather than only on expert trajectories. The decisive feature is a size-matching signal: for a cancellation of size $c$, compare $c$ against the sizes of recent additions at the level; a match flags a fleeting order resting behind you, which should <em>not</em> advance your position.</p>
+<p><strong>The key equation.</strong> The training loss is weighted by each event's impact on position,
+$$w = \frac{d}{\,Q - s\,},$$
+where $d$ is the size of the cancelled/traded order and $Q-s$ is the volume at the level excluding your own order. This weighting makes the model care most about events that actually shift your place in line, resolving the mismatch between merely classifying a cancel and tracking position.</p>
+<p><strong>The method.</strong> Ground-truth L3 queue states are reconstructed with a <em>formally verified</em> Rocq/OCaml matching engine (the Verified Market Simulator), guaranteeing the labels obey exchange matching rules exactly. The learned policy is then evaluated out-of-sample on real feeds.</p>
+<p><strong>Results with numbers.</strong> Across 71 US equities spanning large-, mid-, and small-tick regimes plus CME E-mini S&amp;P 500 futures, the impact-weighted size-matching model cut <em>median</em> queue-position error from 6.57% (best fixed rule) to 2.98%, with a 0.0550 Brier score on non-boundary interior cancellations. They further show fixed-depth truncation (L10) manufactures spurious non-FIFO execution appearances when the intraday range exceeds visible depth, and that snapshot coalescing from 1 to 100 ms steadily degrades size-matching accuracy.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Limit-order book</strong> — the live list of all resting buy and sell orders at each price on an exchange.</li>
+<li><strong>FIFO queue</strong> — first-in-first-out: orders at a price are filled in the order they arrived.</li>
+<li><strong>Level-2 vs Level-3 data</strong> — L2 shows only total volume per price; L3 shows every individual order and its lifecycle.</li>
+<li><strong>Imitation learning / DAgger</strong> — training a model to copy an expert, repeatedly correcting it on the situations its own choices lead into.</li>
+<li><strong>Brier score</strong> — a measure of how well-calibrated probabilistic predictions are; lower is better.</li>
+<li><strong>Fleeting order</strong> — a quote posted and cancelled almost immediately, often sitting at the back of the queue.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The gains hinge on having high-quality L3 data to <em>train</em> on, which the smaller players who'd most benefit may not have. Results cover US equities and ES futures; venues with different cancellation behaviour or non-FIFO matching (pro-rata) may not transfer. Still, for anyone running L2-only execution or backtests, a near-halving of position error from one cheap signal is immediately useful and easy to bolt on.</p>
+<h3>Bottom Line</h3>
+<p>Most of the queue is invisible, but the bluffs leave fingerprints — learn to spot them and you can see your place in line.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Brownian Information and Numerical Complexity of Markovian Approximations of the Volterra Square-Root Process</h2>
+  <p class="meta">Akihiro Tanaka<br>
+    <span class="cat">q-fin.CP</span> &middot; 2026-12-22 &middot; <a href="http://arxiv.org/abs/2612.37253v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.37253v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>In rough-volatility models, pinning down how volatile a stock will be at expiry is astonishingly hard — you'd need to watch the underlying randomness an exponentially growing number of times, and even seeing the entire random path isn't enough.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> A hot idea in modern finance is "rough volatility": the observation that market volatility wiggles far more erratically than classic models assume — jagged, like a coastline, rather than smooth. Models that capture this (built on the "Volterra square-root process", a rough cousin of the standard variance model) fit option prices beautifully. But they are painful to compute, because the roughness has infinitely long memory. So practitioners approximate the rough process by a sum of many ordinary, well-behaved processes — a trick that trades exactness for speed. The natural question: how good can these approximations get, and how much information do you actually need to answer a basic question like "how volatile will this asset be at maturity?"</p>
+<p><strong>The idea.</strong> The authors ask the question in an unusually sharp, almost information-theoretic way. Suppose you could observe the hidden random driver — the Brownian motion powering the model — at discrete moments. How many observations do you need before you can estimate the variance at the final date $T$ to a given accuracy? Intuition says estimating the <em>average</em> variance over the whole period should be easier than the <em>final</em> variance, because averaging smooths out short-term noise. Surprisingly, they prove both are equally hard: the required number of peeks grows at the <em>same exponential rate</em>. And in the idealized limit — the truly rough model — they prove something startling: even knowing the entire Brownian path, from start to finish, still fails to determine either quantity. The randomness is so wild that infinite information isn't enough.</p>
+<p><strong>What they found.</strong> They give an exact formula for how fast the needed observations blow up as the approximations sharpen, and show you cannot cheat by cleverly choosing <em>when</em> to look based on what you've already seen — adaptive sampling buys you nothing in the leading term. They also separate the schemes: naive "Euler" simulation schemes hit this painful exponential wall, while "CIR"-type schemes capture one key probabilistic feature (how likely terminal variance is to be near zero) with only <em>polynomially</em> many steps — a genuine computational win.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The Volterra square-root process is a stochastic Volterra equation whose variance $V_t$ solves, schematically,
+$$V_t = V_0 + \int_0^t K(t-u)\,\kappa(\vartheta - V_u)\,du + \int_0^t K(t-u)\,\nu\sqrt{V_u}\,dW_u,$$
+where $K$ is a <em>singular</em> convolution kernel encoding the rough long memory, $\kappa$ the mean-reversion rate, $\vartheta$ the long-run level, $\nu$ the vol-of-vol, and $W$ a Brownian motion. Because $K$ is singular, the process is non-Markovian. One approximates it by replacing $K$ with a positive sum of exponentials, yielding a finite-dimensional Markovian system; write $C_n$ for the approximating kernel's value at zero, $C_n = K_n(0)$, which grows as the approximation sharpens.</p>
+<p><strong>The key result.</strong> Let $\varepsilon_n$ be the target mean-square error and $N_n$ the minimum number of observations of $W$ needed to estimate either the terminal variance $V_T$ or the integrated variance $\int_0^T V_u\,du$ to that accuracy. Then
+$$\log N_n \sim c(T)\,C_n\,\log(1/\varepsilon_n),$$
+meaning $N_n$ grows exponentially in $C_n$, with the <em>same</em> leading rate for both tasks. Here $c(T)$ is an explicit constant depending only on the maturity $T$ — crucially independent of the mean-reversion rate $\kappa$. Choosing observation times adaptively from past data does not improve this leading term, even under a budget on the expected number of observations.</p>
+<p><strong>The method.</strong> This is analysis and probability, not simulation: bounds on observation complexity are derived from the information content of the Gaussian driver, and the schemes are compared by their convergence behaviour. Two Euler schemes on uniform grids are shown to <em>attain</em> the exponential bound, while two CIR schemes reproduce the limiting probability that $V_T$ lands in an exponentially shrinking interval near zero using only polynomially many time steps in $C_n$.</p>
+<p><strong>Results with numbers.</strong> The headline is the rate itself: $\log N_n \sim c(T)C_n\log(1/\varepsilon_n)$ with $c(T)$ given in closed form and independent of $\kappa$. Estimating terminal and integrated variance share this rate (no averaging bonus). Euler schemes meet the exponential cost; CIR schemes get the near-zero behaviour at polynomial cost. In the limiting model, the full Brownian path fails to determine either quantity at any fixed positive maturity.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Rough volatility</strong> — a model class where volatility fluctuates very erratically, with a "memory" that makes it non-Markovian.</li>
+<li><strong>Volterra square-root process</strong> — a rough generalization of the standard (CIR) variance process, defined by an integral equation with a singular kernel.</li>
+<li><strong>Markovian approximation</strong> — replacing the memory-laden process with a finite system of ordinary processes (here, a sum of exponentials) that a computer can simulate.</li>
+<li><strong>Mean-square error ($\varepsilon_n$)</strong> — the average squared gap between an estimate and the truth; the accuracy target.</li>
+<li><strong>Euler vs CIR scheme</strong> — two families of discretization recipes; Euler is the naive step-by-step method, CIR is tailored to keep variance positive.</li>
+<li><strong>Adaptive sampling</strong> — choosing where to observe next based on what you've already seen, rather than on a fixed grid.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a theoretical complexity result, not a plug-and-play pricing recipe — "observations of the Brownian motion" is an idealization, not literal market data. But it carries a sober practical warning: the better your Markovian approximation to a rough model, the exponentially harder certain estimation tasks become, so chasing fidelity has a real computational price. The finding that CIR schemes dodge the wall for near-zero behaviour is the kind of guidance a quant library author can actually use.</p>
+<h3>Bottom Line</h3>
+<p>Roughness isn't just hard to simulate — some of its questions are fundamentally information-starved, and no amount of watching fully answers them.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Choquet quantiles: minimal axioms, worst-case representations and risk sharing</h2>
+  <p class="meta">Hirbod Assa<br>
+    <span class="cat">q-fin.RM</span> &middot; 2026-12-20 &middot; <a href="http://arxiv.org/abs/2612.33680v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.33680v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A whole family of risk measures — including the regulator's worst-case Value-at-Risk — turns out to be pinned down by just three simple, intuitive rules, and this paper nails exactly when they behave and when they break.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Banks and insurers must summarize a risky position in a single number: how bad could it get? The classic answer is Value-at-Risk (VaR): the loss you won't exceed with, say, 99% confidence. But VaR comes in many guises, and there's a broader, more flexible family called "Choquet quantiles" that generalizes it. Risk managers want to know: what minimal set of common-sense properties forces a risk number to be one of these? And when several parties pool their risks — think an insurance syndicate dividing a big loss, or agents trading risk among themselves — does the combined risk measure stay in the same family, or does it mutate into something stranger? Getting this wrong means mis-stating capital requirements or designing risk-sharing schemes that don't do what you think.</p>
+<p><strong>The idea.</strong> The authors go hunting for the <em>bare minimum</em> rules that characterize these measures. Think of it like discovering that any "fair way to measure temperature" must satisfy a couple of obvious properties and nothing more. They show a risk functional is a Choquet quantile exactly when it plays nicely with two everyday operations: shifting all outcomes by a constant (add 100 dollars of loss everywhere, the risk goes up by 100), and "clamping" — capping outcomes from above or flooring them from below. Remarkably, you don't even need to assume the usual "more loss is worse" (monotonicity) or any smoothness; those come along for free. Then they study risk-sharing: when agents combine their risk measures by splitting losses optimally (an "inf-convolution"), does the result stay a recognizable worst-case VaR? The answer is a nuanced "not always," and they map out precisely when.</p>
+<p><strong>What they found.</strong> Three clean results. First, the minimal axioms: commuting with shifts and clamps is enough. Second, for a worst-case VaR on a finite set of scenarios, the confidence levels at which it genuinely <em>is</em> a worst-case VaR form a tidy interval, whose endpoints are computed by solving small linear programs — and, counterintuitively, needing fewer scenarios isn't always the "safer" direction. Third, when you inf-convolve several worst-case VaRs, the combined level is <em>not</em> simply the sum of the individual levels, overturning a natural guess; on infinite scenario spaces it can even fail to be a worst-case VaR at any level.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Fix a measurable space and let $\mathcal{X}$ be the bounded measurable functions (random losses) over an algebra. A <em>capacity</em> is a set function $c$ that is monotone with $c(\varnothing)=0$, $c(\Omega)=1$; a <em>binary</em> capacity takes only the values $0$ and $1$. A <strong>Choquet quantile</strong> is the Choquet integral of $X$ with respect to such a binary capacity,
+$$\rho(X) = \int X \, dc = \int_0^\infty c(\{X > t\})\,dt + \int_{-\infty}^0 \big(c(\{X>t\}) - 1\big)\,dt,$$
+where $X$ is the random loss, $c$ the binary capacity, and $t$ the threshold variable. Worst-case VaR is the leading example, with $\alpha$ the tail probability.</p>
+<p><strong>The key characterization.</strong> A functional $\rho:\mathcal{X}\to\mathbb{R}$ is a Choquet quantile <strong>if and only if</strong> it commutes with translations and with the two clamps:
+$$\rho(X+c\mathbf{1}) = \rho(X) + c,\qquad \rho(X\vee c) = \rho(X)\vee c,\qquad \rho(X\wedge c) = \rho(X)\wedge c,$$
+for every constant $c$, where $X\vee c=\max(X,c)$ caps from below and $X\wedge c=\min(X,c)$ caps from above. No monotonicity or continuity is assumed — they are consequences.</p>
+<p><strong>The method.</strong> Pure functional analysis and optimization. The axiomatic part is a representation theorem. For the worst-case VaR levels, on a finite space the set of valid levels is shown to be an interval $(\alpha^*,1)$ or $[\alpha^*,1)$, with $\alpha^*$ and the endpoint type obtained from <em>linear programmes</em> (finite-dimensional LPs over the priors). For risk sharing, the <em>inf-convolution</em> $\square_i \rho_i(X) = \inf\{\sum_i \rho_i(X_i): \sum_i X_i = X\}$ is analyzed set-by-set with a per-set criterion for finitely additive priors.</p>
+<p><strong>Results with numbers (structural).</strong> The inf-convolution of worst-case VaRs at tail levels $\alpha_i$ need <em>not</em> be a worst-case VaR at level $\sum_i \alpha_i$ — even with a single prior per agent; on finite spaces they compute the exact level set, and on infinite spaces the convolution can be a worst-case VaR at <em>no</em> level. The least number of priors realizing a given level need not be monotone in $\alpha$. Closedness from below is necessary but not sufficient on general spaces, and they supply the exact per-set criterion.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Value-at-Risk (VaR)</strong> — the loss level a position won't exceed with a chosen confidence, e.g. 99%.</li>
+<li><strong>Worst-case VaR</strong> — the largest VaR over a set of plausible probability scenarios ("priors").</li>
+<li><strong>Choquet integral / capacity</strong> — an expectation taken against a possibly non-additive weighting of events; a binary capacity labels each event simply in-or-out.</li>
+<li><strong>Inf-convolution</strong> — the optimal way to split a shared loss among agents so total perceived risk is minimized; the risk measure of a pooled position.</li>
+<li><strong>Linear programme</strong> — an optimization of a linear objective under linear constraints, solvable exactly and fast.</li>
+<li><strong>Monotonicity</strong> — the property that a uniformly larger loss carries uniformly larger risk.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is foundational theory, not a trading signal — its value is in telling regulators and risk architects which measures are internally consistent and how they compose, which is easy to get wrong by hand-waving. The results live on abstract spaces and binary capacities; translating "levels don't add under sharing" into a concrete capital rule still requires care. But the warning is real and actionable: naive assumptions about how pooled VaRs combine can be flatly wrong.</p>
+<h3>Bottom Line</h3>
+<p>Two plain rules — shift and clamp — are all it takes to be a quantile; but pool several together and the tidy arithmetic of risk levels quietly falls apart.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Concealed instability in an extended Ornstein-Uhlenbeck process</h2>
+  <p class="meta">Kamil Fortuna, Janusz Szwabiński<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-22 &middot; <a href="http://arxiv.org/abs/2612.37585v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.37585v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A financial process can be fundamentally unstable — quietly drifting toward blow-up — while looking calmer and less volatile than a perfectly stable one, for an arbitrarily long time.</p>
+<h3>Plain English</h3>
+<p><strong>The problem.</strong> Lots of financial quantities — interest rates, spreads, commodity prices relative to a mean — are modeled as "mean-reverting": when they stray from a long-run average, a restoring force tugs them back, like a stretched spring pulling to its resting length. The workhorse model for this is the Ornstein–Uhlenbeck (OU) process. The restoring force is governed by a single number, the mean-reversion rate; in all standard uses it's positive, so shocks fade and the system is stable. But what if that number were <em>negative</em>? Then the "spring" pushes outward instead of pulling back: deviations get amplified, and the process is intrinsically unstable, prone to running away. You'd hope such instability would be obvious in the data — big, growing swings. This paper asks whether that hope is justified. It matters because risk managers routinely judge stability by eyeballing summary statistics like the average level and the variance; if instability can hide from those, people will call dangerous systems safe.</p>
+<p><strong>The idea.</strong> The authors take the familiar OU model and simply erase the rule that the mean-reversion rate must be positive. With a negative rate, the process is unstable by construction. Then they ask the uncomfortable question: over a long but finite window of observation — which is all anyone ever has — can an unstable process actually <em>look better behaved</em> than a stable one? They answer by comparing the two processes' basic statistics head-to-head: the typical distance from equilibrium (mean displacement) and the spread of outcomes (variance). The surprising punchline is that an unstable process can post a <em>smaller</em> average displacement and even, if it has a quieter volatility, a <em>smaller</em> variance than a stable one — for as long as you care to specify.</p>
+<p><strong>What they found.</strong> Three rigorous theorems. First, for suitable parameters, the unstable process has a <em>smaller</em> absolute mean displacement than a stable one over an arbitrarily long finite horizon. Second, if both processes share the same volatility, the unstable one always has larger variance (so variance does reveal it — but only under that matched condition). Third, and most cautionary: if the unstable process has sufficiently <em>lower</em> volatility, its variance can stay below the stable process's for an arbitrarily long finite time. Translation: calm-looking statistics over any fixed window are no proof of stability.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The standard OU process $X_t$ solves the linear stochastic differential equation
+$$dX_t = -\theta\,(X_t - \mu)\,dt + \sigma\,dW_t,$$
+where $X_t$ is the state (e.g. an interest rate), $\mu$ the long-run equilibrium level, $\theta$ the mean-reversion rate, $\sigma$ the volatility, and $W_t$ a standard Brownian motion. The standard assumption is $\theta > 0$ (damping). The authors keep the same equation but allow $\theta < 0$, giving an <em>extended</em> OU process in which deviations are amplified rather than damped.</p>
+<p><strong>The key quantities.</strong> Starting from $X_0 = x_0$, the mean solves an ordinary differential equation with explicit solution
+$$\mathbb{E}[X_t] = \mu + (x_0 - \mu)\,e^{-\theta t},$$
+so with $\theta<0$ the exponent is positive and the mean drifts away from $\mu$ (instability), while with $\theta>0$ it decays toward $\mu$. The variance is
+$$\mathrm{Var}(X_t) = \frac{\sigma^2}{2\theta}\big(1 - e^{-2\theta t}\big),$$
+which for $\theta>0$ saturates to the stationary value $\sigma^2/2\theta$, but for $\theta<0$ grows without bound. Here $e^{-\theta t}$ is the exponential growth/decay factor and $\sigma^2$ the variance rate of the driving noise. The "concealment" results come from comparing these two expressions across a stable process $(\theta_s>0,\sigma_s)$ and an unstable one $(\theta_u<0,\sigma_u)$: the <em>absolute mean displacement</em> $|\mathbb{E}[X_t]-\mu|$ and the variance can each favour the unstable process over a finite horizon, depending on the starting point and the relative sizes of $\sigma_u,\sigma_s$.</p>
+<p><strong>The method.</strong> This is analytic probability: the authors derive the mean and variance in closed form from the linear SDE, then prove three comparison theorems establishing the inequalities above (existence of parameter regimes where the unstable process dominates on each statistic over arbitrarily long finite windows), and illustrate them with numerical simulations.</p>
+<p><strong>Results with numbers (structural).</strong> No empirical dataset — the content is the three theorems. Key takeaways: (i) $\exists$ parameters with $|\mathbb{E}[X_t^{(u)}]-\mu| < |\mathbb{E}[X_t^{(s)}]-\mu|$ for all $t$ up to any chosen horizon; (ii) with $\sigma_u=\sigma_s$, always $\mathrm{Var}(X_t^{(u)})>\mathrm{Var}(X_t^{(s)})$; (iii) with $\sigma_u$ sufficiently smaller than $\sigma_s$, $\mathrm{Var}(X_t^{(u)})<\mathrm{Var}(X_t^{(s)})$ for an arbitrarily long finite time.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Mean reversion</strong> — the tendency of a quantity to be pulled back toward a long-run average after it strays.</li>
+<li><strong>Ornstein–Uhlenbeck (OU) process</strong> — the standard stochastic model of mean reversion, driven by a linear restoring force plus noise.</li>
+<li><strong>Mean-reversion rate ($\theta$)</strong> — the strength of the restoring pull; positive damps deviations, negative amplifies them.</li>
+<li><strong>Stochastic differential equation (SDE)</strong> — an equation describing how a randomly-driven quantity evolves in continuous time.</li>
+<li><strong>Mean displacement</strong> — how far, on average, the process sits from its equilibrium level at a given time.</li>
+<li><strong>Stationary variance</strong> — the long-run spread a stable process settles into, here $\sigma^2/2\theta$.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a clean theoretical cautionary tale, not a new estimator or product — it tells you what <em>not</em> to trust (marginal moments as stability certificates) rather than handing you a fix. The model is deliberately minimal: real series have time-varying or regime-switching reversion, which the authors flag as the natural next step. Still, the lesson lands for anyone fitting mean-reverting models to short samples: a quiet window can hide a runaway.</p>
+<h3>Bottom Line</h3>
+<p>Calm statistics over any finite window are no alibi — instability can wear a stable face for as long as you're watching.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
