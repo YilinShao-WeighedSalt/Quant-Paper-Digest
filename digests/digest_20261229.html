@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 29, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 29, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Additive Mixtures for Fast S&amp;P 500/VIX Joint Calibration</h2>
+  <p class="meta">Michele Azzone, Jean-Baptiste Moulierac, Gabriele Sbaiz<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-22 &middot; <a href="http://arxiv.org/abs/2612.37581v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.37581v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>It builds a single, fast-to-fit model that can price both S&amp;P 500 options and VIX options at the same time — a notoriously hard double act — by stacking together simple random building blocks.</p>
+<h3>Plain English</h3>
+<p>Wall Street quotes two closely related kinds of insurance on the stock market. One, an <strong>S&amp;P 500 option</strong>, pays off based on where the index itself ends up. The other, a <strong>VIX option</strong>, pays off based on how <em>jumpy</em> the market is — the VIX is the market's "fear gauge," a number that rises when investors expect wild swings. These two are physically linked: the VIX is literally built out of S&amp;P option prices. So any sensible model has to reproduce both sets of prices with the <em>same</em> internal story about randomness. For over a decade this "joint calibration" problem defeated standard models: tune one to fit the S&amp;P smile and the VIX fit fell apart, and vice versa.</p>
+<p>Why care? A bank that sells both products but prices them with inconsistent models is quietly arbitraging itself — someone can buy cheap on one side and sell dear on the other. Getting a single coherent model also matters for risk management, because it tells you how much the fear gauge should move when stocks move.</p>
+<p>The idea here is pleasantly down-to-earth. Instead of inventing an elaborate mechanism, the authors model the stock's path as a sum of independent random nudges, one per time period — like a staircase where each step's size is drawn from a dice roll. The twist: each step isn't drawn from one fixed die, but from a <em>mixture</em> of a few dice, where a hidden coin flip decides which die you use. That little bit of extra flexibility — "sometimes calm steps, sometimes violent ones" — turns out to be exactly what's needed to bend the model to fit both the index smile and the fear-gauge smile simultaneously.</p>
+<p>What they found: their mixtures beat the standard workhorses (Heston, Bates, and the recent quintic Ornstein–Uhlenbeck model), fitting both sets of prices more accurately <em>and</em> far faster — and the fitted parameters stay stable day to day, which is what you want from a model you trust.</p>
+<h3>The Math</h3>
+<p><strong>Setup.</strong> Let $S_t$ be the index and $X_t = \log(S_t/S_0)$ the log-price. They model $X_t$ as an <strong>additive process</strong>: a process with independent but <em>not</em> identically distributed increments (time-inhomogeneous), evaluated on the discrete grid of S&amp;P and VIX maturity dates $0 = t_0 < t_1 < \dots < t_n$. Over each interval the increment $\Delta X_k = X_{t_k} - X_{t_{k-1}}$ is drawn as a <strong>mixture of infinitely divisible random variables</strong>.</p>
+<p><strong>Key construction.</strong> An increment's law is specified through its characteristic function. If $\varphi_1,\dots,\varphi_m$ are the characteristic functions of $m$ infinitely divisible laws and $p_1,\dots,p_m \ge 0$ with $\sum_j p_j = 1$ are mixture weights, the mixed increment has
+$$\varphi_{\Delta X_k}(u) = \sum_{j=1}^{m} p_j\, \varphi_j(u),\qquad u\in\mathbb{R},$$
+where $u$ is the Fourier argument and $\varphi_{\Delta X_k}(u)=\mathbb{E}[e^{iu\,\Delta X_k}]$. They instantiate the $\varphi_j$ as <strong>Normal Inverse Gaussian (NIG)</strong> or <strong>CGMY</strong> laws. For example a NIG component contributes
+$$\varphi_{\mathrm{NIG}}(u)=\exp\!\Big(\delta\big(\sqrt{\alpha^2-\beta^2}-\sqrt{\alpha^2-(\beta+iu)^2}\big)+i\mu u\Big),$$
+with $\alpha$ controlling tail heaviness, $\beta$ the skew, $\delta$ the scale, and $\mu$ a drift. CGMY components instead carry a Lévy jump measure $\nu(dx)=C\,\frac{e^{-G|x|}}{|x|^{1+Y}}\mathbf 1_{x<0}dx + C\,\frac{e^{-Mx}}{x^{1+Y}}\mathbf 1_{x>0}dx$, where $C>0$ sets jump intensity, $G,M$ the decay of down/up jumps, and $Y<2$ the fine-jump activity.</p>
+<p><strong>Method.</strong> Because increments are independent and each has a known characteristic function, the characteristic function of $X_{t_k}$ is just the product of the per-step mixtures. S&amp;P option prices follow from Fourier/FFT pricing, and VIX options — which depend on the conditional variance implied by the increment laws — also come out in <strong>closed form</strong>. Calibration is then a fast least-squares fit of the mixture weights and component parameters to quoted prices, with no Monte-Carlo or PDE solve in the loop.</p>
+<p><strong>Results with numbers.</strong> Against the quintic Ornstein–Uhlenbeck benchmark, the additive NIG/CGMY mixtures cut overall calibration error by <strong>25–50%</strong> and VIX error by <strong>about 60%</strong>, while calibrating <strong>more than ten times faster</strong>. The models also outperform Heston and Bates on both smiles, and work even when the mixture perturbs only a single parameter, with the fitted mixing law stable across consecutive trading days.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Implied volatility smile</strong> — the curve you get by plotting each option's implied volatility against its strike; "smile" because it usually curves up at the wings.</li>
+<li><strong>VIX</strong> — an index computed from S&amp;P 500 option prices that estimates the market's expected 30-day volatility.</li>
+<li><strong>Additive process</strong> — a stochastic process with independent increments that may have different distributions over different time intervals.</li>
+<li><strong>Infinitely divisible law</strong> — a distribution that can be written as the sum of $n$ i.i.d. pieces for every $n$, the building block of Lévy and additive processes.</li>
+<li><strong>Characteristic function</strong> — the Fourier transform $\mathbb{E}[e^{iuX}]$ of a random variable, which uniquely encodes its distribution and turns sums into products.</li>
+<li><strong>Closed-form pricing</strong> — an exact formula for the price, as opposed to a slow numerical simulation.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>Independent increments are a strong assumption — real markets show volatility clustering and feedback that the additive structure only approximates, and the mixtures are fit to a snapshot of liquid listed maturities, so extrapolating to exotic payoffs or far-dated tenors is untested here. Still, the closed-form speed and genuine joint fit make this immediately usable on a trading desk, which is more than most joint-calibration papers can claim.</p>
+<h3>Bottom Line</h3>
+<p>Sometimes the winning move against a decade-old hard problem is not a cleverer mechanism but a smarter mixture of simple ones.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Neural De-Americanisation for Implied Volatility</h2>
+  <p class="meta">Ruben Wiedemann, Antoine Jacquier, Lukas Gonon<br>
+    <span class="cat">q-fin.CP</span> &middot; 2026-12-22 &middot; <a href="http://arxiv.org/abs/2612.37692v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.37692v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>It teaches a neural network to instantly translate the prices of hard-to-value American options into the easy-to-value European equivalents that volatility models actually need.</p>
+<h3>Plain English</h3>
+<p>Most options traded on US stocks are <strong>American</strong>: you can exercise them any day up to expiry, not just on the final day. That flexibility is worth something — the "early-exercise premium" — but it's also a headache. Nearly every tool that measures market-implied volatility (the key input for pricing, hedging, and risk) is built for <strong>European</strong> options, which can only be exercised at expiry and have clean formulas. So before you can use American quotes, you have to strip out the early-exercise premium and recover the "pseudo-European" price hiding underneath. That stripping job is called <strong>de-Americanisation</strong>.</p>
+<p>Here's the everyday analogy. Imagine every price tag in a store secretly includes a flexible-return warranty, and the warranty's value depends on the weather, the item, and how long you keep it. To compare true prices across the store, you need to subtract each warranty's value — but computing that value requires re-solving a little physics problem for every single tag. The classical approach does exactly that: it fits a separate constant volatility to each contract and repeatedly runs a slow American-option pricer inside a loop. It's accurate-ish but sluggish, and it uses an over-simplified "constant volatility" assumption that biases the answer, especially for longer-dated, near-the-money puts.</p>
+<p>The idea: train a network once, on a huge pile of realistic simulated option chains, to recognise the pattern that maps a whole American chain to its pseudo-European volatilities. After training, de-Americanising a real chain is a single, near-instant lookup — the expensive computation was all done offline, in advance.</p>
+<p>What they found: on real 2025 option chains across nineteen US stocks, over <strong>99%</strong> of contracts repriced inside the bid–ask spread. On the hardest cases — near-the-money puts beyond three months — the network got <strong>98%</strong> inside the spread versus <strong>88%</strong> for the classical method, while running <strong>more than ten times faster</strong> on an ordinary CPU.</p>
+<h3>The Math</h3>
+<p><strong>Setup.</strong> Under a local-volatility assumption the stock obeys
+$$dS_t = (r-q)\,S_t\,dt + \sigma(S_t,t)\,S_t\,dW_t,$$
+where $S_t$ is the stock price, $r$ the interest rate, $q$ the carry/dividend yield, $\sigma(S,t)$ the state- and time-dependent local volatility (Dupire's function), and $W_t$ a Brownian motion. A European option has value $C = e^{-rT}\,\mathbb{E}[\text{payoff}(S_T)]$, whereas an American option solves an <strong>optimal stopping</strong> problem
+$$V = \sup_{\tau \le T}\ \mathbb{E}\!\left[e^{-r\tau}\,\big(K - S_\tau\big)^+\right],$$
+with $K$ the strike, $\tau$ a stopping time (the random exercise date), and $(\cdot)^+ = \max(\cdot,0)$. The gap $V - C$ is the early-exercise premium that de-Americanisation must remove.</p>
+<p><strong>Key object.</strong> Rather than solving the ill-conditioned inverse problem for $\sigma(S,t)$ directly, they treat it as <strong>amortised Bayesian inference</strong>. They build a prior over option chains by combining a generative volatility-surface model (learned from historical data) with samplers for rate curves, carry, discrete dividends, and bid–ask quotes, then draw many synthetic chains. A transformer $f_\theta$ is trained to output, for each contract, quantiles of the posterior of the pseudo-European implied volatility $\mathrm{IV}$ and residual carry given the observed American chain $\mathcal{C}$:
+$$f_\theta(\mathcal{C}) \approx \big\{\,q_\alpha\big(\mathrm{IV},\,\text{carry}\ \big|\ \mathcal{C}\big)\,\big\}_{\alpha},$$
+where $q_\alpha$ is the $\alpha$-quantile. Training minimises the <strong>pinball (quantile) loss</strong> $\rho_\alpha(e) = e(\alpha - \mathbf 1_{e<0})$ summed over quantile levels $\alpha$ and contracts.</p>
+<p><strong>Method.</strong> Quantile-regressing a transformer on simulation-based ("amortised") priors moves all the heavy American pricing into offline data generation; at inference time one forward pass replaces the classical carry-estimation loop with its repeated numerical American pricing.</p>
+<p><strong>Results with numbers.</strong> On out-of-sample 2025 chains across nineteen US equities, <strong>over 99%</strong> of contracts reprice inside the quoted spread; on near-the-money puts beyond three months the figure is <strong>98%</strong> versus <strong>88%</strong> for the classical constant-volatility procedure, with CPU inference <strong>more than an order of magnitude</strong> faster.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>American vs. European option</strong> — American can be exercised any time up to expiry; European only at expiry.</li>
+<li><strong>Early-exercise premium</strong> — the extra value an American option has over the otherwise-identical European one, from the right to exercise early.</li>
+<li><strong>Local volatility</strong> — a volatility that is a deterministic function $\sigma(S,t)$ of price and time, calibrated to match the whole option surface.</li>
+<li><strong>Optimal stopping</strong> — choosing the best random time to "pull the trigger" to maximise expected payoff.</li>
+<li><strong>Amortised inference</strong> — paying a large one-time training cost so that each later prediction is cheap.</li>
+<li><strong>Pinball loss</strong> — the asymmetric loss function whose minimiser is a chosen quantile, used to train quantile predictions.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The network is only as good as its simulated prior, so a market regime unlike anything in the historical training surfaces could silently degrade accuracy — and "inside the spread" is a forgiving bar when spreads are wide. But the speed-up is real and the local-volatility treatment genuinely reduces the long-dated-put bias, so for building live implied-vol surfaces this looks like a practical upgrade rather than a lab curiosity.</p>
+<h3>Bottom Line</h3>
+<p>Do the hard pricing once, offline, and the market translation becomes a free lookup forever after.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Loss-Versus-Rebalancing for Proprietary AMMs: A Local-Time Comparison with Constant-Function Market Makers</h2>
+  <p class="meta">Santiago Di Paolo, Agustín Muñoz González, Juan Pablo Pinasco<br>
+    <span class="cat">q-fin.TR</span> &middot; 2026-12-23 &middot; <a href="http://arxiv.org/abs/2612.39489v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.39489v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>It gives an exact formula for how much automated crypto trading pools bleed to arbitrageurs, and shows that pricing your own pool around a fair value — instead of along a fixed curve — can shrink that bleed toward zero.</p>
+<h3>Plain English</h3>
+<p>On blockchains, a lot of trading happens through <strong>automated market makers</strong> (AMMs): pools of two tokens that quote a price by formula, with no human at the keyboard. The classic design is a <strong>constant-function market maker</strong> (CFMM) like Uniswap, where the pool follows a fixed mathematical curve — the more you buy, the worse the price gets, in a pre-set way. The trouble is that the curve doesn't know the news. When the real market price moves, the pool's quote is stale for a moment, and fast arbitrageurs swoop in to trade against it at the old price. The money the pool's liquidity providers lose this way has a name: <strong>loss-versus-rebalancing</strong> (LVR) — it measures how much worse off you are than if you had simply rebalanced a matching portfolio at true prices.</p>
+<p>A newer design, the <strong>proprietary AMM</strong> (PropAMM), is run by a single market maker who continuously recentres the pool's quotes around their own best estimate of fair value — more like a human trader updating their bid and ask. The question: does this active repricing actually reduce the bleed, and by how much?</p>
+<p>The everyday picture: a vending machine (CFMM) has fixed prices printed on it, so whenever the wholesale price drops, savvy buyers clean it out before anyone reprices. A street vendor (PropAMM) who watches the market and re-chalks prices every few minutes gets picked off far less — but exactly how much less depends on how laggy their information is and how fast they can update.</p>
+<p>What they found: the bleed can be written exactly as a geometric quantity (the price's "local time," below). For a fixed-curve pool the bleed rate is a clean $\sigma^2/8$ and shortening the blocks between trades just reshuffles it between fees and arbitrage profit. For the actively-repriced pool, shrinking the <em>information lag</em> genuinely lowers the loss — and under the right timing it can hit zero.</p>
+<h3>The Math</h3>
+<p><strong>Setup.</strong> Model the efficient price $P_t$ as a continuous martingale; for the closed-form results take it Brownian (Bachelier), $dP_t = \sigma\,dW_t$, with $\sigma$ the (absolute) volatility and $W_t$ a standard Brownian motion. A pool holds a <strong>depth measure</strong> $\mu$ describing how much inventory sits at each price level — a CFMM corresponds to a smooth density along its curve, a quote ladder to atoms.</p>
+<p><strong>Key identity.</strong> The central result expresses LVR up to time $T$ as half the price's <strong>local time</strong> integrated against depth:
+$$\mathrm{LVR}_T \;=\; \tfrac{1}{2}\int_{\mathbb{R}} \ell_T^{P}(a)\,\mu(da),$$
+where $\ell_T^{P}(a)$ is the local time of the price process at level $a$ (informally, the time-density the price spends near $a$), and $\mu(da)$ is the depth resting near $a$. The authors prove this for atomic $\mu$ and show that a never-recentred fixed quote ladder converges to the smooth-curve LVR as the ladder spacing vanishes. For a CFMM with constant-product depth this yields the familiar instantaneous rate
+$$\frac{d}{dt}\,\mathbb{E}[\mathrm{LVR}_t] \;=\; \frac{\sigma^2}{8}.$$</p>
+<p><strong>The PropAMM result.</strong> When the quote is recentred at fair value, the information lag is $L$, and one informed taker trades at the end of each window, the expected charge per window, net of the half-spread $h$, equals a <strong>Bachelier strangle</strong>:
+$$\mathbb{E}[\text{charge}] \;=\; 2\sigma\sqrt{L}\;\psi\!\left(\frac{h}{\sigma\sqrt{L}}\right),$$
+where $h$ is the half-spread the maker quotes, $L$ the information lag, and $\psi(k)=\phi(k)-k\,\big(1-\Phi(k)\big)$ is the normalised Bachelier option value, with $\phi$ and $\Phi$ the standard normal density and CDF. Recentring at every update converts LVR from a <em>rate</em> (per unit time) into a <em>charge per window</em>.</p>
+<p><strong>Method.</strong> The analysis is a local-time / semimartingale comparison: Tanaka's formula links the pool's P&amp;L to the local time of $P$, and the Bachelier strangle drops out by taking the expected pick-off of a single informed trade over a window of length $L$. On Ethereum, builder-side transaction ordering supplies a sufficient timing condition for <strong>zero gross LVR</strong>: it holds when maker and taker have equal latency and each acts the instant it receives its information.</p>
+<p><strong>Results with numbers.</strong> The headline quantitative facts are the exact rate $\sigma^2/8$ for a CFMM (invariant to block length, which only shifts loss between fees and arbitrage), and the strangle formula $2\sigma\sqrt{L}\,\psi(h/(\sigma\sqrt{L}))$ for the PropAMM, which decreases in the half-spread $h$ and in shrinking information lag $L$, reaching zero under the equal-latency timing condition.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Automated market maker (AMM)</strong> — an on-chain pool that quotes trading prices by a fixed rule rather than a human order book.</li>
+<li><strong>Loss-versus-rebalancing (LVR)</strong> — the systematic loss liquidity providers suffer to arbitrageurs relative to simply rebalancing at true prices.</li>
+<li><strong>Local time</strong> — a measure of how much time (in a density sense) a continuous process spends at a given level.</li>
+<li><strong>Depth measure</strong> — the amount of inventory a pool offers at each price level.</li>
+<li><strong>Bachelier strangle</strong> — the expected payoff of an option under a normal (arithmetic-Brownian) price model, giving the clean $\sqrt{L}$ scaling here.</li>
+<li><strong>Information lag</strong> — how out-of-date the market maker's fair-value estimate is when it quotes.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The crisp zero-LVR result leans on idealisations — a single informed taker, a frictionless Bachelier price, and an equal-latency ordering guarantee that real block-building is messier than. Multiple competing arbitrageurs, gas costs, and adversarial ordering would all push the charge back up. Still, the local-time formula is a genuinely clean lens on where the bleed comes from, and it tells a PropAMM operator exactly which lever — spread or latency — actually helps.</p>
+<h3>Bottom Line</h3>
+<p>A market maker's losses are literally how long the price lingers where their inventory sits — and watching the market closely enough can drive that to nothing.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Online portfolio selection with regret $O(d \log T)$ in memory and time per round independent of $T$</h2>
+  <p class="meta">Vincent Jouanne, Maria Laura Santoni, Matthew L. Scullin<br>
+    <span class="cat">q-fin.ST</span> &middot; 2026-12-22 &middot; <a href="http://arxiv.org/abs/2612.38058v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.38058v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>It delivers a portfolio-picking algorithm that matches the best-possible theoretical performance guarantee while using an amount of memory and computation that stays flat no matter how long you run it — and the guarantee is machine-checked by a proof assistant.</p>
+<h3>Plain English</h3>
+<p>Suppose you manage a portfolio over many trading rounds, spreading your wealth across $d$ assets, and you rebalance every round. You don't get to see the future. A natural yardstick is the <strong>best constantly-rebalanced portfolio</strong> in hindsight — the single fixed set of weights that, had you stuck with it the whole time, would have grown your money the most. The gap between that hindsight-ideal and what your online strategy actually achieves is called <strong>regret</strong>, and the dream is to keep regret small no matter how adversarial the returns are.</p>
+<p>A famous 1991 result, Cover's "universal portfolio," achieves the best possible regret — it grows only like $\log T$ in the number of rounds $T$ — against <em>any</em> sequence of returns, with no statistical assumptions at all. The catch has always been practical: the known algorithms that hit this gold-standard bound need memory and per-round computation that <em>grow</em> as the game goes on. Run it long enough and it chokes.</p>
+<p>The everyday analogy: imagine keeping a perfect running summary of a never-ending card game so you always bet near-optimally. Cover's method keeps a fatter and fatter notebook as hands pile up; eventually you spend all your time flipping pages. This paper's method keeps a notebook of <em>fixed size</em> — it bundles the many unremarkable past rounds into one compact summary, keeps only a bounded handful of the dramatic rounds in full detail, and gently "forgets" with soft restarts — yet still bets essentially as well.</p>
+<p>What they found: an algorithm with the optimal $O(d\log T)$ regret whose memory and per-round cost are bounded by fixed polynomials in $d$ (the number of assets) <em>independent of</em> $T$, and which doesn't even need to know $T$ in advance. Remarkably, the whole guarantee was verified in the Lean 4 proof assistant — a level of certainty almost unheard of in finance theory.</p>
+<h3>The Math</h3>
+<p><strong>Setup.</strong> There are $d$ assets and $T$ rounds. Each round the player picks a portfolio $b_t$ in the probability simplex $\Delta_{d-1}=\{b\in\mathbb{R}^d_{\ge 0}:\sum_i b_i = 1\}$, then a return vector $x_t\in\mathbb{R}^d_{\ge0}$ is revealed and wealth is multiplied by the factor $b_t^\top x_t$. Cumulative log-wealth is $\sum_{t} \log(b_t^\top x_t)$.</p>
+<p><strong>Key quantity.</strong> The benchmark is the best constantly-rebalanced portfolio (CRP), and the objective is the <strong>regret</strong>
+$$\mathrm{Regret}_T \;=\; \max_{b\in\Delta_{d-1}} \sum_{t=1}^{T}\log\!\big(b^\top x_t\big)\;-\;\sum_{t=1}^{T}\log\!\big(b_t^\top x_t\big).$$
+Here $b_t$ is the portfolio actually played in round $t$, $x_t$ the realised gross returns, and the maximum is the hindsight-optimal fixed portfolio. Cover's bound is $\mathrm{Regret}_T = O(d\log T)$, and this order is known to be optimal. The paper's main theorem gives the explicit, fully constructive bound
+$$\mathrm{Regret}_T \;\le\; \big(200\,d + 9(d-1)\big)\log T \;+\; (\text{a } T\text{-independent term}),$$
+for every return sequence and every $T\ge 2$.</p>
+<p><strong>Method.</strong> The algorithm replaces each round's exact log-loss by a <strong>convex surrogate</strong> that is quadratic below a threshold and logarithmic above it, so the aggregate stays well-conditioned. It then <em>merges</em> the low-leverage rounds into a single matrix, keeps only a bounded number of high-leverage rounds individually, applies <strong>soft restarts</strong> that discount the merged part, and moves each round by twelve steps of a scaled gradient iteration rather than solving a fresh optimisation — this is what caps the per-round cost. The correctness and the resource counts were checked in <strong>Lean 4</strong> on an abstract real-register machine: at most $10^{20}(d-1)^{14}$ operations per round (worst case) and at most $7\times10^{6}(d-1)^{5}$ registers.</p>
+<p><strong>Results with numbers.</strong> The headline is the optimal $O(d\log T)$ regret with resources independent of $T$. The constants are astronomically large and the result is explicitly about <em>orders of growth</em>, not practicality. Two variants keep the same regret with bounded stored rounds (one retains at most $57{,}000\,(d-1)^2$ rounds, at $O(d^5)$ ops per round). A simpler cousin, using only $d^2+2d$ numbers and $O(d^3)$ operations per round, attains the slightly worse $O(d^2\log T)$ regret.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Online portfolio selection</strong> — repeatedly choosing portfolio weights round by round, reacting only to past returns, with no model of the future.</li>
+<li><strong>Regret</strong> — the shortfall of your cumulative log-wealth versus the best fixed strategy chosen with hindsight.</li>
+<li><strong>Constantly-rebalanced portfolio (CRP)</strong> — a strategy that resets to the same fixed weights every round.</li>
+<li><strong>Universal portfolio</strong> — Cover's scheme that achieves optimal regret against any return sequence without statistical assumptions.</li>
+<li><strong>Convex surrogate</strong> — a well-behaved stand-in loss used in place of a harder one to make optimisation tractable.</li>
+<li><strong>Lean 4 / proof assistant</strong> — software in which a theorem and its proof are written formally and mechanically verified, leaving no gaps.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a theory paper, and it says so: the constants ($10^{20}(d-1)^{14}$ operations) make the headline algorithm unrunnable in practice, and the whole framework ignores transaction costs, which dominate real rebalancing. The practically interesting object is the simpler $O(d^2\log T)$ variant with tiny memory. What's genuinely valuable is the structural message — optimal regret does <em>not</em> require unbounded memory — and the Lean-verified proof, which sets a new bar for rigour.</p>
+<h3>Bottom Line</h3>
+<p>You can bet as well as hindsight forever without your memory ever filling up — and now there's a machine-checked proof that you can.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Conditional mean risk sharing for independent risks with infinite mean</h2>
+  <p class="meta">Yuyu Chen, Ziting Miao<br>
+    <span class="cat">q-fin.RM</span> &middot; 2026-12-28 &middot; <a href="http://arxiv.org/abs/2612.44187v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.44187v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Pooling together certain extremely fat-tailed catastrophe risks and sharing them "fairly" can make every single member of the pool worse off than if they'd kept their own risk alone.</p>
+<h3>Plain English</h3>
+<p>Insurance rests on a comforting idea. If a thousand of us each face a small chance of a large loss, we throw our risks into one pot and the law of averages smooths things out: each of us ends up paying roughly the average loss, which is predictable and bearable. Diversification is supposed to help everybody. That intuition is so deep it feels like a law of nature.</p>
+<p>But it quietly assumes the losses aren't <em>too</em> wild. Some risks are so heavy-tailed that their mathematical average is literally infinite — the occasional loss can be so enormous that no finite "typical" value exists. Think of the most extreme cyber-catastrophes, pandemics, or tail natural disasters, where a single event can dwarf everything else combined. For these <strong>infinite-mean</strong> risks, the usual intuition can flip completely.</p>
+<p>The sharing rule studied here is a natural and "fair" one called <strong>conditional mean risk sharing</strong>: after the dust settles and the total loss is known, each participant pays the expected value of <em>their own</em> loss given that total. It's budget-balanced (the payments add up to the actual total) and it sounds eminently reasonable — you pay your fair share conditional on what actually happened.</p>
+<p>The unsettling result: for a class of infinite-mean losses, this fair pooling makes <em>each</em> participant's situation worse, in a precise sense (their post-sharing loss is stochastically larger than their original one). With two such risks it always backfires; with three or more it can go either way; but add mild shape conditions (log-concavity, a single peak) and it backfires for pools of any size. There's even a fairness sting: among identical risks with different sizes of exposure, the <em>bigger</em> participant is charged less per unit — the small players subsidise the whale.</p>
+<h3>The Math</h3>
+<p><strong>Setup.</strong> Let $X_1,\dots,X_n$ be independent, nonnegative losses, not necessarily identically distributed, each with <strong>infinite mean</strong> ($\mathbb{E}[X_i]=\infty$). Write the aggregate loss $S=\sum_{i=1}^n X_i$. Conditional mean risk sharing assigns participant $i$ the allocation
+$$X_i^\star \;=\; \mathbb{E}\big[X_i \,\big|\, S\big],$$
+so that $\sum_{i=1}^n X_i^\star = S$ almost surely (budget balance). Comparisons use the <strong>usual stochastic order</strong>: $X \preceq_{\mathrm{st}} Y$ means $\mathbb{P}(X>t)\le \mathbb{P}(Y>t)$ for all $t$, equivalently $\mathbb{E}[\varphi(X)]\le\mathbb{E}[\varphi(Y)]$ for every increasing $\varphi$ — "$Y$ is larger, hence riskier, at every threshold."</p>
+<p><strong>Key result.</strong> The losses are taken <strong>inverted concave</strong>: a class of infinite-mean distributions characterised by concavity of a suitably inverted/transformed survival function (it includes standard Pareto-type infinite-mean examples). The paper shows that sharing makes each participant worse:
+$$X_i \;\preceq_{\mathrm{st}}\; \mathbb{E}\big[X_i \mid S\big],$$
+i.e. the "fair" allocation stochastically dominates the stand-alone loss. This holds for <strong>two</strong> inverted concave losses, can <strong>fail for three or more</strong>, and is restored for arbitrarily large pools under added <strong>log-concavity and unimodality</strong> of the loss density. Finally, for i.i.d. inverted concave losses with unequal exposures $w_1,\dots,w_n$, the per-unit allocation satisfies, almost surely,
+$$w_i < w_j \;\Longrightarrow\; \frac{X_i^\star}{w_i} \;>\; \frac{X_j^\star}{w_j},$$
+so larger exposure is allocated <em>less</em> per unit.</p>
+<p><strong>Method.</strong> The proofs are pure probability: properties of conditional expectation, stochastic-order (coupling) arguments, and the concavity/unimodality structure of the loss laws, with the small-pool ($n=2$) case handled directly and the large-pool case requiring the extra shape conditions to control the conditional expectation's monotonicity.</p>
+<p><strong>Results with numbers.</strong> As a theory paper the "numbers" are the sharp regime boundaries: the dominance holds at $n=2$, can break at $n\ge 3$, and is recovered for all $n$ under log-concavity plus unimodality — a crisp map of exactly when pooling infinite-mean risk helps or hurts.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Conditional mean risk sharing</strong> — each member pays the expected value of their own loss given the realised total loss of the pool.</li>
+<li><strong>Infinite mean</strong> — a distribution so heavy-tailed that its expected value diverges to infinity.</li>
+<li><strong>Usual stochastic order</strong> — $X\preceq_{\mathrm{st}}Y$ when $Y$ exceeds every threshold at least as often as $X$, a clean "$Y$ is riskier everywhere" comparison.</li>
+<li><strong>Inverted concave</strong> — the heavy-tailed loss class (concave transformed survival function) for which the results are proved; it covers Pareto-type infinite-mean laws.</li>
+<li><strong>Log-concave / unimodal density</strong> — a density whose logarithm is concave and that has a single peak, shape conditions that tame the conditional expectation.</li>
+<li><strong>Budget balance</strong> — the shared allocations sum exactly to the realised aggregate loss, with nothing created or destroyed.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>Infinite-mean losses are a mathematical extreme; most insurable risks have finite (if fat) means, and real catastrophe exposures are correlated, not independent as assumed here — so this is a cautionary parable, not an operating manual. But it is a sharp one: it shows the "diversification always helps" reflex has genuine exceptions, which matters for anyone pooling genuinely catastrophic, poorly-understood tail risk.</p>
+<h3>Bottom Line</h3>
+<p>When the tail is heavy enough, sharing the pain fairly can leave everyone hurting more — diversification is not an unconditional law.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
