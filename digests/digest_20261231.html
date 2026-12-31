@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — December 31, 2026</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">December 31, 2026 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Swing options under waiting constraints</h2>
+  <p class="meta">Mustapha Regragui, Michèle Vanmaele, Fred Espen Benth<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-30 &middot; <a href="http://arxiv.org/abs/2612.48194v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.48194v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>It works out how to price (and optimally use) an energy-style contract that lets you buy many times, but forces you to <em>wait</em> between purchases — and crucially, how long you must wait can depend on the purchases you already made.</p>
+<h3>Plain English</h3>
+<p>Imagine you run a gas utility. Instead of buying gas on the open market every day, you hold a contract called a <strong>swing option</strong>: it lets you draw a quantity of gas on many days over the winter, at a price fixed in advance. That flexibility is valuable — when prices spike, you draw more; when they are cheap, you hold off. The problem is deciding <em>when</em> to exercise, because every decision changes what is optimal tomorrow.</p>
+<p>This paper adds a realistic wrinkle that earlier models mostly ignored: a <strong>waiting constraint</strong>. After you draw, you may be forbidden from drawing again for some period — and the length of that lock-out can itself depend on <em>how</em> you just exercised (draw a lot, wait longer), like a phone plan where a big data boost locks out the next boost for a week but a small one only for a day. This "my past choices change my future options" structure is what makes the pricing hard: you can no longer treat each day independently.</p>
+<p>Their approach is to set the problem up as a careful optimal-timing problem over a price process that can both drift smoothly and jump suddenly (gas prices do jump). They then prove that a best exercise strategy actually <em>exists</em> — not obvious when the rules are this tangled — and they characterise the contract's fair value as the solution to a particular equation. Finally, because that equation has no pencil-and-paper answer, they build a fast numerical scheme to compute prices and show, in experiments, how the waiting rule reshapes when a rational holder chooses to pull the trigger.</p>
+<p>What they found: the waiting constraint doesn't just lower the option's value, it changes the <em>shape</em> of optimal behaviour — the holder becomes more selective, saving exercises for genuinely good moments because each one "costs" future flexibility. Their numerical method reproduces this cleanly, giving a tool to value these contracts that constraint-free methods could not.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The underlying (e.g. an energy price) is a Markovian <strong>jump-diffusion</strong> $X_t$ on a filtered probability space $(\Omega,\mathcal F,(\mathcal F_t)_{t\le T},\mathbb P)$, typically of the form
+$$dX_t = b(X_t)\,dt + \sigma(X_t)\,dW_t + \int_{\mathbb R} \gamma(X_{t^-},z)\,\tilde N(dt,dz),$$
+where $W_t$ is a Brownian motion, $\tilde N$ is a compensated Poisson random measure capturing jumps, $b$ is the drift, $\sigma$ the diffusion coefficient, and $\gamma$ the jump size. A swing contract allows a finite number of exercises; the controller chooses exercise times $\tau_1<\tau_2<\dots$, but a <strong>waiting constraint</strong> imposes $\tau_{k+1}\ge \tau_k + \delta(\cdot)$ where the refraction period $\delta$ may depend on the exercise decision taken at $\tau_k$.</p>
+<p><strong>The key objects.</strong> The value function is
+$$V(t,x,q) = \sup_{\text{admissible strategies}} \mathbb E\!\left[\sum_{k} e^{-r(\tau_k-t)}\,\pi(X_{\tau_k})\ \Big|\ X_t=x,\ q_t=q\right],$$
+where $V$ is the contract value, $r$ the discount rate, $\pi$ the payoff per exercise, $q$ a state variable tracking remaining rights and time-since-last-exercise, and the supremum runs over all strategies respecting the waiting rule.</p>
+<p><strong>The characterisation.</strong> They show $V$ solves a coupled <strong>PIDE–QVI</strong> (partial integro-differential equation / quasi-variational inequality):
+$$\min\Big\{\, -\partial_t V - \mathcal L V + rV,\ \ V - \mathcal M V \,\Big\} = 0,$$
+where $\mathcal L$ is the generator of the jump-diffusion (the integro-differential operator encoding drift, diffusion and jumps) and $\mathcal M$ is the <strong>intervention operator</strong> giving the value of exercising now and jumping to the post-exercise state. The "$\min$" says that at each point you are either in the <em>continuation</em> region (first term zero: holding is optimal) or the <em>action</em> region (second term zero: exercise is optimal). Because exercising resets the waiting clock, $\mathcal M V$ couples different values of $q$ — hence <em>quasi</em>-variational.</p>
+<p><strong>The method.</strong> They prove existence of an optimal strategy and that $V$ is the unique <strong>viscosity solution</strong> of the PIDE–QVI, establishing a comparison principle (which guarantees uniqueness and stability). Viscosity solutions are the right notion because $V$ need not be differentiable at the free boundaries between continuation and action. Numerically they use the <strong>dynamic Chebyshev method</strong>: the value function in the price variable is approximated by Chebyshev polynomial interpolation on a grid, and conditional expectations are precomputed once, so the backward time-stepping becomes cheap matrix operations — well suited to the jumps and the extra $q$-dimension.</p>
+<p><strong>Results.</strong> The paper is primarily theoretical; the numerics are illustrative rather than a horse-race. The experiments show that tighter waiting constraints shrink the action region and make the holder defer exercise, and that the dynamic Chebyshev scheme resolves the free boundaries and jump effects accurately and efficiently.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Swing option</strong> — a contract giving the right to buy/sell a quantity on several occasions over a period, with limits on how often and how much.</li>
+<li><strong>Jump-diffusion</strong> — a random price model that moves smoothly most of the time but occasionally jumps instantaneously.</li>
+<li><strong>Viscosity solution</strong> — a generalised notion of "solving" a differential equation that works even when the solution has kinks and the usual derivatives don't exist.</li>
+<li><strong>Quasi-variational inequality (QVI)</strong> — the equation form for control problems where acting resets the state, so the "stop" value depends on the solution itself.</li>
+<li><strong>Intervention operator ($\mathcal M$)</strong> — the mapping that returns the value of exercising right now and moving to the resulting state.</li>
+<li><strong>Dynamic Chebyshev method</strong> — a numerical pricing technique using Chebyshev-polynomial interpolation plus precomputed conditional expectations for fast backward induction.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a rigorous existence-and-characterisation result with a workable numerical companion, not a plug-and-play desk tool — calibrating the jump-diffusion and the decision-dependent waiting function to real energy contracts is left to the user, and the experiments are stylised. The viscosity-solution machinery is standard but the decision-dependent refraction is the genuinely new (and realistic) piece. A commodities quant could build on this, though validation on booked contracts would be the real test.</p>
+<h3>Bottom Line</h3>
+<p>When every exercise locks the next one out, the right price comes from a quasi-variational inequality — and this paper proves it has a unique, computable answer.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Stochastic control without dynamic programming: direct optimization over combinations of path features</h2>
+  <p class="meta">Anastasis Kratsios, Chong Liu, Giulia Livieri, Philipp Schmocker<br>
+    <span class="cat">math.OC</span> &middot; 2026-12-29 &middot; <a href="http://arxiv.org/abs/2612.47177v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.47177v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Instead of solving a control problem step-by-step through time (the classic but painful dynamic-programming route), you can often write the whole controlled trajectory as a simple linear combination of pre-chosen "feature" signals and just optimise the weights — turning a hard problem into a convex one.</p>
+<h3>Plain English</h3>
+<p>Suppose you must sell a large block of stock over a day. Sell too fast and you crush the price against yourself; too slow and you risk the price drifting away. You want a <em>schedule</em> — a plan of how much to trade each moment — that balances these. This is a <strong>stochastic control</strong> problem: you steer a quantity (your position) through a random world (prices) to minimise expected cost.</p>
+<p>The textbook tool is <strong>dynamic programming</strong>: break the day into tiny steps, figure out the best action at the last step, then work backwards. It's powerful but brutal in high dimensions and it assumes the world is "memoryless" (Markovian) — that only today's state matters, not the path that got you here. Real markets have memory: a shock an hour ago still echoes.</p>
+<p>This paper flips the setup. Rather than describing your state by a differential equation that marches forward in time, they <em>build</em> the trajectory directly as a weighted sum of <strong>features</strong> — signals computed in advance from the random environment. These features can carry memory (integrals over the past, or "signature" terms that summarise a whole path). You then choose the weights to minimise cost. The payoff: if the cost is nice (convex), the whole problem becomes convex and solvable with fast, standard optimisation — no backward recursion, no Markov assumption.</p>
+<p>The punchline has two halves. First, a <em>positive</em> result: as you allow richer feature combinations, this approach gets arbitrarily close to the true optimal cost. Second, a <em>cautionary</em> result: the classic diffusion-based approach, even when you tune its drift and volatility freely, can be stuck with a permanent gap for some targets — the path-feature approach can do strictly better. They test it on a toy problem with a known answer (it matches) and on a realistic signal-driven liquidation problem (it beats an approximate dynamic-programming benchmark).</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Work in $\overline{\mathcal H}_T^2(\mathbb R^d)$, the Hilbert space of $\mathbb R^d$-valued square-integrable progressively measurable processes on $[0,T]$. The controlled state is <em>not</em> defined by an SDE. Instead,
+$$X = \mathcal A(u),$$
+where $u$ is the control and $\mathcal A$ is a <strong>bounded linear operator</strong> that weights exogenous features chosen offline. Those features may be <strong>Volterra integrals</strong> $\int_0^t K(t,s)\,dZ_s$ (memory via a kernel $K$) or <strong>path signatures</strong> (iterated integrals of a driving path $Z$). Here $X$ is the state process, $u$ the control, $\mathcal A$ the feature-combining map, and $Z$ the exogenous random driver.</p>
+<p><strong>The objective.</strong> Minimise expected running plus terminal cost
+$$J(u) = \mathbb E\!\left[\int_0^T \ell\big(X_t,u_t\big)\,dt + g\big(X_T\big)\right],$$
+with $\ell$ the running loss, $g$ the terminal loss, both assumed <strong>convex and coercive</strong> (coercive = grows without bound, so a minimiser exists). Because $X=\mathcal A(u)$ is <em>linear</em> in $u$ and $\ell,g$ are convex, $J$ is convex in $u$ — the key structural win.</p>
+<p><strong>The two theorems.</strong> (1) <em>Approximation.</em> When the nested operator ranges are dense in a prescribed closed subspace of $\overline{\mathcal H}_T^2$, the formulation asymptotically attains the minimal cost over that subspace. (2) <em>Strict gap.</em> For quadratic tracking from a target not already attainable, controlled diffusions sharing a common drift–diffusion domination condition suffer a strict suboptimality gap, <em>even</em> optimising their drift and diffusion coefficients — the feature approach does not.</p>
+<p><strong>The method.</strong> For smooth convex $\ell,g$, at a fixed feature resolution they run <strong>forward–backward splitting</strong> (a proximal first-order optimisation scheme): it reaches $\varepsilon$-accuracy in $\mathcal O(\varepsilon^{-1})$ iterations, improving to <strong>geometric (linear) convergence</strong> under a strongly convex penalty — all without dynamic programming.</p>
+<p><strong>Results with numbers.</strong> On a flat linear–quadratic problem with a closed-form optimum, the method recovers it (sanity check). On a <strong>signal-adaptive liquidation</strong> problem it is compared against an approximate dynamic-programming benchmark and achieves lower cost; the convergence rates ($\mathcal O(1/\varepsilon)$, geometric under strong convexity) are the headline quantitative guarantees.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Stochastic control</strong> — choosing actions over time to steer a randomly-evolving system toward low expected cost.</li>
+<li><strong>Dynamic programming</strong> — solving such a problem backward in time via a value function; optimal but costly and Markov-reliant.</li>
+<li><strong>Markovian</strong> — the future depends only on the present state, not on the path taken to reach it.</li>
+<li><strong>Path signature</strong> — a hierarchy of iterated integrals that encodes the shape of a path and serves as universal features.</li>
+<li><strong>Volterra integral</strong> — an integral with a memory kernel $K(t,s)$, letting the present depend on the whole past.</li>
+<li><strong>Forward–backward splitting</strong> — a first-order convex-optimisation algorithm alternating a gradient step with a proximal (penalty) step.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The convexity depends on the state being <em>linear</em> in the control, which rules out genuinely nonlinear dynamics (e.g. multiplicative price impact) unless they can be pushed into the feature design; choosing good features offline is itself an art. The strict-gap result is a sharp theoretical contribution, but the financial demo is a single liquidation example against one benchmark — promising, not yet a bake-off. Still, for execution and signal-timing problems this is a genuinely different, scalable angle.</p>
+<h3>Bottom Line</h3>
+<p>Stop marching backward through time — if you can write the trajectory as a weighted bundle of path features, optimal control becomes one convex problem you can just solve.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> TickSSM 4: Bounded-Drive Oscillatory State Space Models for Full Limit Order Book Microstructure Forecasting</h2>
+  <p class="meta">Anubhav Pandey<br>
+    <span class="cat">q-fin.TR</span> &middot; 2026-12-29 &middot; <a href="http://arxiv.org/abs/2612.47039v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.47039v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A tiny, streaming neural model reads the full order book tick-by-tick and forecasts short-horizon price moves well enough to stay profitable on brand-new crypto assets it never trained on — where every competing model loses money.</p>
+<h3>Plain English</h3>
+<p>On an exchange, buyers and sellers post orders at different prices; stacked up, these form the <strong>limit order book</strong> — a live ladder showing how much people want to buy or sell just above and below the current price. The book updates thousands of times a second, irregularly. If you can forecast the next tiny price wiggle from the book's shape and flow, you can trade profitably as a market maker. The trouble: data arrives at uneven times, you want to react in constant memory (you can't store the whole day), and anything you learn on, say, Bitcoin should still work on a coin launched last week.</p>
+<p>Most fast streaming models only watch <em>trades</em> and ignore the deeper layers of the book; the richer deep-learning models are heavy and tend to blow up (produce wild, unstable outputs) on assets they've never seen. This paper's model, <strong>TickSSM 4</strong>, is a <strong>state-space model</strong> — think of a system that carries a small running "memory vector" and updates it with each new event, like a Kalman filter but learned. Three sizes, all tiny (the smallest is under 200K parameters and needs about 11 KB of live memory).</p>
+<p>The clever part is a building block they design so the internal memory <em>provably cannot explode</em> — it's mathematically bounded, using a mix of smoothly-decaying and gently-oscillating internal modes (capturing the fact that order flow sloshes back and forth). They also make it "execution-aware" (it accounts for the spread you actually pay to cross) and write custom GPU kernels to make it fast. The result: on new, unseen coins, every baseline turns unprofitable under stress while TickSSM 4 keeps making money.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> A continuous-time <strong>state-space model (SSM)</strong> carries a hidden state $s_t$ updated by each incoming event at irregular times. In discretised (zero-order-hold) form,
+$$s_t = \bar A\, s_{t-1} + \bar B\, x_t, \qquad y_t = C\, s_t + D\, x_t,$$
+where $s_t$ is the hidden state, $x_t$ the input feature (here a scale-invariant 10-level L2 book snapshot plus the book-delta $\Delta B_t$ and trade info), $y_t$ the forecast output, and $\bar A,\bar B,C,D$ learned matrices ($\bar A,\bar B$ are the time-discretised versions of continuous dynamics, giving $O(1)$ streaming memory).</p>
+<p><strong>The key mechanism.</strong> Their <strong>Bounded-Drive Oscillatory ZOH block</strong> splits the state into real exponential modes $s_t^{(r)}$ and $2\times2$ <strong>damped rotary (complex) modes</strong> $z_t^{(c)}$, driven through a convex $\tanh$ gate. The design provably guarantees
+$$\big|s_t^{(r)}\big| \le 1, \qquad \big\|z_t^{(c)}\big\|_2 \le \sqrt{2},$$
+i.e. the hidden state is bounded for <em>any</em> input, including assets never seen in training. The real modes capture decay; the rotary modes $\big(\text{a }2\times2\text{ rotation-scaling}\big)$ capture oscillation in order flow. This bound cut the peak unseen-asset state norm <strong>10.1×</strong>, from 9.63 to 0.96.</p>
+<p><strong>Supporting pieces.</strong> A residual <strong>GRU</strong> (gated recurrent unit) with exact <strong>Log-HAR anchoring</strong> ties the forecast to a classical heterogeneous-autoregressive volatility baseline, so the net learns corrections rather than reinventing the wheel. An execution-aware multi-horizon head predicts across horizons net of the spread. Fused FP32 <strong>Triton kernels</strong> run the recurrence <strong>21×–52×</strong> faster than naive PyTorch loops with "0.00 carry error."</p>
+<p><strong>The method.</strong> Train three tiers (Nano 178.6K, Micro 389.0K, Base 1.43M parameters; 11.4–72.0 KB of FP32 state) on historical L2 + trade streams; evaluate strictly out-of-time (OOT) on unseen symbols, scoring 60-second net-of-spread PnL (in basis points), volatility information coefficient (VolIC), and QLIKE (a volatility-forecast loss).</p>
+<p><strong>Results with numbers.</strong> On 3.53M Near-OOT events (Jun 2025, unseen DOGE/XRP), all tiers beat HAR-L2, a 74-feature LightGBM-L2 (<strong>+670.8 bps</strong>), Ridge-L2, the frozen prior TickSSM 3 (<strong>−554.7 bps</strong>, i.e. TickSSM 4 is 554.7 bps better), and match DeepLOB-GRU (<strong>+782.0 bps</strong>), reaching <strong>+1,015.0 bps</strong> (Base) and <strong>+992.1 bps</strong> (Nano INT8). Under 4–6 month Far-OOT stress (8.37M events, unseen SUI/AVAX), every baseline goes negative (−398 to −813 bps) while TickSSM 4 Base INT8 stays profitable at <strong>+344.4 bps</strong> (QLIKE 0.210). On a 21-month OOT 60-day SUIUSDT test, Base hits <strong>+0.816 pooled VolIC</strong> and <strong>0.346 QLIKE</strong> (3.42× lower than TickSSM 3).</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Limit order book (LOB)</strong> — the live list of resting buy/sell orders at each price level around the current market.</li>
+<li><strong>State-space model (SSM)</strong> — a model that keeps a small running hidden state and updates it with each new observation, giving constant memory.</li>
+<li><strong>Zero-order hold (ZOH)</strong> — the standard way to turn continuous-time dynamics into discrete update matrices between events.</li>
+<li><strong>GRU (gated recurrent unit)</strong> — a recurrent neural network block with gates that control what information to keep or forget.</li>
+<li><strong>HAR model</strong> — heterogeneous autoregressive model, a classic volatility forecaster averaging past realised volatility over several horizons.</li>
+<li><strong>Basis point (bps)</strong> — one hundredth of a percent (0.01%); +1,015 bps net PnL means a 10.15% edge in the test's units.</li>
+<li><strong>QLIKE</strong> — a loss function for volatility forecasts that penalises under-prediction heavily; lower is better.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>These are impressive out-of-sample numbers, but they are the authors' own backtests on crypto, and 60-second net-of-spread PnL in a backtest is not the same as live fills against adversarial flow and latency — the very "fill realism" concern other recent papers flag. The provable state bound is a real, transferable idea; the PnL claims need independent live replication before anyone sizes a book on them. Crypto microstructure also differs enough from equities that the results may not port.</p>
+<h3>Bottom Line</h3>
+<p>Bound the memory so it can't explode, read the whole book, and a sub-200K-parameter model can stay in the black on coins it has never seen — where everything else bleeds.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Hüsler--Reiss meet Black--Scholes</h2>
+  <p class="meta">Ilya Molchanov, Michael Schmutz<br>
+    <span class="cat">math.PR</span> &middot; 2026-12-28 &middot; <a href="http://arxiv.org/abs/2612.44673v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.44673v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>The same formula that prices a stock option turns out to measure how extreme market crashes cluster together — and that hidden bridge reveals exactly when option prices do, or don't, pin down the joint behaviour of two assets.</p>
+<h3>Plain English</h3>
+<p>Two very different worlds collide here. One is <strong>extreme-value theory</strong>: the mathematics of rare disasters — the worst flood in a century, the largest daily loss in a decade. When you have several risky things (two stocks, two regions), you care not just how bad each can get alone, but whether they go bad <em>together</em>. A popular model for that joint tail behaviour is the <strong>Hüsler–Reiss</strong> family.</p>
+<p>The other world is <strong>option pricing</strong>. A call option pays off if a stock ends above a strike price; the famous Black–Scholes formula prices it. These seem unrelated to flood statistics.</p>
+<p>The paper's surprise: there is an exact dictionary between them. If you take the Black–Scholes call price, subtract its "obvious" intrinsic value, and add up that excess across all strike prices, you get a quantity that — in the extreme-value world — equals a precise <em>distance</em> measuring how two disasters' tails are linked. Same math, two costumes.</p>
+<p>Using this bridge, the authors answer a sharp question: if you know the pairwise behaviour of extremes, do you know the <em>whole</em> joint picture? Their answer depends on geometry. Picture each asset as a point in space; if those points are "spread out" enough (their affine span has dimension $q$), then knowing all groups of $q+1$ at a time nails the full joint distribution, but knowing only groups of $q$ leaves infinitely many possibilities — even if every pairwise summary agrees. Translated to finance: individual call prices plus "exchange option" prices (the right to swap one asset for another) can fully determine two assets' joint law <em>if</em> they match a one-factor model — but under a genuinely two-factor model, those same prices fail to pin down the price of an option on the <em>maximum</em> of the two assets. In short, there are things the market quotes cannot see.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> A <strong>Hüsler–Reiss</strong> distribution is a max-stable law (the limit of normalised maxima) parameterised by a <strong>variogram</strong> $\Gamma=(\gamma_{ij})$. Its entries can be written as squared Euclidean distances, $\gamma_{ij}=\|p_i-p_j\|^2$, between points $p_1,\dots,p_n$ whose affine span has dimension $q\ge 1$. The central question: within all max-stable distributions sharing the same univariate margins, do the margins of a given order determine the joint law?</p>
+<p><strong>The key equation (the bridge).</strong> Let $C(K)$ be the undiscounted Black–Scholes call price at log-strike $k=\log K$, unit forward price, and $(K-1)^+$ its intrinsic value. Then
+$$\int_{-\infty}^{\infty}\big[\,C(e^{k}) - (e^{k}-1)^+\,\big]\,dk \;=\; \tfrac12\,\big\|p_i-p_j\big\|^2 \;=\; D\big(\mathbb P\,\|\,\mathbb Q\big),$$
+where the left side integrates the excess of call price over intrinsic value across log-strikes, and the right side is <strong>relative entropy</strong> (Kullback–Leibler divergence) between two measures — which for a Hüsler–Reiss pair equals <em>half the squared distance</em> between the two representing points. Here $p_i,p_j$ are the geometric points, $D(\cdot\|\cdot)$ the relative entropy, and the integral is the "total time value" of the option strip.</p>
+<p><strong>The main results.</strong> (1) <em>Determinacy by order.</em> Margins of order $q+1$ determine the joint max-stable law <strong>uniquely</strong>; margins of order $q$ leave <strong>infinitely many</strong> possibilities, even when all <strong>extremal coefficients</strong> are known. (2) <em>Financial identification.</em> For two assets, the prices of all individual calls and all <strong>exchange options</strong> determine the joint distribution at maturity under the pricing measure <strong>if</strong> they coincide with a one-factor Black–Scholes model; but if the reference Gaussian log-returns have a <strong>nonsingular</strong> covariance matrix (genuinely two-factor), those same prices do <strong>not</strong> determine the price of a <strong>call on the maximum</strong> $\max(S^1_T,S^2_T)$.</p>
+<p><strong>The method.</strong> The uniqueness proof exploits the Hüsler–Reiss ↔ Black–Scholes correspondence to convert statements about extremal dependence into statements about option-price integrals, then uses a geometric/affine-span argument to count degrees of freedom. The authors also derive <strong>sharp bounds</strong> on <strong>stable tail dependence functions</strong> in terms of extremal coefficients and interpret them through statistical decision theory.</p>
+<p><strong>Results with numbers.</strong> This is a structural (qualitative) result rather than an empirical one; the "numbers" are the dimensional thresholds: order $q$ vs $q+1$ is the exact dividing line between non-identifiability and identifiability, and the relative-entropy equals $\tfrac12\|p_i-p_j\|^2$ identity is exact.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Extreme-value theory</strong> — the branch of probability describing the distribution of maxima and rare, extreme outcomes.</li>
+<li><strong>Hüsler–Reiss distribution</strong> — a flexible max-stable model for how the extremes of several variables depend on each other, parameterised by a variogram.</li>
+<li><strong>Variogram</strong> — a matrix of pairwise "distances" encoding how strongly pairs of variables co-move in their tails.</li>
+<li><strong>Max-stable distribution</strong> — a distribution preserved (up to scaling) under taking maxima, the natural limit model for extremes.</li>
+<li><strong>Relative entropy (Kullback–Leibler divergence)</strong> — a non-symmetric measure of how different one probability distribution is from another.</li>
+<li><strong>Exchange option</strong> — an option to swap one asset for another; its payoff is $(S^1_T-S^2_T)^+$.</li>
+<li><strong>Extremal coefficient</strong> — a single number summarising how many "effectively independent" extremes a group of variables behaves like.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is pure mathematical finance / probability — beautiful and exact, but its immediate practical use is as a <em>warning</em>: don't assume that a rich set of vanilla and exchange-option quotes lets you price max/min-of-two-asset payoffs, because under realistic two-factor dynamics they provably don't. It won't calibrate a desk's model, but it sharply delimits what calibration can ever hope to recover.</p>
+<h3>Bottom Line</h3>
+<p>The time value stacked across an option's strikes is literally a distance between tail risks — and that identity tells you precisely which multi-asset prices the market can, and cannot, reveal.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Tail Weight Beyond Volatility:The Lepto Ratio of U.S. Daily Stock Returns, 1926-2026</h2>
+  <p class="meta">Vassilis Polimenis<br>
+    <span class="cat">q-fin.ST</span> &middot; 2026-12-30 &middot; <a href="http://arxiv.org/abs/2612.48842v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.48842v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>There is a single clean number — bounded, scale-free, computable from any return series — that captures how "fat" the tails of stock returns are, independent of how volatile the market was that year.</p>
+<h3>Plain English</h3>
+<p>Stock returns are not well-behaved bell curves. Most days are boringly small; occasionally there is a monster move — a crash or a melt-up — far bigger than a normal distribution would ever allow. That "more weight in the extremes than a bell curve" property is called <strong>fat tails</strong> (or leptokurtosis), and it is the reason risk models that assume normality keep getting blindsided.</p>
+<p>The usual way to measure fatness is <strong>kurtosis</strong>, but kurtosis is notoriously unstable — a single giant day can dominate it — and it gets tangled up with ordinary volatility. This paper proposes a different gauge, the <strong>lepto ratio</strong>. The trick is a cute one: take your return series and "regress it on itself" using a shallow decision tree — basically, sort the days into a few buckets by size and replace each day with its bucket average. The variance you <em>can't</em> capture that way (the within-bucket wiggle) is the "lepto-variance"; expressed as a share of total variance, that's the lepto ratio. Fatter tails leave more unexplained wiggle inside the buckets, so a higher ratio means fatter tails.</p>
+<p>Three findings. First, there's a magic benchmark: for a perfect bell curve the ratio is exactly $1-2/\pi\approx 36.34\%$, and for <em>any</em> data it can never exceed a simple bound tied to a classic statistic (Geary's ratio). Second, applied to 100 years of U.S. daily returns, the annual ratio tracks tail fatness tightly and, crucially, is <em>not</em> just repackaged volatility — it tells you something volatility doesn't. Third, when they strip out predictable volatility with standard GARCH models, most of the fatness <em>remains within</em> each year — meaning the fat tails come from sudden jump-like shocks, not merely from volatility ebbing and flowing.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let $r_1,\dots,r_n$ be daily excess returns in a given year with sample mean $\bar r$ and sample variance $\hat\sigma^2$. <strong>Lepto-regression</strong> fits a depth-limited regression tree of the variable <em>on itself</em>: it partitions the sorted values into groups and predicts each observation by its group mean. This splits total sample variance into a <strong>macro-variance</strong> (explained by the tree, and bounded above for a given depth) and a residual <strong>lepto-variance</strong> $V_{\text{lepto}}$ (within-group variance).</p>
+<p><strong>The key quantity.</strong> The <strong>1-bit lepto ratio</strong> (a depth-one tree, i.e. a single split) is
+$$L = \frac{V_{\text{lepto}}}{\hat\sigma^2} \in [0,1],$$
+the share of total variance left unexplained by the best single split. Two exact facts:
+$$L_{\text{Gaussian}} = 1-\frac{2}{\pi}\approx 36.34\%, \qquad L \le 1 - G^2,$$
+where the Gaussian value $1-2/\pi$ is <strong>Cox's (1957) optimal-grouping constant</strong>, and $G$ is <strong>Geary's ratio</strong> (mean absolute deviation divided by standard deviation). The bound $L\le 1-G^2$ holds for any distribution and <em>exactly in any finite sample</em>. Here $L$ is the lepto ratio, $\hat\sigma^2$ the sample variance, and $G$ Geary's ratio.</p>
+<p><strong>What explains it.</strong> Across the 100 annual ratios, a regression on <strong>log-kurtosis</strong> gives $R^2=0.81$; using $1-G^2$ gives a better $R^2=0.93$. Volatility, skewness and a time trend add essentially nothing — the ratio is <strong>scale-free</strong> (invariant to multiplying returns by a constant), so it isolates <em>shape</em> from <em>size</em>.</p>
+<p><strong>The method.</strong> They compute $L$ for each of 100 fiscal years of daily U.S. market excess returns (1926–2026), then test what drives it by cross-year regressions. To ask whether fat tails are just time-varying volatility, they <strong>standardise</strong> returns by ex-ante conditional volatility from <strong>GARCH</strong> and <strong>GJR-GARCH-$t$</strong> models (which forecast each day's volatility, the GJR variant adding a leverage asymmetry and Student-$t$ shocks) and recompute the ratio.</p>
+<p><strong>Results with numbers.</strong> Standardising by GARCH/GJR-GARCH-$t$ removes only <strong>25–31%</strong> of the <em>within-year</em> excess over the Gaussian benchmark, versus about <strong>61%</strong> of the excess of the <strong>pooled</strong> ratio (58%). Interpretation: <em>across</em> years the ratio mostly reflects volatility differences; <em>within</em> years it reflects genuine fat-tailed, jump-like shocks that volatility models don't absorb. The standardised ratios match a fitted Student-$t$ with $\nu\approx 6$ degrees of freedom on average but statistically <strong>reject</strong> it in <strong>22 of 100</strong> years — in both directions — so tail shape itself drifts over time.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Leptokurtosis / fat tails</strong> — having more probability in the extremes than a normal distribution, so big moves happen more often.</li>
+<li><strong>Kurtosis</strong> — the fourth standardised moment, a classic but noisy measure of tail heaviness.</li>
+<li><strong>Geary's ratio ($G$)</strong> — the ratio of mean absolute deviation to standard deviation; near a known constant for normals, it flags non-normality.</li>
+<li><strong>GARCH / GJR-GARCH-$t$</strong> — models that forecast today's volatility from past shocks; GJR adds asymmetry (crashes raise vol more) and Student-$t$ fat-tailed innovations.</li>
+<li><strong>Scale-free</strong> — unchanged if you rescale all the returns, so it measures shape, not magnitude.</li>
+<li><strong>Degrees of freedom ($\nu$)</strong> — the Student-$t$ parameter controlling tail heaviness; smaller $\nu$ means fatter tails.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The lepto ratio is a clever, robust descriptor with exact theoretical anchors, but it is a <em>diagnostic</em>, not a pricing or trading tool — it tells you tails are fat and time-varying, which practitioners already suspected, now with a cleaner yardstick. The "1-bit" (single-split) version is the simplest case; whether deeper trees add real information, and whether the measure helps forecast risk out-of-sample, is left open.</p>
+<h3>Bottom Line</h3>
+<p>Volatility tells you how big the year was; the lepto ratio tells you how dangerous its edges were — and the two are not the same number.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
