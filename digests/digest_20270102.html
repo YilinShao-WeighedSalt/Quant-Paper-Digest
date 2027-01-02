@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Paper Digest — January 02, 2027</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$'], ['\\(','\\)']], displayMath: [['$$','$$'], ['\\[','\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root { --ink:#1a1a2e; --muted:#6b7280; --rule:#e5e7eb; --accent:#3b3b8f; --mathbg:#f6f7fb; }
+  body { font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         color:var(--ink); max-width:780px; margin:0 auto; padding:32px 20px 80px;
+         line-height:1.62; font-size:17px; }
+  header { border-bottom:3px solid var(--accent); padding-bottom:14px; margin-bottom:8px; }
+  header h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.2px; }
+  header .sub { color:var(--muted); font-size:14px; }
+  .intro { color:var(--muted); font-size:15px; margin:14px 0 28px; }
+  section.paper { padding:26px 0; border-bottom:1px solid var(--rule); }
+  section.paper h2 { font-size:20px; line-height:1.35; margin:0 0 6px; }
+  .num { color:var(--accent); font-weight:700; }
+  .meta { color:var(--muted); font-size:13.5px; margin:0 0 14px; }
+  .meta .cat { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12.5px;
+               background:#eef0f7; color:var(--accent); padding:1px 6px; border-radius:4px; }
+  .meta a { color:var(--accent); text-decoration:none; }
+  .analysis h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em;
+                 color:var(--accent); margin:22px 0 6px; }
+  .analysis h4 { font-size:16px; margin:18px 0 4px; }
+  .analysis table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px; }
+  .analysis th, .analysis td { border:1px solid var(--rule); padding:6px 10px; text-align:left; }
+  .analysis th { background:var(--mathbg); }
+  .analysis code { background:var(--mathbg); padding:1px 5px; border-radius:4px;
+                   font-size:14px; }
+  .analysis pre { background:var(--mathbg); padding:12px; border-radius:6px; overflow-x:auto; }
+  mjx-container[display="true"] { background:var(--mathbg); padding:8px 4px; border-radius:6px;
+                                   overflow-x:auto; }
+  footer { color:var(--muted); font-size:13px; margin-top:36px; text-align:center; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Paper Digest</h1>
+  <div class="sub">January 02, 2027 &middot; 5 papers from arXiv q-fin</div>
+</header>
+<p class="intro">The week's most substantive quantitative-finance research — the
+modeling, pricing, trading and risk end. Each paper is explained twice: once in
+plain English assuming zero background, once with the actual mathematics.</p>
+
+<section class="paper">
+  <h2><span class="num">1.</span> Volatility Drag in Short-Maturity Options on Leveraged Exchange-Traded Funds</h2>
+  <p class="meta">Juhyep Lee, Hyungbin Park<br>
+    <span class="cat">q-fin.PR</span> &middot; 2026-12-31 &middot; <a href="http://arxiv.org/abs/2612.49610v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.49610v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>A leveraged ETF quietly bleeds value just from the market bouncing around, and this paper measures exactly how much that bleed shaves off the price of short-dated options on those funds.</p>
+<h3>Plain English</h3>
+<p>Start with the real-world product. A "leveraged ETF" (LETF) is a fund that promises, each day, to move some multiple of an index — say three times the S&amp;P 500. If the index rises 1% today, a 3x fund rises about 3%; if it falls 1%, the fund falls about 3%. Sounds like a simple amplifier. The catch is that the fund resets this promise every single day, and compounding daily swings is not the same as tripling the long-run return. Imagine the index drops 10% one day and then rises back about 11% the next, ending roughly where it started. The 3x fund falls ~30%, then must rise ~33% off a smaller base — and ends up below where it began. Choppiness alone, with no net move in the index, drains the fund. Traders call this "volatility drag," and it is a well-known tax on holding leveraged funds.</p>
+<p>What people understood far less well is what this drag does to <em>options</em> on these funds — contracts that pay off if the fund is above (a call) or below (a put) some level at expiry. If the underlying fund is secretly leaking value because markets are jumpy, options on it should be worth less than you'd naively guess. But by how much, and does it even matter for options that expire in just a few days? Intuitively, drag is a slow compounding effect, so over a day or two you might think it's negligible. That guess turns out to be wrong in an interesting way.</p>
+<p>The authors' idea is twofold. First, they find a clean "scaling rule": a formula describing how the fund's leverage bends the shape of the implied-volatility smile (the market's pricing of options across different strike prices) as expiry shrinks toward zero. The elegant part is that this rule is <em>universal</em> — it holds for a whole family of realistic volatility models, so you don't need to commit to one particular model of how markets wiggle. Second, to isolate drag specifically, they build a clever thought-experiment fund: a hypothetical twin that keeps all the leverage and financing costs but magically suffers no drag. Comparing real option prices to this drag-free twin cleanly separates how much of the price difference is due to drag alone.</p>
+<p>What they found: volatility drag meaningfully lowers option prices even at very short maturities — for plain European calls, for "barrier" options that die if the fund touches a level, and for "lookback" options that pay off based on the fund's extremes. The short-maturity surprise is the headline: an effect everyone filed under "slow and long-term" shows up sharply in contracts expiring within days.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The underlying index $S_t$ follows a stochastic-volatility model,
+$$dS_t = \sigma_t S_t\,dW_t^S, \qquad d\sigma_t = (\dots)\,dt + (\dots)\,dW_t^\sigma,$$
+where $S_t$ is the index level, $\sigma_t$ is its instantaneous volatility (itself random), and $W_t^S, W_t^\sigma$ are correlated Brownian motions. The $\beta$-leveraged ETF $L_t$ is defined so its returns track $\beta$ times the index return net of financing:
+$$\frac{dL_t}{L_t} = \beta\,\frac{dS_t}{S_t} - (\beta-1) r\,dt - \underbrace{\tfrac{1}{2}\beta(\beta-1)\sigma_t^2\,dt}_{\text{volatility drag}},$$
+where $\beta$ is the leverage multiple (e.g. 3 or $-2$), $r$ the financing rate, and the final term is the drag. That drag term is the crux: it is quadratic in $\sigma_t$ and carries the factor $\beta(\beta-1)$, so it is strictly negative for any $\beta>1$ or $\beta<0$ and grows with volatility.</p>
+<p><strong>The key result — a scaling rule.</strong> Let $I^{(\beta)}(k,T)$ be the implied volatility of an LETF option at log-moneyness $k$ and maturity $T$. The paper establishes a short-maturity limit of the form
+$$\lim_{T\to 0} I^{(\beta)}(k,T) = |\beta|\,\sigma_0 + (\text{explicit skew term in } k),$$
+with a correction capturing how leverage rescales the near-the-money smile. Here $\sigma_0$ is spot volatility and $k=\log(K/L_0)$ measures how far the strike $K$ is from the current fund level $L_0$. The point is that the leading behavior scales with $|\beta|$ and the structure is <em>model-free</em> within the stochastic-volatility class.</p>
+<p><strong>The method.</strong> The analysis uses short-maturity asymptotic expansions (small-time heat-kernel / large-deviation style estimates for the option price and implied volatility), plus the drag-free benchmark fund as a control. By pricing European, down-and-out barrier, and fixed-strike lookback calls under both the true LETF and the drag-free twin, the drag contribution is extracted as a difference.</p>
+<p><strong>Results with numbers.</strong> The paper reports that drag produces a <em>substantial</em> reduction in option prices even at short maturities across all three payoff types — the qualitative reversal of the "negligible over days" intuition is the quantitative finding, with the largest relative effects on path-dependent barrier and lookback structures where the fund's excursions matter most.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Leveraged ETF (LETF)</strong> — a fund engineered to deliver a fixed multiple of an index's <em>daily</em> return, rebalanced every day.</li>
+<li><strong>Volatility drag</strong> — the value a leveraged fund loses purely from the index bouncing up and down, even with no net move.</li>
+<li><strong>Implied volatility smile</strong> — the curve of option-implied volatilities plotted against strike price; its shape encodes the market's pricing of tail risk.</li>
+<li><strong>Short-maturity asymptotics</strong> — mathematical approximations of option prices as time-to-expiry shrinks to zero, where formulas simplify dramatically.</li>
+<li><strong>Barrier / lookback option</strong> — path-dependent contracts that, respectively, expire worthless if a level is touched, or pay off based on the underlying's maximum or minimum over its life.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The results live in a frictionless stochastic-volatility world with continuous daily rebalancing; real LETFs rebalance in discrete, sometimes stressed markets, and the short-maturity asymptotics are exact only in the $T\to 0$ limit, so their accuracy at, say, two weeks needs checking. Still, the universal scaling rule is genuinely useful: a desk pricing or hedging LETF options can use it as a model-independent sanity check rather than trusting one calibrated model.</p>
+<h3>Bottom Line</h3>
+<p>The slow tax of volatility drag turns out to leave sharp fingerprints on even the shortest-dated leveraged-ETF options — and now there's a model-free formula for them.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">2.</span> Asymmetric Zumbach Feedback in Quadratic Hawkes Processes: Stationarity and Crash Barriers</h2>
+  <p class="meta">Jan Novotny<br>
+    <span class="cat">q-fin.TR</span> &middot; 2026-12-31 &middot; <a href="http://arxiv.org/abs/2612.49985v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.49985v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Markets get jittery in a lopsided way — falling prices stoke fear faster than rising prices breed calm — and this paper builds that asymmetry into a model of trading activity, then works out exactly when the feedback is strong enough to make crashes possible.</p>
+<h3>Plain English</h3>
+<p>Here is a familiar fact about markets: activity clusters. A violent hour tends to be followed by more violent hours; a sleepy afternoon stays sleepy. Trades beget trades, and volatility begets volatility. Mathematicians capture "events trigger more events" with a tool called a Hawkes process — think of it as a rumor mill where each piece of news makes further news temporarily more likely.</p>
+<p>But ordinary Hawkes processes only know about <em>how many</em> things happened, not <em>which direction</em> prices moved. Real markets have a well-documented quirk, the "Zumbach effect": past price <em>trends</em> — sustained moves up or down — pump up future volatility, and they do it asymmetrically. A sharp drop frightens everyone and ignites far more frantic trading than an equally sharp rise soothes. Fear and greed are not mirror images.</p>
+<p>The authors' idea is to take a "quadratic" Hawkes process — one where squared recent price moves (i.e. trends, not just counts) feed future activity — and split the feedback coefficient by sign, so downward trends and upward trends are allowed to push with different strength. Picture two separate throttles on the market's engine, one for selloffs and one for rallies, wired to different sensitivities. Once you do this, a natural question becomes sharp: when is the feedback loop stable (the market always settles back down) versus explosive (it can run away into a crash)?</p>
+<p>Their analogy-friendly answer is a "crash barrier." Think of the market sitting in a valley; small shocks jostle it but it rolls back. A crash is the market escaping over the valley's rim. The paper computes how high that rim is and how long, on average, the market takes to leap it — and shows the barrier's height is governed by a single dominant quantity (an eigenvalue) that blends the fear and greed throttles together.</p>
+<p>What they found, and tested: on real foreign-exchange data (public tick quotes for GBP/USD and USD/JPY), the asymmetric quadratic model fits better than standard one- and two-factor Hawkes models in all 18 weeks examined, with a very short "memory" of about a third of a second for trend continuation. The sign-split feedback isn't a mathematical luxury; the data demand it.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Let the trading intensity (events per unit time) be $\lambda_t$, driven by a baseline plus feedback from past activity and past price trends. A quadratic Hawkes intensity takes the schematic form
+$$\lambda_t = \lambda_\infty + \int_{-\infty}^{t} \phi(t-s)\,dN_s + \Big(\int_{-\infty}^{t} K(t-s)\,dP_s\Big)^2,$$
+where $\lambda_\infty$ is the baseline rate, $N_s$ counts events, $P_s$ is the price path, $\phi$ is the linear (count) kernel, and $K$ is the quadratic (trend) kernel. The squared integral is what makes sustained trends — not just busyness — inflate future activity.</p>
+<p><strong>The asymmetry.</strong> The innovation is to let the quadratic feedback depend on the <em>sign</em> of the trend, replacing a single coefficient with two, $g_+$ for up-moves and $g_-$ for down-moves. With a single-exponential kernel $K(u)=e^{-\kappa u}$ (decay rate $\kappa$) and unpredictable unit signs, the condition for a finite-mean stationary process is governed by a <strong>principal eigenvalue</strong> $\Lambda$ that replaces the old "Hawkes mass plus quadratic coefficient" sum:
+$$\text{stationary (finite mean)} \iff \Lambda < 0, \quad \text{and only if } \Lambda \le 0.$$
+Here $\Lambda$ is the largest eigenvalue of the operator encoding the asymmetric feedback; its sign decides stability. For unequal coefficients below one, the critical Hawkes mass is unique and lies strictly between the two symmetric cases, and depends on the decay-rate ratio — so whether activity is "endogenous" (self-generated) depends on the <em>time scales</em> involved, not just the raw coefficients.</p>
+<p><strong>The crash barrier.</strong> For a one-sided directional version without linear excitation, the probability of a large escape is governed by an <strong>escape-time exponent</strong> equal to the jump-process "action" (a large-deviations rate). When feedback dominates the baseline at threshold, the barrier height scales <em>inversely</em> with the feedback strength, with the limiting value given by a dilogarithm $\mathrm{Li}_2$. In words: stronger feedback lowers the rim, so crashes come sooner.</p>
+<p><strong>The method.</strong> The machinery is a mix of renewal/branching analysis of Hawkes processes (to pin down stationarity via the eigenvalue), large-deviation theory (to get the escape-time action and barrier scaling), plus two econometric tests: a <strong>kink test</strong> (detecting the sign-split, with the leverage shift left free under the null hypothesis) and a week-level <strong>directional-symmetry test</strong> that stays statistically valid even when bursts inflate variance.</p>
+<p><strong>Results with numbers.</strong> On Dukascopy FX quotes at a half-pip threshold, trend continuation has a short memory of roughly a third of a second; the asymmetric quadratic term improves fit over one- and two-exponential kernels in all 18 GBP/USD and USD/JPY weeks tested.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Hawkes process</strong> — a model of events where each occurrence temporarily raises the chance of more, capturing clustering.</li>
+<li><strong>Zumbach effect</strong> — the empirical tendency of past price trends to drive future volatility, asymmetrically between up and down moves.</li>
+<li><strong>Principal eigenvalue</strong> — the single dominant number whose sign here decides whether the feedback system is stable or explosive.</li>
+<li><strong>Large deviations / escape-time action</strong> — a framework quantifying the exponentially small probability of a rare big move, and the "cost" of achieving it.</li>
+<li><strong>Dilogarithm ($\mathrm{Li}_2$)</strong> — a special function $\mathrm{Li}_2(x)=\sum_{n\ge1} x^n/n^2$ that appears as the limiting form of the crash barrier.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is a model of <em>endogenous</em> dynamics — activity feeding on itself — and deliberately strips out exogenous news, so a real crash driven by a genuine shock lives partly outside its scope. The clean results rely on single-exponential kernels and idealized sign structure, and the empirical validation is on two FX pairs at one threshold, so generality across assets and regimes is unproven. For a practitioner, the eigenvalue stability criterion and the asymmetry tests are the directly usable takeaways.</p>
+<h3>Bottom Line</h3>
+<p>Splitting market feedback into a fear throttle and a greed throttle reveals that a single eigenvalue decides how near a market sits to its crash barrier.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">3.</span> Optimal Execution Games with Power-Law Transient Impact</h2>
+  <p class="meta">Steven Campbell, Marcel Nutz, Alessandro Prosperi<br>
+    <span class="cat">q-fin.TR</span> &middot; 2026-12-31 &middot; <a href="http://arxiv.org/abs/2612.50826v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.50826v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>When several big traders all need to unload huge positions at once, each one's selling pushes prices around and hurts the others — and this paper solves, in closed form, exactly how they should all trade in that tug-of-war.</p>
+<h3>Plain English</h3>
+<p>Suppose you manage a fund and you have to sell a million shares by the end of the day. If you dump them all at once, you crush the price and sell cheap — your own selling moves the market against you. So you spread the sale out over hours. But here is the subtlety that makes this hard and interesting: the price doesn't just drop when you sell and stay down. Your "footprint" on the price partially heals over time as the market digests your trade. This slow fading is called <em>transient</em> impact — like pressing your hand into a memory-foam mattress, the dent fills back in, but gradually.</p>
+<p>Now add rivals. You are not the only whale in the pool. Several large traders are each trying to execute their own big orders at the same time, and everyone's trades leave dents that everyone else feels. This is a <em>game</em>: your best selling schedule depends on what the others do, and theirs depends on you. The object everyone wants is a Nash equilibrium — a set of trading plans where no single trader can do better by changing their own plan, given what everyone else is doing. It is the economic notion of a stable standoff.</p>
+<p>The tricky ingredient is the <em>shape</em> of how impact fades. The authors use a "power-law" fading kernel — impact decays like a power of elapsed time, which matches what is seen in real markets (the memory is long and heavy, not a quick clean exponential). This power-law has a sharp spike right at the moment of trading. A beautiful consequence: that spike automatically forbids "block trades" — sudden giant one-shot orders — because they would be infinitely costly. The model rules out silly behavior on its own, without the modeler having to bolt on extra penalties by hand. That matters, because earlier famous models (Obizhaeva–Wang, with a gentler impact memory) were known to have <em>no</em> sensible equilibrium unless you artificially added trading costs.</p>
+<p>What they found: for any number $N \ge 2$ of risk-neutral traders with any starting positions, there is a <em>unique</em> equilibrium, written down explicitly, with no artificial fix needed. They then study two common "smoothing" tricks people add for tractability, show both recover the true equilibrium as the smoothing vanishes, and uncover a surprising hidden equivalence between the two via a simple rescaling.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> There are $N$ traders. Trader $i$ holds inventory $X^i_t$ at time $t \in [0,T]$ and trades at rate $\dot{X}^i_t = u^i_t$, so $X^i_t = x^i_0 + \int_0^t u^i_s\,ds$ with terminal constraint $X^i_T = 0$ (everyone must finish flat). The <em>transient price impact</em> is generated by the power-law kernel
+$$K_\alpha(t) = t^{-\alpha}, \qquad \alpha \in (0,1).$$
+The common price deviation from fundamentals driven by aggregate trading is
+$$D_t = \int_0^t K_\alpha(t-s)\,\Big(\sum_{j=1}^N u^j_s\Big)\,ds,$$
+where $D_t$ is the displacement, $K_\alpha$ the decaying memory kernel, and the sum runs over all traders' rates.</p>
+<p><strong>The cost each trader minimizes.</strong> Each risk-neutral trader $i$ chooses $u^i$ to minimize expected execution cost
+$$J^i(u^i; u^{-i}) = \mathbb{E}\!\left[\int_0^T D_t\, u^i_t\,dt\right],$$
+i.e. the price displacement $D_t$ you pay on each share you trade, where $u^{-i}$ denotes all the other traders' strategies. The singularity of $K_\alpha$ at $t=0$ restricts the <em>admissible</em> strategies to those for which this integral is finite, and this is exactly what <strong>endogenously rules out block trades</strong> (a Dirac mass in $u^i$ would make the cost blow up).</p>
+<p><strong>The key result.</strong> For $N \ge 2$ risk-neutral traders with arbitrary initial inventories, there exists a <strong>unique Nash equilibrium</strong> $(u^{1,*},\dots,u^{N,*})$ given in closed form, with no additional regularizing trading cost imposed — in contrast to nonexistence results for the unregularized Obizhaeva–Wang (bounded-kernel) model.</p>
+<p><strong>The two regularizations.</strong> (i) A <em>quadratic instantaneous cost</em> $\tfrac{\epsilon}{2}\int_0^T (u^i_t)^2\,dt$ penalizing each trader's own rate; (ii) adding a <em>Dirac mass</em> $\eta\,\delta_0$ to the kernel, equivalent to an instantaneous impact so the common price depends on the current <em>average</em> trading rate. Both coincide for a single trader but differ in the game. The paper proves both recover the unregularized equilibrium as $\epsilon,\eta \to 0$, that the extra costs vanish for every trader, and that equilibrium inventories converge uniformly while rates converge strongly in an "energy norm" — even when the limiting rates are not square-integrable. Finally it exhibits a rescaling of the average and deviation components linking the two regularized equilibria.</p>
+<p><strong>The method.</strong> Variational / first-order conditions turn each trader's optimization into a coupled system of singular integral equations in the kernel $K_\alpha$; solving them (using the structure of fractional/power-law operators) yields the explicit equilibrium, and functional-analytic convergence arguments handle the regularization limits.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Optimal execution</strong> — the problem of splitting a large buy or sell order over time to minimize the cost of moving the price against yourself.</li>
+<li><strong>Transient price impact</strong> — the effect whereby your trade pushes the price and that push then decays, rather than being permanent or instantaneous.</li>
+<li><strong>Power-law kernel $t^{-\alpha}$</strong> — a memory function that decays slowly with a spike at zero, matching the long, heavy memory of real market impact.</li>
+<li><strong>Nash equilibrium</strong> — a set of strategies where no player can improve their own payoff by unilaterally deviating.</li>
+<li><strong>Block trade</strong> — a single large instantaneous order; here it is mathematically forbidden because the singular kernel makes it infinitely costly.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>The traders are risk-neutral and face no uncertainty in the impact mechanism, so risk aversion, random liquidity, and adversarial "gaming" of the schedule are absent — real execution desks face all three. The clean closed form is a genuine advance over models that needed artificial costs just to exist, but it remains a stylized one-factor impact world. Still, the result that power-law memory <em>by itself</em> tames the equilibrium is both elegant and practically reassuring for impact modeling.</p>
+<h3>Bottom Line</h3>
+<p>Give market impact a realistic long memory and the multi-trader execution game that used to have no solution suddenly has exactly one — and you can write it down.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">4.</span> Optimal Retirement and Annuitization via Stochastic Vitality</h2>
+  <p class="meta">Criscent Birungi, Cody Hyndman<br>
+    <span class="cat">q-fin.MF</span> &middot; 2026-12-31 &middot; <a href="http://arxiv.org/abs/2612.49526v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.49526v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>Instead of guessing when you'll die from your age alone, this paper models a hidden "health battery" that randomly drains over your life, and works out how that should change when you retire, how you invest, and when you lock in an annuity.</p>
+<h3>Plain English</h3>
+<p>Everyone planning for retirement faces the same uncomfortable math problem: you don't know how long you'll live, yet you have to decide how much to spend, how much to keep working, how to invest your savings, and whether to buy an annuity (a contract that pays you a fixed income for life, insuring you against outliving your money). The traditional academic approach pins mortality to your <em>age</em>: a 70-year-old has such-and-such chance of dying this year, full stop. But that throws away a huge source of real uncertainty — your individual health, which can drift, improve, or deteriorate in ways age alone doesn't capture.</p>
+<p>The paper's central idea is a "vitality" model. Imagine you are born with a health battery. Every day it randomly loses or occasionally regains a bit of charge, buffeted by luck, genetics, and lifestyle. You die the moment the battery hits empty. Because the drain is random, your remaining lifespan is genuinely uncertain in a richer way than an age table allows — two people the same age can have very different battery levels and very different drain rates. This reframes mortality as a <em>stochastic process</em> you carry inside you, not a fixed schedule.</p>
+<p>With that picture, the retiree's decisions become a control problem with an extra dial: your current vitality. How much should you consume? How hard should you keep working? How much risk should your portfolio take? And the big irreversible one — when should you hand a lump sum to an insurer in exchange for lifelong income? Annuitization is a one-way door: once you walk through, you can't undo it, so <em>timing</em> it is like deciding when to exercise an option.</p>
+<p>What they found, in plain terms: when your health is more <em>volatile</em> (the battery drain is noisier), you should, at a given wealth and vitality, consume more now and work less — and this effect is strongest when vitality is already low (when the downside is closest, enjoy it now). The familiar rule for how much to put in risky assets survives intact. And the attractiveness — even the feasibility — of buying an annuity depends on your vitality, giving a principled, personalized link between health uncertainty and annuity demand.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> The agent has wealth $W_t$ and a latent <strong>vitality</strong> (health reserve) $V_t$ that evolves as a diffusion,
+$$dV_t = \mu_V(V_t)\,dt + \sigma_V(V_t)\,dB_t,$$
+with death at the hitting time $\tau_d = \inf\{t : V_t \le 0\}$ — mortality is <em>endogenous and stochastic</em>, driven by $B_t$, a Brownian motion, rather than by a deterministic age-based hazard. Wealth follows a standard controlled process with consumption $c_t$, labor income from labor supply $\ell_t$, and a risky-asset allocation $\pi_t$:
+$$dW_t = \big(r W_t + \pi_t(\mu - r)W_t + y(\ell_t) - c_t\big)\,dt + \pi_t \sigma W_t\,dW_t^S,$$
+where $r$ is the risk-free rate, $\mu,\sigma$ the risky asset's drift and volatility, $y(\ell_t)$ labor income, and $W_t^S$ the market Brownian motion.</p>
+<p><strong>The objective.</strong> The agent maximizes expected lifetime utility over <em>habit-adjusted</em> consumption and leisure, choosing $(c_t, \ell_t, \pi_t)$ and the irreversible annuitization time $\theta$:
+$$\sup_{c,\ell,\pi,\theta}\ \mathbb{E}\!\left[\int_0^{\tau_d} e^{-\rho t}\,U\big(c_t - h_t,\ 1-\ell_t\big)\,dt \right],$$
+where $\rho$ is the subjective discount rate, $U$ the utility, $h_t$ the habit level, and $\theta$ the stopping time at which the agent converts wealth into a lifelong annuity.</p>
+<p><strong>The key equation.</strong> The joint control-and-stopping problem is a <strong>two-dimensional variational inequality</strong> in wealth and vitality:
+$$\max\Big\{\, \mathcal{L}\,\Phi(W,V) + \sup_{c,\ell,\pi} U(\cdot),\ \ \Phi_{\text{ann}}(W,V) - \Phi(W,V) \,\Big\} = 0,$$
+where $\Phi$ is the value function, $\mathcal{L}$ the second-order differential generator of $(W_t,V_t)$, and $\Phi_{\text{ann}}$ the value of annuitizing immediately. The equation says: at each point either it's optimal to keep going (first term binds) or to annuitize (second term binds).</p>
+<p><strong>The method.</strong> They <strong>freeze the flow term</strong> in the reduced Hamilton–Jacobi–Bellman equation, which yields a <em>closed-form continuation proxy</em> and explicit feedback rules for consumption, labor and the portfolio. The portfolio rule collapses to the classic <strong>Merton share</strong> because wealth enters separably; the annuitization boundary is characterized but its exact location is left undetermined, so the illustrations impose a feasible threshold and derive a lower bound (from a labor-financed feasible strategy) on the wealth needed to make immediate annuitization optimal.</p>
+<p><strong>Results.</strong> On the interior "working" branch, higher vitality volatility <em>raises</em> consumption and <em>lowers</em> labor supply at given wealth and vitality, with the largest consumption effect at low vitality; the risky-asset share matches the Merton formula; and annuity payout and purchase feasibility vary systematically with vitality.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>Vitality / health reserve</strong> — a hidden battery-like state variable; death occurs the moment it is depleted.</li>
+<li><strong>Stochastic mortality</strong> — modeling time-of-death as the random first-passage of a process to zero, rather than a fixed age-based probability.</li>
+<li><strong>Annuitization</strong> — irreversibly exchanging a lump sum for guaranteed income for life; modeled here as an optimal-stopping decision.</li>
+<li><strong>Variational inequality</strong> — the equation form for a mixed control-and-stopping problem, where at each state you either keep acting or stop.</li>
+<li><strong>Merton share</strong> — the classic optimal fraction of wealth in the risky asset, $\pi^\star=(\mu-r)/(\gamma\sigma^2)$, for a constant-relative-risk-aversion investor.</li>
+<li><strong>Hamilton–Jacobi–Bellman (HJB) equation</strong> — the partial differential equation whose solution is the value function of a continuous-time control problem.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>"Vitality" is a latent, unobservable construct, so in practice it must be proxied from noisy health data, and the central annuitization boundary is only characterized, not solved — the paper imposes a feasible threshold to get illustrations. The habit-formation and frictionless-market assumptions are also idealized. As a framework for thinking about <em>personalized</em> longevity risk it is valuable; as a turnkey tool a retiree or advisor could run today, it still needs the stopping boundary pinned down and the vitality process calibrated.</p>
+<h3>Bottom Line</h3>
+<p>Replace the actuarial age table with a randomly draining health battery and retirement planning becomes a personalized bet on how long your own charge will last.</p></div>
+</section>
+
+<section class="paper">
+  <h2><span class="num">5.</span> Émery generative adversarial networks</h2>
+  <p class="meta">Aleksandar Arandjelović<br>
+    <span class="cat">math.PR</span> &middot; 2026-12-28 &middot; <a href="http://arxiv.org/abs/2612.44938v1">abstract</a> &middot; <a href="https://arxiv.org/pdf/2612.44938v1">pdf</a></p>
+  <div class="analysis"><h3>The Gist</h3>
+<p>This paper teaches the "fake data generator" idea behind deepfakes to produce realistic random market paths, using a notion of closeness tailored to the stochastic calculus that finance actually runs on.</p>
+<h3>Plain English</h3>
+<p>You've probably heard of GANs — the technology behind deepfake images. The trick is a duel between two neural networks: a <em>generator</em> that tries to produce fake samples (say, fake faces), and a <em>discriminator</em> that tries to tell fakes from real ones. They train against each other until the generator's fakes are good enough to fool the critic. The appeal is that you end up with a machine that can spit out endless realistic new samples that match the statistics of real data.</p>
+<p>Quants desperately want this for <em>market paths</em>. Banks stress-test portfolios, price exotic derivatives, and train trading algorithms on simulated price trajectories. If a GAN could generate realistic synthetic price paths — with the right volatility clustering, jumps, and correlations — you'd have a limitless supply of plausible market scenarios. But there's a deep problem. A market path isn't a static picture; it's a <em>stochastic process</em> unfolding in time, and finance does calculus on it — you integrate trading strategies against it to compute profit and loss. So "is this fake path realistic?" can't just mean "does it look right frame-by-frame." It has to mean "do stochastic integrals against it behave like integrals against real paths." The right notion of closeness must respect integration.</p>
+<p>Mathematicians have exactly such a notion: the Émery topology, a way of measuring when two stochastic processes are close <em>as integrators</em> — close in the sense that matters for the calculus of trading. The authors' idea is to build a GAN whose entire notion of "real vs. fake" is defined through this topology. The discriminators aren't arbitrary critics; they're elementary trading-strategy-like objects (predictable integrands) parameterized by neural networks, and the generator tries to match the process as seen through <em>every</em> such strategy. They prove you only need a countable family of these critics — a tidy, trainable family — to capture the full topology, and that their generators can get arbitrarily close to any target process built from stochastic integrals.</p>
+<p>What they found: a principled, mathematically grounded recipe for generating semimartingales (the general class of "well-behaved for stochastic calculus" processes), together with an exact handle on the irreducible error — the part you can never remove — and experiments on a stochastic-volatility model showing how the achievable accuracy depends on <em>what information the generator is allowed to see</em>.</p>
+<h3>The Math</h3>
+<p><strong>The setup.</strong> Work on a filtered probability space $(\Omega, \mathcal{F}, (\mathcal{F}_t), \mathbb{P})$ carrying a driving <strong>semimartingale</strong> $X$. Objects of interest are stochastic integrals $H \cdot X = \int_0^\cdot H_s\,dX_s$, where $H$ ranges over predictable integrands (think: trading strategies). The goal is to approximate a target process in the space of such integrals, measured in the <strong>Émery topology</strong>.</p>
+<p><strong>The key construction — metrics for the Émery topology.</strong> The paper builds two families of metrics inducing the Émery topology. A representative form is
+$$d(X, Y) = \sup_{H \in \mathcal{H}} \ \mathbb{E}\!\left[\, 1 \wedge \sup_{t\le T}\Big| \int_0^t H_s\,d(X-Y)_s \Big| \,\right],$$
+where the supremum is over a class $\mathcal{H}$ of elementary predictable integrands with $|H|\le 1$, $a\wedge b$ denotes the minimum, and $T$ the horizon. One of the two families depends <em>only on terminal values</em> of the stochastic integrals. The crucial theorem: the supremum defining each metric may be taken over the <strong>same countable family of elementary predictable discriminators whose coefficients are feedforward neural networks</strong> — reducing an intractable supremum over all strategies to a trainable one.</p>
+<p><strong>The generator side.</strong> For any driving semimartingale $X$, neural-network integrands produce a <strong>dense sequence of generators</strong> in the corresponding space of stochastic integrals — i.e. the GAN can approximate the target arbitrarily well. Under extra assumptions on $X$, they identify a <strong>linear projection</strong> onto this space that is <em>simultaneously optimal for all the considered metrics</em>, and characterize the irreducible approximation error via the <strong>total variation of the difference</strong> between the semimartingale and its projection:
+$$\text{error} \ \propto \ \big\| X - \Pi X \big\|_{\mathrm{TV}},$$
+where $\Pi$ is the optimal projection. They further give <strong>disintegration formulas</strong> expressing distances and optimal errors under an <em>initial enlargement of the filtration</em> (giving the generator extra information at time zero) as averages of their conditional counterparts.</p>
+<p><strong>The method.</strong> This is adversarial training (a minimax game between generator and discriminator networks), but with the loss <em>derived</em> from a metric proven to induce the Émery topology — so optimizing it genuinely drives convergence in the sense relevant to stochastic calculus, rather than in some ad-hoc statistical distance.</p>
+<p><strong>Results with numbers.</strong> Numerical experiments on a stochastic-volatility model illustrate how the approximation error shrinks or grows with the <strong>information available to the generators</strong> and with the underlying filtration — the enlargement-of-filtration results made concrete: more information, smaller irreducible error.</p>
+<h3>Jargon Decoded</h3>
+<ul>
+<li><strong>GAN (generative adversarial network)</strong> — a pair of neural networks, a generator and a discriminator, trained in competition so the generator learns to produce realistic synthetic samples.</li>
+<li><strong>Semimartingale</strong> — the general class of stochastic processes against which stochastic (Itô) integration is well-defined; the natural model for tradable price paths.</li>
+<li><strong>Émery topology</strong> — a notion of convergence for semimartingales that controls the behavior of stochastic integrals, i.e. closeness "as integrators."</li>
+<li><strong>Predictable integrand</strong> — a strategy-like process you are allowed to integrate against a semimartingale; it can depend only on information available just before each instant.</li>
+<li><strong>Enlargement of the filtration</strong> — expanding the information available to a model (e.g. revealing something at time zero), which can reduce approximation error.</li>
+<li><strong>Total variation</strong> — a measure of the total amount of "movement" or difference in a process, used here to size the irreducible error.</li>
+</ul>
+<h3>Honest Take</h3>
+<p>This is foundational and theorem-driven; the experiments are a single stochastic-volatility illustration, so there's a long way from "provably dense generators" to a trained model a risk desk would trust for real P&amp;L. Training adversarial networks is notoriously finicky, and the clean projection/error results lean on extra structural assumptions on the driver. But grounding generative market models in the <em>right</em> topology — one that respects the calculus trading actually uses — is exactly the kind of rigor the field has been missing.</p>
+<h3>Bottom Line</h3>
+<p>By judging fake market paths through the lens of stochastic integration itself, this work gives deepfake-style generators the mathematical backbone finance requires.</p></div>
+</section>
+<footer>
+  Generated automatically from arXiv q-fin (MF · PR · CP · TR · ST · RM).
+  Equations rendered with MathJax. Every claim is the author's; read the linked papers to verify.
+</footer>
+</body>
+</html>
